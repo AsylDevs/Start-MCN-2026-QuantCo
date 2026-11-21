@@ -1,8 +1,21 @@
-# Results through game 30: where the money went
+# Results through game 31: where the money went
 
-Snapshot 2026-11-21 19:35 UTC. Data: alpha's own transactions (`/transactions?team=alpha`, games 1-30) and the public `/standings` totals. No other team's rows are used. The script is `docs/research/results_through_game_30.py`, and reruns are reproducible from `runs/tx/` (completed games are cached).
+Snapshot 2026-11-21 19:35 UTC, updated after game 31 (about 20:00 UTC). Data: alpha's own transactions (`/transactions?team=alpha`, games 1-31) and the public `/standings` totals. No other team's rows are used. The script is `docs/research/results_through_game_30.py`, and reruns are reproducible from `runs/tx/` (completed games are cached).
 
-## TL;DR
+## Update after game 31
+
+- **Game 31: +6,995, our best game since game 5.** We're still 5th, now on 28,770. The table reshuffled: 404 90,615 (-31.9k this game), TRINNERS 63,130, Kiebler 57,109, FDN 44,971. Humble Legends fell to 7th. Gaps: 4th 16.2k, 3rd 28.3k, 2nd 34.4k. 69 games are left.
+- **One priced line (line 3) carried it, priced the healthy way.** Our a 2,257 was accepted by 5 of 11, and 6 rejected at 1.5a, so a <= t. Income was 31,599.
+- **The b side was one notch low on this large line.**
+  - We accepted rival bills of 1,440-2,566.
+  - We rejected 4 fair bills at 2,687-2,900 (each paid 1.5x, so t >= 2,900).
+  - The other 2 rejections were inflated bills, correctly rejected at 0.
+  - b was about 2,570-2,690: roughly 1.15x a and at most 0.93x t.
+  - Avoidable excess (one third of the 1.5x payouts): **5,614**.
+- **Era E (games 29-31) so far:** +12.7k (+4.2k/game). Our bills accepted 42%, rejected at 1.5a 42%, rejected at 0 15%. Rival bills rejected 33%: below the 45% alarm, but the large-line b is where the remaining leak sits.
+- **New candidate:** B_Q_LARGE 0.50 -> 0.60, its value before commit 82c9185. Test it with the PR #13 holdout evaluator together with the K_OTHER_BASE and K_INSPECT re-check. Deploy only on a WINS verdict and Navneet's yes. The alternative, a large-line b floor of about 1.25x a, is more ad hoc.
+
+## TL;DR (written after game 30)
 
 - **Standing:** 5th on +21,775. Gaps: Humble Legends (4th) is 8.5k ahead, Kiebler (3rd) 11.0k, TRINNERS (2nd) 19.4k, 404 100.7k. 70 games are left.
 - **The insurer side decided the score.** Games 1-15 made +21.6k. Games 16-28 made -5.5k, because we rejected 53-63% of the rival bills on our priced lines and paid 1.5x on most of them: 60k of the 92k we paid out in games 16-28 went on wrongly rejected bills.
@@ -20,7 +33,7 @@ Snapshot 2026-11-21 19:35 UTC. Data: alpha's own transactions (`/transactions?te
 | B | 16-21 | luna + RND ensemble (laptop runner) | -3,922 | -654 | 58,399 | 41,434 | 71% |
 | C | 22-24 | VM, gpt-6-luna, calib on few lines | -223 | -74 | 10,122 | 3,051 | 30% |
 | D | 25-28 | VM, gpt-6-luna, calib stuck at 0.80 / 0.80 | -1,348 | -337 | 23,369 | 15,713 | 67% |
-| E | 29-30 | VM, gpt-5.6-luna, calib off, K_OTHER_BASE 0.85, K_INSPECT 1.5 | +5,718 | +2,859 | 11,820 | 2,298 | 19% |
+| E | 29-31 | VM, gpt-5.6-luna, calib off, K_OTHER_BASE 0.85, K_INSPECT 1.5 | +12,713 | +4,238 | 36,425 | 19,140 | 53% (16,842 of it on game 31's one line) |
 
 "Paid on wrongly rejected bills" is the full 1.5x payout on rival bills we rejected that turned out fair. The avoidable excess over simply accepting them is one third of it, which is about 14k in era B alone.
 
@@ -34,7 +47,7 @@ Both are measured on our priced lines only.
 | B | 69% | 23% | 8% | 53% |
 | C | 65% | 4% | 31% | 53% |
 | D | 72% | 11% | 17% | 63% |
-| E | 41% | 36% | 23% | 23% (n = 22) |
+| E (29-31) | 42% | 42% | 15% | 33% (n = 33) |
 
 - **Reading:** when about 70% of insurers accept our bill, a is well below t. b sits on the same scale, so we also reject most fair rival bills. Era A was too high (41% of our bills above t), but cheap on the insurer side. Eras B-D were too low, which cost us on the insurer side. Era E is back near the balanced zone.
 - **Proposed alarm, checked after every game from our own rows:**
@@ -42,7 +55,7 @@ Both are measured on our priced lines only.
   - our bills rejected at 0 above 40%: too high.
   - Two games in a row in the same direction is the trigger to look, not to auto-tune.
 
-## Per game, games 16-30
+## Per game, games 16-31
 
 | game | net | income | paid | paid on wrongly rejected bills | rival bills rejected at 1.5x | priced lines | note |
 |---|---|---|---|---|---|---|---|
@@ -61,6 +74,7 @@ Both are measured on our priced lines only.
 | 28 | 0 | 0 | 0 | 0 | 0 | 0 | nothing priced |
 | 29 | +5,718 | 17,538 | 11,820 | 2,298 | 1 | 2 | current config |
 | 30 | 0 | 0 | 0 | 0 | 0 | 0 | all 10 lines zeroed; we rejected every rival bill at 0, no penalty |
+| 31 | +6,995 | 31,599 | 24,604 | 16,842 | 4 | 1 | line 3: a <= t; b about 0.93x t, 4 fair bills rejected (5.6k avoidable) |
 
 ## Line types (games 16-30)
 
@@ -78,11 +92,13 @@ Both are measured on our priced lines only.
    - Re-enable only with `switch.py <runner model>` and a reference whose cfg equals the VM's run_cfg.
 3. **Add the two health signals above to the post-game log**, as a GAME_LOG bullet written by `c2f.py` or the post-game routine. A drift like games 16-21 would then be visible after two games, not after six.
 4. **Labour lines:** test A_Q 0.40 (a holdout-only candidate in PR #13) and a b-floor tied to our own past bounds for labour lines, on the holdout. Don't build a per-case lookup (fair-play decision, 2026-11-21).
-5. **Path to the podium:** 4th needs +8.5k over 70 games (about +120/game above Humble's pace); 2nd needs +19.4k. Era A's +1.4k/game would get there if the price level stays balanced, so protecting that balance matters more than any new feature.
+5. **Large-line b (added after game 31):** test B_Q_LARGE 0.60 on the holdout. Game 31 lost 5.6k avoidably on one large line, where b sat just under t.
+6. **Path to the podium (updated after game 31):** 4th (FDN) is now 16.2k ahead, 2nd (TRINNERS) 34.4k, with 69 games left. Era E's pace (+4.2k/game over 3 games) would cover 16.2k in about 4 games if rivals stood still, which they do not (FDN made +26.6k in game 31 alone); 3 games is far too few to plan on.
+7. **Path to the podium (as of game 30):** 4th needs +8.5k over 70 games (about +120/game above Humble's pace); 2nd needs +19.4k. Era A's +1.4k/game would get there if the price level stays balanced, so protecting that balance matters more than any new feature.
 
 ## Limits
 
-- Era E is 1 priced game.
+- Era E is 2 priced games (29 and 31), each dominated by one or two lines.
 - The "wrongly rejected" amounts are the full 1.5x payouts; the avoidable part is one third.
 - Bounds on t are mostly one-sided, which is why the analysis uses acceptance shares rather than point estimates of t.
 - Standings are public totals. No other team's transactions were read.

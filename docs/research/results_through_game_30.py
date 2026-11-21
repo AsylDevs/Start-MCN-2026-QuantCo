@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import calib
 
 ERAS = [("A g1-15", range(1, 16)), ("B g16-21", range(16, 22)), ("C g22-24", range(22, 25)),
-        ("D g25-28", range(25, 29)), ("E g29+", range(29, 10_000))]
+        ("D g25-28", range(25, 29)), ("E g29+", range(29, 10_000))]  # era E: VM on gpt-5.6-luna, calib off, K_OTHER_BASE 0.85, K_INSPECT 1.5
 
 
 def game(g):
