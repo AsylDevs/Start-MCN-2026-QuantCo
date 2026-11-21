@@ -624,3 +624,8 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Manual decision - model claude-sonnet-5-5 -> gpt-5.6-luna (back) - 2026-11-21 16:50 UTC
 - Default model back to `gpt-5.6-luna` (user's call) after game 18 on Sonnet (+950, no errors, 8.0s). Settings otherwise unchanged: RND on, A_Q 0.30, B_Q 0.40. No pricing fix applied: the recurring insurer-side leak (9 of 11 incoming bills rejected on the labour line, paying 6,135) is not yet backtested, and an untested b change was not made.
+
+## Manual decision - b quantile 0.60 on large lines (median >= 150 EUR) - 2026-11-21 16:53 UTC
+- New knobs `C2F_B_Q_LARGE` (default 0.60) and `C2F_LARGE_EUR` (150); small lines keep `C2F_B_Q` 0.40. User approved it as a bet to gain positions (we are 5th at 20,661; game 18 leaders scored +5.5k to +10k, we +494).
+- Evidence (alpha's own transactions): game 18 labour line, our b=796 rejected 9 of 11 incoming bills of about 800-970 that were fair, paying 1.5x (6,135). Same pattern games 16-17 (3,252 / 3,126 / 3,347 on the main lines).
+- Backtest (backtest.py, cached luna, games 2-18, 45 lines): B_Q_LARGE 0.40 = low +59.0k / mid +95.3k, wrongful-reject pen 6,192; 0.50 = +61.2k / +97.5k, 4,712; **0.60 = +62.7k / +98.9k, 3,254**; 0.70 = +63.8k / +100.1k, 2,125. fraud-accept stayed 701 in all runs, which the proxy likely underestimates (accepting inflated bills costs min(a,c)), so I took 0.60, not 0.70. Revert with `C2F_B_Q_LARGE=0.40`. Model: back on gpt-5.6-luna (Sonnet was not the cause: game 18 on Sonnet had +950 on our transactions, no errors).

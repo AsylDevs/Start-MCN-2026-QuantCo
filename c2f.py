@@ -45,6 +45,8 @@ LOG_DIR = Path(__file__).parent / "runs"
 LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole call
 
 # --- tunable risk parameters -------------------------------------------------
+B_Q_LARGE = float(os.environ.get("C2F_B_Q_LARGE", "0.60"))  # b quantile for lines with median >= LARGE_EUR (0.40 = off)
+LARGE_EUR = float(os.environ.get("C2F_LARGE_EUR", "150"))
 B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.40"))  # acceptance limit quantile (was 1/3: 11 wrongful rejections in games 1-5)
 A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
@@ -681,7 +683,7 @@ def _price_line(it, i):
         med = max(_num(it.get("median"), 0.0) or 0.0, 0.0) if ok else 0.0
         b, a_raw = B_MULT * med, A_MULT * med
     else:
-        b = t_quantile(it, B_QUANTILE)
+        b = t_quantile(it, B_Q_LARGE if (_num(it.get("median"), 0) or 0) >= LARGE_EUR else B_QUANTILE)
         a_raw = optimal_a(it) if A_MODE == "optimal" else t_quantile(it, A_QUANTILE)
     a = min(a_raw, b)  # never charge above own limit
     if b > 0 and small_guard > 1 and _num(it.get("median"), 0) < RND_SMALL_EUR:

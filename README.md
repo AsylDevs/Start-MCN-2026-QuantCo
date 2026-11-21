@@ -28,7 +28,7 @@ Each run logs to `runs/`.
 ## Strategy
 Three parallel LLM samples per case (`C2F_SAMPLES`, merged: majority vote on flags, median of medians, widest p10/p90) from one prompt (policy + description + invoice text + images) returns per line: covered/related, `p_ok`, and p10/median/p90 of the fair gross total. We fit a lognormal (mixed with a point mass at 0 for uncovered/unrelated lines).
 - **Deployed settings (kept in sync with `c2f.py` defaults):** model `claude-opus-5-5` (Anthropic API; `OPENAI_MODEL=gpt-5.6-luna` for luna), `C2F_RND=1` (ensemble below), `C2F_SPLIT=0` (single combined call), `C2F_B_Q=0.40`, `C2F_A_Q=0.30`, `C2F_A_MODE=quantile`, `C2F_K_OTHER=0.7`.
-- **b = `C2F_B_Q` quantile of t** (0.40). Accepting costs a; rejecting costs 1.5a if fair, 0 if inflated.
+- **b = `C2F_B_Q` quantile of t** (0.40); on lines with median >= `C2F_LARGE_EUR` (150) it is the `C2F_B_Q_LARGE` quantile (0.60), because b was rejecting fair rival bills on big lines. Accepting costs a; rejecting costs 1.5a if fair, 0 if inflated.
 - **a = `C2F_A_Q` quantile of t** (0.30), capped at b. `C2F_A_MODE=optimal` switches to argmax a·P(t >= a) (PR #2): it was tested and reverted because in games 1-2 the true t sat above our median, so shading only lost money. A_Q 0.20 was tried for game 16 and reverted (backtest did not replay the RND ensemble, so it was never validated on the deployed config).
 - Uncovered/unrelated → a = b = 0.
 Unverified against real thresholds; calibrate on the leaderboard.
