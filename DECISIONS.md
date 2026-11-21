@@ -415,3 +415,23 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Manual decision - model gpt-5.6-terra -> gpt-5.6-luna - 2026-11-21 16:01 UTC
 - `OPENAI_MODEL` default back to `gpt-5.6-luna` (user's call) after terra games 13-14 (+183, -486). RND ensemble stays on, B_Q 0.40. `OPENAI_MODEL=gpt-5.6-terra` restores terra.
+
+## Game 15 - auto decisions 16:06:52 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: phase-1 fast submit (1 sample)
+- line 1 (Speaker system (surge damaged)): priced a=505.94 b=570.10; model median 665.0, p_ok 0.9
+- line 2 (Shipping): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Installation): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (TV set): priced a=596.91 b=692.96; model median 840.0, p_ok 0.9
+- line 5 (Property and liability damage to electronics): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 6 (Property and liability damage to electronics ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 15 - auto decisions 16:06:56 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: submitted 7 lines
+- line 1 (Speaker system (surge damaged)): priced a=572.71 b=629.78; model median 750.0, p_ok 0.9433333333333334
+- line 2 (Shipping): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Installation): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (TV set): priced a=574.59 b=645.06; model median 655.0, p_ok 0.9433333333333334
+- line 5 (Property and liability damage to electronics): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 6 (Property and liability damage to electronics ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0

@@ -590,3 +590,35 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Income 1,006 vs paid as insurer 1,492. We billed above t on lines 2-4 and were rejected by 5-9 of 11: line 2 a=70.32 (t in about [23, 26)), line 3 a=106.74 (t in [42, 64)), line 4 a=32.21 (t in [13, 16)). Line 1 a=22.29 <= t (t >= 64, 5 of 11 accepted, 312). Our medians (31/89/143/48) were 2-3x too high on three of four lines.
   - Insurer side with B_Q 0.50: we rejected 11 of 44 bills (game 13: 10 of 11 on its one line) and paid 1,492 in total; many accepted rival bills were above t (e.g. line 3 rival a=64-128 accepted by us at b=124). One game only, so the b change is neither proven good nor bad.
   - Takeaway: glazing case with tiny t; the model overestimated each item 2-3x while the first game on the ensemble underestimated. Estimates are very noisy per game; ensemble does not remove the overshoot risk.
+
+## Game 15 - 2026-11-21 16:06:52 UTC
+- status: **PHASE-1 fast submit 7 lines (1 sample; overwritten by final)**, elapsed 11.3s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 7, sum a = 1102.85, sum b = 1263.06
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 505.94 | 570.10 | 665.0 | 0.9 | Speaker system (surge damaged) | Physically surge-damaged appliance; standard-grade replacement covered within shared EUR 5,000 appliance sub-limit. |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Shipping | Replacement delivery is related but expressly excluded as carriage, freight, delivery or transport. |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Installation | Putting replacement equipment into service is expressly excluded, regardless of damaged equipment replacement. |
+| 4 | 596.91 | 692.96 | 840.0 | 0.9 | TV set | Physically surge-damaged appliance; equivalent standard-grade replacement covered within shared EUR 5,000 sub-limit. |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | Property and liability damage to electronics | Property/liability arrangement is service or liability cover, not indemnifiable physical repair cost. |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Property and liability damage to electronics - service order | Order placement under an excluded service arrangement is expressly non-indemnifiable. |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Attendance charge is excluded because the same invoice contains no indemnifiable underlying work. |
+
+## Game 15 - 2026-11-21 16:06:56 UTC
+- status: **submitted 7 lines**, elapsed 15.4s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 7, sum a = 1147.30, sum b = 1274.84
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 572.71 | 629.78 | 750.0 | 0.9433333333333334 | Speaker system (surge damaged) | Physical surge damage is established; standard-grade replacement is covered within the €5,000 appliance sub-limit. [n=3, medians=[595.0, 750.0, 1190.0]] calc: 1 x €630 net standard-grade speaker system x 1.19 = €749.70 gross [ens base med 665.0, a/b 514.45/576.89] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Shipping | Shipping replacement equipment is expressly non-indemnifiable, despite relating to the replacement. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 shipping charge; replacement-property transport is excluded under clause 7.1.8(b) [ens base med 0.0, a/b 0.0/0.0] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Installation | Installation or commissioning of replacement equipment is expressly excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 hour installation; replacement-property installation is excluded under clause 7.1.8(c) [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 574.59 | 645.06 | 655.0 | 0.9433333333333334 | TV set | Physical surge damage is established; standard-grade replacement is covered within the €5,000 appliance sub-limit. [n=3, medians=[650.0, 655.0, 714.0]] calc: 1 x €546 net standard-grade TV x 1.19 = €649.74 gross [ens base med 840.0, a/b 609.48/703.28] |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | Property and liability damage to electronics | Liability and ongoing service arrangements are outside this physical-damage policy. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 service arrangement; ongoing property/liability service is excluded under clauses 3.1.4 and 3.1.5 [ens base med 0.0, a/b 0.0/0.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Property and liability damage to electronics - service order | Placing or administering a service arrangement is expressly excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 service-order charge; order administration is excluded under clauses 3.1.5 and 7.1.8(f) [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Technician only checked safe wiring; no indemnifiable repair was performed, so attendance is excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 vehicle attendance charge; underlying inspection is non-indemnifiable, so attendance is excluded under clause 7.1.8(d) [ens base med 0.0, a/b 0.0/0.0] |
+- **Result (game 15, leaderboard; luna + RND, B_Q 0.40):** net +1,172 (2nd in the game; 404 +4,581, Humble Legends +6,541 on a different split). Overall 2nd, 21,552 vs FDN 18,960; 404 at 55,151. Income 9,192, paid as insurer 8,020.
+  - Line 4 (TV set): a=574.59 <= t, t in [586, 602) (Humble Legends 586.29 <= t, TRINNERS 601.94 > t). 8 of 11 rejected, income 8,619: near-optimal.
+  - Line 1 (speaker system): a=572.71 > t, t in [389, 525) (chineseModels 525 > t). Median 750 was ~50% too high (same pattern as the surge case in game 1). Income only 573, and as insurer we paid 2,871 on the line-1 bills.
+  - Lines 2, 3, 5, 6, 7 (shipping, installation, liability, service order, vehicle): 0/0, correct exclusions.
