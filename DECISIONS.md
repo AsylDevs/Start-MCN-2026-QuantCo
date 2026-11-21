@@ -378,3 +378,17 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Manual decision - merge PR #4, enable RND ensemble, model gpt-5.6-terra - 2026-11-21 15:37 UTC
 - Merged PR #4 (rnd-pricing-crazy) into navneet-pipeline (conflicts in c2f.py/DECISIONS.md/llm_cache resolved: kept Claude provider + disposal knob + RND `prompt` arg and `_src` K logic). `C2F_RND` default now 1 (ensemble of base + itemise prompts, geometric mean). Why: user asked to merge and run it. Earlier note: my 3-game dry check was mixed, so this is a bet, not a proven gain.
 - Model changed gpt-5.6-luna -> gpt-5.6-terra (user asked for terra or sol, whichever is better). Dry runs with RND=1 vs leaderboard t-bounds: terra g12 a=411/354 (t 423-514 / 605-680: safe, underpriced), g10 335 (t 157-218: overshoot), g11 195 (ok); sol g12 657/598 (line 1 overshoot, line 2 near-perfect), g10 262 (overshoot), g11 169; luna g12 493/382, g10 511. Terra overshoots least; sol hotter (more total losses). gpt-6-* models reject `temperature` (400) so were not tested.
+
+## Game 13 - auto decisions 15:40:18 UTC
+- settings: model `gpt-5.6-terra` (split=0, classify `gpt-5.6-terra`, price `gpt-5.6-terra`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: phase-1 fast submit (1 sample)
+- line 1 (Disposal of shed roof timber and the broken g): priced a=97.70 b=107.54; model median 118.99999999999999, p_ok 0.97
+- line 2 (Combined storm-clearance load: felled-tree gr): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+- line 3 (Disposal of displaced paving grit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+- line 4 (Disposal of sieved topsoil from the churned-u): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+
+## Game 13 - auto decisions 15:40:24 UTC
+- settings: model `gpt-5.6-terra` (split=0, classify `gpt-5.6-terra`, price `gpt-5.6-terra`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: submitted 4 lines
+- line 1 (Disposal of shed roof timber and the broken g): priced a=52.08 b=62.39; model median 25.0, p_ok 0.98
+- line 2 (Combined storm-clearance load: felled-tree gr): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+- line 3 (Disposal of displaced paving grit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+- line 4 (Disposal of sieved topsoil from the churned-u): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01

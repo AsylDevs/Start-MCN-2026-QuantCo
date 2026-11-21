@@ -537,3 +537,30 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 7 | 35.65 | 42.58 | 47.6 | 0.9466666666666667 | Vehicle costs | One attendance is payable because covered table repair occurred during the contractor’s visit. [n=3, medians=[47.6, 47.6, 47.6]] calc: One permitted attendance at €40 net ×1.19 = €47.60 gross. [ens base med 38.5, a/b 31.34/34.4] |
 | 8 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Vehicle costs – return visit | Return attendance is not indemnified without advance insurer agreement. [n=3, medians=[0.0, 0.0, 0.0]] calc: Second attendance by same contractor; no prior insurer approval stated, payable €0. [ens base med 0.0, a/b 0.0/0.0] |
 | 9 | 0.00 | 0.00 | 0 | 0.0 | Administrative flat rate | General administrative and processing charges are not repair or replacement costs. [n=3, medians=[0.0, 0.0, 0.0]] calc: Administrative surcharge is expressly non-indemnifiable under 7.1.8(b); payable €0. [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 13 - 2026-11-21 15:40:18 UTC
+- status: **PHASE-1 fast submit 4 lines (1 sample; overwritten by final)**, elapsed 17.3s, model `gpt-5.6-terra`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 4, sum a = 97.70, sum b = 107.54
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 97.70 | 107.54 | 118.99999999999999 | 0.97 | Disposal of shed roof timber and the broken glass pane from  | Storm-damaged shed materials are insured material arising; reasonable disposal cost including VAT. |
+| 2 | 0.00 | 0.00 | 0 | 0.02 | Combined storm-clearance load: felled-tree green waste, tree | Combined line includes excluded over-1m³ root mass and soil; entire position fails 7.1.10. |
+| 3 | 0.00 | 0.00 | 0 | 0.02 | Disposal of displaced paving grit | Ground material disposal alone is excluded; no associated insured-property reinstatement or ground make-good occurred. |
+| 4 | 0.00 | 0.00 | 0 | 0.02 | Disposal of sieved topsoil from the churned-up ground | Topsoil is excluded ground material; standalone clearance without reinstatement is not indemnifiable. |
+
+## Game 13 - 2026-11-21 15:40:24 UTC
+- status: **submitted 4 lines**, elapsed 22.7s, model `gpt-5.6-terra`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 4, sum a = 52.08, sum b = 62.39
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 52.08 | 62.39 | 25.0 | 0.98 | Disposal of shed roof timber and the broken glass pane from  | Damaged shed components are insured material arising; disposal is covered. [n=3, medians=[21.0, 25.0, 41.65]] calc: 1 timber disposal load €30 + 1 glass pane €5 net; ×1.19. [ens base med 154.0, a/b 125.65/138.73] |
+| 2 | 0.00 | 0.00 | 0 | 0.01 | Combined storm-clearance load: felled-tree green waste, the  | Combined position fails: oversized root mass and soil are non-indemnifiable; components cannot be separated. [n=3, medians=[0.0, 0.0, 0.0]] calc: Combined line includes root mass over 1 m³ and soil; indemnity €0. [ens base med 0.0, a/b 0.0/0.0] |
+| 3 | 0.00 | 0.00 | 0 | 0.01 | Disposal of displaced paving grit | Paving grit is ground material; no foundation or surface reinstatement occurred. [n=3, medians=[0.0, 0.0, 0.0]] calc: Standalone ground-material disposal; no qualifying reinstatement; indemnity €0. [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 0.00 | 0.00 | 0 | 0.01 | Disposal of sieved topsoil from the churned-up ground | Topsoil is excluded ground material absent ancillary covered reinstatement and making-good. [n=3, medians=[0.0, 0.0, 0.0]] calc: Standalone ground-material disposal; no qualifying reinstatement; indemnity €0. [ens base med 0.0, a/b 0.0/0.0] |
+- **Result (game 13, leaderboard; first game on terra + RND ensemble):** net +183 (small game: one covered line). Overall back to 2nd, 20,866 vs TRINNERS 20,488; 404 at 49,833. Timing fine: phase 1 at 17.3s, final at 22.7s.
+  - Line 1 (shed/glass disposal): a=52.08 <= t, all 11 accepted, income 573. t in [68, 90) (chineseModels/FDN/Gemischtes 67-84 were <= t, Kiebler 89.96 > t). a was ~25% too low (best a ~68-85 would have paid ~900-1,100). Ensemble medians: samples [21, 25, 41.65]; phase-1 single sample median was 119, so the two prompts disagree a lot here.
+  - Lines 2-4: 0/0 correct (t=0, every rival bill rejected).
+  - Insurer side: b=62.39 rejected 10 of 11 bills on line 1 and cost 390 in wrongful-reject payouts (bills 67-165); b too low for this line.
+  - Takeaway: ensemble/terra priced low here (safe, but left ~400 and paid ~390 on b). One game only; not enough to judge.
