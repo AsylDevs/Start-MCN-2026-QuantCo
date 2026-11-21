@@ -34,3 +34,8 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - Charge price `a` rule changed from fixed 0.30 quantile to `argmax a*P(t>=a)` (`optimal_a`, capped at b and median). `C2F_A_MODE=quantile` restores the old rule. Why: overshooting t earns nothing from rejecting opponents; theory puts a at ~0.75-0.8x median. b unchanged (1/3 quantile).
 - Evidence is theoretical plus a game 1 dry run (no leaderboard data yet): tests/test_pricing.py passes. Revisit once leaderboard payoffs show whether a is too low.
 - Merged PR #2 on GitHub and pulled main into navneet-pipeline (kept gpt-5.6-luna and DECISIONS.md).
+
+## Manual decision - revert a-rule default to quantile - 2026-11-21
+- `C2F_A_MODE` default changed from `optimal` back to `quantile` (a = q0.30 capped at b). `C2F_A_MODE=optimal` still enables PR #2's rule.
+- Why: leaderboard transactions for games 1-2 show true t above our median on every covered line (game 2 line 1 t >= 808 vs median 700, line 2 t >= 342 vs 320), so a < t already and a lower a (about 0.77x median) only loses money (~100 EUR/opponent on line 1).
+- Caveat: only 2 finished games. Consider raising C2F_A_Q toward 0.5 as medians run low; revisit as more results arrive.

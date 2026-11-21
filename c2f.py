@@ -49,7 +49,7 @@ B_QUANTILE = float(os.environ.get("C2F_B_Q", str(1 / 3)))  # acceptance limit qu
 A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
 # a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
-A_MODE = os.environ.get("C2F_A_MODE", "optimal")
+A_MODE = os.environ.get("C2F_A_MODE", "quantile")
 
 N = NormalDist()
 
