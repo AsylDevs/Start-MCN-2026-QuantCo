@@ -24,10 +24,61 @@ def get(p):
     return json.load(urllib.request.urlopen(B + p))
 
 
+# The VM runner publishes GAME_LOG.md / DECISIONS.md / KEYS.md to this separate private repo after every game
+# (deploy/azure/c2f-publish-logs.sh). Override with C2F_VM_LOGS="<git url or remote> <branch>"; C2F_NO_VM_LOGS=1 = off.
+VM_LOGS = os.environ.get("C2F_VM_LOGS", "https://github.com/Larsters/Start-MCN-2026-QuantCo-vm-logs.git main")
+VM_REF = "refs/c2f/vm-logs"
+_VM_CACHE = {}
+
+
+def vm_file(name):
+    """Text of `name` in the VM logs repo ('' if unreachable or missing). Fetches once per process into a private ref
+    (best effort: offline or no access falls back to the last fetched copy), so evaluations include the games the VM
+    played that never reached main."""
+    import subprocess
+    if not _VM_CACHE.get("_fetched"):
+        _VM_CACHE["_fetched"] = True
+        src, _, branch = VM_LOGS.partition(" ")
+        try:
+            r = subprocess.run(["git", "-C", str(ROOT), "fetch", "-q", src, f"+{branch or 'main'}:{VM_REF}"],
+                               capture_output=True, text=True, timeout=30)
+            if r.returncode != 0:
+                print(f"WARNING: could not fetch VM logs ({src}): {r.stderr.strip()[:160]}; using the last fetched copy")
+        except Exception as e:
+            print(f"WARNING: could not fetch VM logs ({e!r}); using the last fetched copy")
+    if name not in _VM_CACHE:
+        r = subprocess.run(["git", "-C", str(ROOT), "show", f"{VM_REF}:{name}"], capture_output=True, text=True)
+        _VM_CACHE[name] = r.stdout if r.returncode == 0 else ""
+    return _VM_CACHE[name]
+
+
+def game_log_text():
+    """GAME_LOG.md from the repo, then the VM's copy: for a game in both, the VM's (later) final submission wins."""
+    return (ROOT / "GAME_LOG.md").read_text() + "\n" + ("" if os.environ.get("C2F_NO_VM_LOGS") else vm_file("GAME_LOG.md"))
+
+
+def read_keys():
+    keys = {}
+    vm = "" if os.environ.get("C2F_NO_VM_LOGS") else vm_file("KEYS.md")
+    for l in ((ROOT / "KEYS.md").read_text() + "\n" + vm).splitlines():
+        c = [x.strip().strip("`") for x in l.strip("|").split("|")]
+        if len(c) >= 2 and c[0].isdigit(): keys.setdefault(int(c[0]), c[1])
+    return keys
+
+
+def coverage_warning(live, done):
+    """Completed games with no line-level submission in the logs: evaluations silently skip them."""
+    missing = sorted(g for g in done if g != 0 and g not in live)
+    if missing:
+        print(f"WARNING: {len(missing)} completed game(s) have no line-level submission in GAME_LOG.md or "
+              f"the VM logs repo: {missing}. Results below do NOT include them (publish the VM logs).")
+    return missing
+
+
 def live_submissions():
-    """{game: {idx: (a, b, median)}} from the last real final submission in GAME_LOG.md."""
+    """{game: {idx: (a, b, median)}} from the last real final submission in GAME_LOG.md (+ the VM log branch)."""
     out = {}
-    for blk in re.split(r"\n(?=## Game )", (ROOT / "GAME_LOG.md").read_text()):
+    for blk in re.split(r"\n(?=## Game )", game_log_text()):
         m = re.match(r"## Game (\d+) - ", blk)
         lines = blk.split("\n")
         if not m or len(lines) < 2 or "dry run" in lines[0] or "PHASE-1" in lines[1] or "status: **submitted" not in lines[1]:
@@ -110,13 +161,15 @@ def replay(g, keys):
 
 
 def main():
-    keys = {}
-    for l in (ROOT / "KEYS.md").read_text().splitlines():
-        c = [x.strip().strip("`") for x in l.strip("|").split("|")]
-        if len(c) >= 2 and c[0].isdigit(): keys[int(c[0])] = c[1]
+    keys = read_keys()
     live = live_submissions()
     done = {x["id"] for x in get("/games?completed_only=true&page_size=1000")["items"]}
+    coverage_warning(live, done)
     games = sorted(g for g in live if g in done and g in keys and g != 0)
+    nozip = [g for g in games if not any((c2f.CASES_DIR / n).exists() for n in (f"case_{g:03d}.zip", f"case_{g}.zip"))]
+    if nozip:
+        print(f"WARNING: no case zip for games {nozip} in {c2f.CASES_DIR}; skipped")
+        games = [g for g in games if g not in nozip]
     with ThreadPoolExecutor(4) as ex:
         trs = dict(zip(games, ex.map(lambda g: truth(g, live), games)))
         reps = dict(zip(games, ex.map(lambda g: replay(g, keys), games)))
