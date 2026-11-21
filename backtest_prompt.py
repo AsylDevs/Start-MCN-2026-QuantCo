@@ -53,9 +53,10 @@ def saved_prices(artifact, game):
 
 def build_arms(games, live, candidate_root, old_file, new_file):
     candidate = archive_pipeline(candidate_root)
+    current_cfg = bt.comparison_config(c2f.run_cfg())
     if (not c2f.ENSEMBLE or not candidate.ENSEMBLE or c2f.PROMPT == candidate.PROMPT
-            or c2f.PROMPT_BASE != candidate.PROMPT_BASE or c2f.run_cfg() != candidate.run_cfg()
-            or c2f.run_cfg() != old_file["cfg"] or candidate.run_cfg() != new_file["cfg"]):
+            or c2f.PROMPT_BASE != candidate.PROMPT_BASE or current_cfg != bt.comparison_config(candidate.run_cfg())
+            or current_cfg != bt.comparison_config(old_file["cfg"]) or current_cfg != bt.comparison_config(new_file["cfg"])):
         raise ValueError("requires one changed itemising prompt, an unchanged base prompt and matching pricing configs")
     old_cache = json.loads(bt.CACHE.read_text())
     new_cache = json.loads((candidate_root / "backtest/llm_cache.json").read_text())

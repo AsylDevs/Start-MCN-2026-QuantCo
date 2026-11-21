@@ -122,6 +122,7 @@ RND_SMALL_B_MULT = float(os.environ.get("C2F_RND_SMALL_B_MULT", "1.3" if RND els
 
 # --- opt-in cross-provider super-ensemble -----------------------------------
 # Kept off by default so existing backtests and the normal runner are unchanged.
+SPECIALIST_MEDIAN = os.environ.get("C2F_SPECIALIST_MEDIAN") == "1"
 SUPER_ENS = os.environ.get("C2F_SUPER_ENS", "0") != "0"
 GEMINI_MODEL = os.environ.get("C2F_GEMINI_MODEL", "gemini-4-carbon")
 GEMINI_THINK = int(os.environ.get("C2F_GEMINI_THINK", "1536"))
@@ -773,6 +774,7 @@ def price_items(items):
         if it.get("_base"):  # ensemble: geometric mean with the base-prompt pricing of the same line
             s2 = _price_line(it["_base"], i)
             s["_base_limit"] = s2["acceptance_limit"]
+            s["_scope_base"] = (s2["charge_price"], s2["acceptance_limit"], _num(s2["_med"], 0))
             gm = lambda x, y: round(math.sqrt(x * y), 2) if x > 0 and y > 0 else 0.0
             s["charge_price"], s["acceptance_limit"] = gm(s["charge_price"], s2["charge_price"]), gm(
                 s["acceptance_limit"], s2["acceptance_limit"])
@@ -903,29 +905,87 @@ def invoice_line_count(inv_text):
 
 def role_quotes(items, subs):
     from line_policy import quotes
-    return quotes(items, subs, lambda it, q: t_quantile(_bias(it), q), MAX_LINE_EUR)
+    quantile = lambda it, q: t_quantile(_bias(it), q)
+    if not any("_super" in item for item in items):
+        return quotes(items, subs, quantile, MAX_LINE_EUR)
+    # The top-level value in the mixed pipeline is just the first available arm.
+    # The fitted rule specifically expects the primary model's item and base.
+    by_index = {s["index"]: s for s in subs}
+    if len(by_index) != len(subs) or len(by_index) != len(items) or {i["index"] for i in items} != by_index.keys():
+        raise ValueError("unmatched mixed-provider invoice indices")
+    projected, supported = [], []
+    result = {i: (s["charge_price"], s["acceptance_limit"]) for i, s in by_index.items()}
+    for item in items:
+        arms = item.get("_super", {})
+        idx = item["index"]
+        if all(arms.get(k, {}).get("index") == idx for k in ("lu_i", "lu_b")):
+            projected.append({**arms["lu_i"], "_base": {**arms["lu_b"], "_src": "base"}})
+            supported.append(by_index[idx])
+    result.update(quotes(projected, supported, quantile, MAX_LINE_EUR))
+    return result
+
+
+def provider_coverage(items):
+    """Count returned model arms per line, including lines ultimately priced at zero."""
+    counts = dict(lines=len(items), gemini=0, primary=0, both=0)
+    for item in items:
+        arms = item.get("_super", {})
+        gemini = any(arms.get(k) for k in ("g4_i", "g4_b"))
+        primary = any(arms.get(k) for k in ("lu_i", "lu_b"))
+        counts["gemini"] += gemini
+        counts["primary"] += primary
+        counts["both"] += gemini and primary
+    return counts
+
+
+def specialist_base(item, sub):
+    """Return the ordinary primary-provider base quote when that model arm actually returned."""
+    base = item.get("_super", {}).get("lu_b")
+    if base and base.get("index") == sub["index"]:
+        source = _price_line({**base, "_src": "base"}, sub["index"])
+        return source["charge_price"], source["acceptance_limit"], _num(source["_med"], 0)
+    return sub.get("_scope_base")
 
 
 def record_role_quotes(items, subs):
     """Stage both prices before final submit. Only clean(subs) goes to the game."""
     import hashlib
     from line_policy import VERSION
-    if not ENSEMBLE or SPLIT:
+    if not (ENSEMBLE or SUPER_ENS) or SPLIT:
         return
     prices = role_quotes(items, subs)
     context = [VERSION, run_cfg(), PROMPT, PROMPT_BASE, CALIB_K, _DEVICE.pattern, _INSPECT.pattern,
                _INSPECT_NOT.pattern, _DISPOSAL.pattern, K_DISPOSAL, RND_SMALL_EUR, MAX_LINE_EUR,
                COVERED_FLOOR, A_GATE, A_GATE_SHRINK, A_MULT, B_MULT, MECH_A_SHRINK]
+    if SUPER_ENS:
+        context.extend(("named-primary-arms-v1", GEMINI_THINK))
     signature = hashlib.sha256(json.dumps(context, sort_keys=True).encode()).hexdigest()
     for sub in subs:
         sub["_role_shadow"] = prices[sub["index"]]
         sub["_role_context"] = signature
 
 
-def analyse(root, on_first=None, deadline=47):
+def stage_specialist(items, subs, case):
+    """Record the incumbent and the two candidate quotes before optionally selecting the narrow policy."""
+    from scoped_pricing import annotate
+    for item, sub in zip(items, subs, strict=True):
+        sub["_scope_base"] = specialist_base(item, sub)
+    signature = [run_cfg(), PROMPT, PROMPT_BASE, CALIB_K, GEMINI_THINK if SUPER_ENS else None,
+                 MAX_LINE_EUR, _DEVICE.pattern, _INSPECT.pattern, _INSPECT_NOT.pattern, _DISPOSAL.pattern,
+                 K_DISPOSAL, RND_SMALL_EUR, COVERED_FLOOR, A_GATE, A_GATE_SHRINK, A_MULT, B_MULT, MECH_A_SHRINK]
+    annotate(subs, case, signature, MAX_LINE_EUR)
+    if SPECIALIST_MEDIAN:
+        for sub in subs:
+            if "_scope_quote" in sub:
+                sub["charge_price"], sub["acceptance_limit"] = sub["_scope_quote"]
+
+
+def analyse(root, on_first=None, deadline=47, final_inputs=None):
     case = load_case(root)
     cb = (lambda items: on_first(price_items(items))) if on_first else None
     items = ask_llm(case, cb, deadline)
+    if final_inputs is not None:
+        final_inputs.extend(items)
     subs = price_items(items)
     try:
         record_role_quotes(items, subs)
@@ -936,6 +996,10 @@ def analyse(root, on_first=None, deadline=47):
         annotate(subs, case["invoice"])
     except Exception as e:
         print(f"service_shadow skipped: {e!r}")
+    try:
+        stage_specialist(items, subs, case)
+    except Exception as e:
+        print(f"specialist pricing skipped: {e!r}")
     n = invoice_line_count(case["invoice"])
     got = sorted(s["index"] for s in subs)
     if n and got != list(range(1, n + 1)):
@@ -973,6 +1037,10 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
                 f"{', RND %s (K_OTHER %.2f, base K %.2f, small-b x%.2f)' % (RND_MODE, K_OTHER, K_OTHER_BASE, RND_SMALL_B_MULT) if RND else ''}"
                 f"{', SUPER_ENS %s (%s)' % (int(SUPER_ENS), GEMINI_MODEL) if SUPER_ENS else ''}"
                 f", calib k_a={CALIB_K[0]:.3f} k_b={CALIB_K[1]:.3f}\n")  # calib.py parses k_a/k_b back: keep the format
+        if subs and "_provider_coverage" in subs[0]:
+            f.write(f"- provider coverage: {json.dumps(subs[0]['_provider_coverage'])}\n")
+        if subs and "_draw_digest" in subs[0]:
+            f.write(f"- pricing draw: {subs[0]['_draw_digest']}\n")
         if subs and all("_service_shadow_b" in s for s in subs):
             from service_shadow import VERSION, BASE_VERSION
             for version, field in [(VERSION, "_service_shadow_b"), (BASE_VERSION, "_specialist_base_b")]:
@@ -980,6 +1048,11 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
                     continue
                 changes = {s["index"]: s[field] for s in subs if s[field] != s["acceptance_limit"]}
                 f.write(f"- shadow limits: {version} {json.dumps(changes)}\n")
+        if subs and all("_scope_context" in s for s in subs):
+            from scoped_pricing import VERSION
+            changes = {s["index"]: {"quote": s["_scope_quote"], "base": s.get("_scope_base"), "reference": s["_scope_ref"],
+                                     "combined": s.get("_scope_role_quote")} for s in subs if "_scope_quote" in s}
+            f.write(f"- specialist shadow: {VERSION} {subs[0]['_scope_context']} {json.dumps(changes)}\n")
         if subs and all("_role_shadow" in s for s in subs):
             from line_policy import VERSION
             pairs = {s["index"]: s["_role_shadow"] for s in subs}
@@ -1028,6 +1101,7 @@ def run_cfg():
             "sigma_floor": SIGMA_FLOOR, "a_mode": A_MODE, "samples": N_SAMPLES, "b_q_large": B_Q_LARGE,
             "large_eur": LARGE_EUR, "rnd": RND, "rnd_mode": RND_MODE, "k_other": K_OTHER, "k_other_base": K_OTHER_BASE,
             "k_device": K_DEVICE, "k_inspect": K_INSPECT, "rnd_small_b_mult": RND_SMALL_B_MULT, "temp": SAMPLE_TEMP,
+            **({"specialist_policy": "specialist-median-v1"} if SPECIALIST_MEDIAN else {}),
             "super_ens": SUPER_ENS, "gemini_model": GEMINI_MODEL, "super_a_q": SUPER_A_Q,
             "super_b_q": SUPER_B_Q, "super_b_q_large": SUPER_B_Q_LARGE, "super_cov_b": SUPER_COV_B}
 
@@ -1075,7 +1149,8 @@ def play(game_id, dry=False, start=None):
                 r = submit(game_id, clean(sb))
                 append_game_log(game_id, f"PHASE-1 fast submit {len(r)} lines (1 sample; overwritten by final)", time.time() - t0, sb)
                 append_decisions(game_id, "phase-1 fast submit (1 sample)", sb)
-            subs = analyse(root, fast, deadline)
+            final_inputs = []
+            subs = analyse(root, fast, deadline, final_inputs=final_inputs)
         log_run(game_id, subs)
         if dry:
             print(f"[dry] {time.time() - t0:.1f}s, not submitted")
@@ -1083,6 +1158,15 @@ def play(game_id, dry=False, start=None):
             append_decisions(game_id, "dry run, not submitted", subs, dry=True)
             return
         res = submit(game_id, clean(subs))
+        # Save model inputs only after the server accepted the final submission.
+        if subs:
+            try:
+                if SUPER_ENS and not SPLIT:
+                    subs[0]["_provider_coverage"] = provider_coverage(final_inputs)
+                from backtest import archive_draw
+                subs[0]["_draw_digest"] = archive_draw(LOG_DIR / "model-inputs", game_id, final_inputs, sys.modules[__name__])
+            except Exception as e:
+                print(f"draw archive skipped: {e!r}")
         print(f"submitted {len(res)} lines for game {game_id} in {time.time() - t0:.1f}s")
         append_game_log(game_id, f"submitted {len(res)} lines", time.time() - t0, subs)
         append_decisions(game_id, f"submitted {len(res)} lines", subs)

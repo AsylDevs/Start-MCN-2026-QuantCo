@@ -42,10 +42,11 @@ UNK_BILL = 1.25
 PRIORS = {"base": (2.0, 0.5, UNK_BILL), "narrow": (1.5, 0.7, 1.1), "wide": (3.0, 0.35, 2.0)}
 
 
-def line_data(g, live):
+def line_data(g, live, items=None):
     """{L: {lo, hi, bills_known: [x], n_unknown, live_b}} for game g (own transactions only)."""
     import calib
-    items = calib.transactions(g)
+    if items is None:
+        items = calib.transactions(g)
     out = {}
     tr = bt.truth(g, live, items)
     for L, t in tr.items():

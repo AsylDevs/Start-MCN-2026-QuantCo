@@ -98,3 +98,7 @@ prospectively recorded block. The specialist base-prompt insurer limit is a
 separate arm in `backtest_service.py --rule service-base-v1`. The research note
 contains the commands, archive revisions, matched sample counts and promotion
 criteria. [Paired payoff review](../docs/research/paired-prompt-payoff.md)
+
+## Specialist pricing on settled leaderboard games
+
+Run `python3 backtest_scoped.py score --through 38 --check` for the frozen 38-game cash benchmark and the 32-game paired Luna replay. Omit `--through 38` to include the subsequently settled game 39. The result includes the prior insurer-only control, a pooled floor, the specialist median and its combination with the frozen line-type rule. The research note also describes how to score the next block using the accepted final submissions. [Architecture, results and reproduction](../research/scoped-pricing/README.md)

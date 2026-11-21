@@ -1483,6 +1483,8 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 
 - **Game 34 research replay after settlement.** On line 3, the archived tiered-rate prompt zeroed the covered measurement technician. Relative to the submitted prices this loses exactly €3,367.68 of income and costs an extra €876.76 as insurer. On lines 1–2 the specialist base-limit candidate would have saved €391.98 in rejection surcharges. [Paired payoff review](docs/research/paired-prompt-payoff.md)
 
+- **Specialist median replay.** Using the base-prompt medians already present when game 34 was submitted raises the two eligible prices to €303.45 and €252.88. With the same opponent quotes, the net gain is bounded by €3,308.60–€6,090.25. [38-game comparison](research/scoped-pricing/README.md)
+
 ## Game 35 - 2026-11-21 20:33:26 UTC
 - status: **PHASE-1 fast submit 2 lines (1 sample; overwritten by final)**, elapsed 6.2s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
 - lines: 2, sum a = 0.00, sum b = 0.00
@@ -1605,6 +1607,8 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 5 | 182.19 | 200.81 | 213.81 | 0.924 | Floor console (equivalent stand for the living-room unit) | Equivalent replacement stand for scorched original living-room console covered under 7.1.9(b). calc: 1 floor-mounting console/stand ~130 EUR net x 1.19 VAT [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=213.8 sig=0.42 p_cov=0.92] |
 | 6 | 64.92 | 81.15 | 76.04 | 0.9 | Freight shipping | Shared freight apportioned under 7.1.11 to covered items only (~55-60% share of two-unit pallet shipment). calc: Two-unit freight ~110 EUR net x ~57% covered share = 63 EUR net x 1.19 VAT [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=76.0 sig=0.41 p_cov=0.90] |
 
+- The six game 38 lines contain no eligible assessment or leak-detection package. The specialist candidate has zero effect on this round. [Scoring method](research/scoped-pricing/README.md)
+
 - **Result (game 38, public leaderboard):** alpha net **+6,158.23 EUR**. Cumulative alpha net **15,211.80 EUR**, rank **6** after 38 completed games. The super-ensemble submission was positive; no configuration change recommended before the next game.
 
 ## Game 39 - 2026-11-21 21:26:56 UTC
@@ -1655,3 +1659,9 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 15 | 144.21 | 179.39 | 199.32 | 0.593 | Service technician hours | Some additional attendance is plausible, but the invoiced nine hours substantially exceeds the localized scope. [n=2, medians=[166.6, 232.05]] calc: 2 hours x €70 net x 1.19 [super arms=['lu_i', 'lu_b'] med=199.3 sig=0.40 p_cov=0.59] |
 
 - **Result (game 39, public leaderboard):** alpha net **-7,076.73 EUR**. Cumulative alpha net **8,135.07 EUR**, rank **7** after 39 completed games. The live Gemini/Luna configuration submitted successfully in 42.3s; no key or configuration change was made in this log update.
+
+## Game 39 settlement audit
+
+- Alpha received €13,453.94 and paid €20,530.67 for a net loss of €7,076.73. Lines 8 and 15 each billed nine technician hours. Together they lost €6,019.89 and incurred €3,994.23 in wrongful-rejection surcharges.
+- All ten positive final lines name only the two Luna arms although Gemini was enabled. The older log omits provider names on the five zero lines. The technician calculations used three and two hours out of nine on each invoice line.
+- The released 15-line invoice contained painting and building services. The specialist median proposal would have changed zero quotes. [Research and next test](research/scoped-pricing/README.md#first-game-after-the-rule-was-frozen) · [Alpha’s receipts](https://c2f.public.quantco.cloud/leaderboard/api/transactions?game_id=39&team=alpha)

@@ -1207,6 +1207,10 @@ The specialist base-prompt insurer limit has priority for prospective testing. O
 - line 5 (Floor console (equivalent stand for the livin): priced a=182.19 b=200.81; model median 213.81, p_ok 0.924
 - line 6 (Freight shipping): priced a=64.92 b=81.15; model median 76.04, p_ok 0.9
 
+## Game 38 research decision on specialist prices
+
+Use the primary base prompt’s current-invoice median as a candidate for both roles on payable flat-rate assessments and leak detection. Five lines changed across 38 settled games. Their conservative gain was €17,760.07 in total and €9,750.12 with the best game removed. A pooled trade floor earned less. Keep the default in shadow and record the accepted model inputs and both candidate quotes before deciding on the first prospective block. The historical mixed-provider specialist sample is empty. [Architecture, comparisons and trial criteria](research/scoped-pricing/README.md)
+
 ## Game 38 - scored result
 - Public leaderboard result: **+6,158.23 EUR net** for alpha; cumulative net **15,211.80 EUR**, rank **6** after 38 completed games.
 - Decision: keep the current Gemini/Luna super-ensemble configuration unchanged for the next game. The new path produced a strong positive round and needs more prospective observations before retuning quantiles.
@@ -1251,3 +1255,7 @@ The specialist base-prompt insurer limit has priority for prospective testing. O
 - Public leaderboard result: **-7,076.73 EUR net** for alpha; cumulative net **8,135.07 EUR**, rank **7** after 39 completed games.
 - The runner used the requested super-ensemble settings (`gemini-4-carbon`, think 4096, super A/B quantiles 0.40/0.40, large B 0.50, calibration off) and submitted 15 lines in 42.3s.
 - Immediate decision: preserve the successful runtime and investigate game-39 line-level settlements before changing the pricing configuration.
+
+## Game 39 research decision on hourly services
+
+Record provider response counts for every successful mixed-provider final, including excluded lines. All ten positive lines in game 39 show only the two Luna arms. The previous broad shadow had a negative upper bound in game 38 and a mixed payoff interval in game 39 under different quantiles. Score these contexts separately. Keep the specialist rule fixed. Game 39 supplied a separate hypothesis about service-technician hours. Record the model’s implied gross rate per hour and test an invoice-quantity-based insurer limit on a new block before considering a pricing change. [Settlement audit](research/scoped-pricing/README.md#first-game-after-the-rule-was-frozen)

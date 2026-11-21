@@ -3,10 +3,12 @@
 and score it against what the server revealed (bounds on t from alpha's own transactions).
 Never submits, never writes GAME_LOG/DECISIONS, never calls the key endpoint.
 Env overrides work as for c2f.py, e.g.  C2F_A_Q=0.15 .venv/bin/python backtest.py
+  --cache-only      require matching model outputs already on disk
+  C2F_SPECIALIST_MEDIAN=1   replay the optional specialist policy with the released case documents
   --save-deployed   store this run as the 'deployed' baseline (done by switch.py)
 LLM output is cached (backtest/llm_cache.json) per (prompt, model, effort, samples, game), so
 pricing-rule-only changes are free and repeatable."""
-import hashlib, json, math, os, re, sys, tempfile, urllib.request
+import hashlib, json, math, os, re, sys, tempfile, threading, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import c2f
@@ -150,26 +152,98 @@ def cache_key(game, pipeline=c2f):
               "MODEL", "REASONING_EFFORT", "N_SAMPLES", "SAMPLE_TEMP")
     parts = [str(getattr(pipeline, field, "")) for field in fields]
     parts.append(f"{game}{getattr(pipeline, 'ENSEMBLE_SIG', '')}")
+    if getattr(pipeline, "SUPER_ENS", False) and not pipeline.SPLIT:
+        parts.extend(("super-v1", pipeline.GEMINI_MODEL, str(pipeline.GEMINI_THINK), pipeline.PROMPT_BASE))
     sig = "|".join(parts)
     if getattr(pipeline, "MODELS", []):
         sig += f"|{pipeline.MODELS}|v2"
     return hashlib.sha256(sig.encode()).hexdigest()
 
 
+def archive_draw(folder, game, items, pipeline=c2f):
+    """Save the exact aggregate returned in play, keyed identically to an offline replay."""
+    payload = json.dumps({cache_key(game, pipeline): items}, sort_keys=True, separators=(",", ":")).encode()
+    digest = hashlib.sha256(payload).hexdigest()
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+        tmp.write(payload)
+        staged = Path(tmp.name)
+    os.replace(staged, folder / f"{digest}.json")
+    return digest
+
+
+def samples_match_mode(items, super_ensemble):
+    """A mixed-provider benchmark requires a response from both providers on every line."""
+    if not items or any(not isinstance(row, dict) for row in items):
+        return False
+    if not super_ensemble:
+        return all("_super" not in row for row in items)
+    for row in items:
+        arms = row.get("_super")
+        if not isinstance(arms, dict) or row.get("index") is None:
+            return False
+        present = {k for k, v in arms.items() if isinstance(v, dict) and v.get("index") == row["index"]}
+        if set(arms) != present or not (present & {"g4_i", "g4_b"} and present & {"lu_i", "lu_b"}):
+            return False
+    return True
+
+
+def comparison_config(config):
+    """Pre-Gemini artifacts describe the same pipeline as an explicitly disabled Gemini branch."""
+    if config.get("super_ens"):
+        return config
+    return {k: v for k, v in config.items() if not k.startswith("super_") and k != "gemini_model"}
+
+
+_CACHE_LOCK = threading.Lock()
+
+
+def store_draw(key, items):
+    # Re-read under a short lock. Model calls run outside it. Replacing the
+    # file atomically also lets other workers read while the next game finishes.
+    with _CACHE_LOCK, CACHE.with_suffix(".lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        current = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+        if samples_match_mode(current.get(key), bool(items[0].get("_super"))):
+            return current[key]
+        current[key] = items
+        with tempfile.NamedTemporaryFile(mode="w", dir=CACHE.parent, delete=False) as tmp:
+            json.dump(current, tmp)
+            staged = Path(tmp.name)
+        os.replace(staged, CACHE)
+        return items
+
+
 def replay(g, keys):
-    zp = c2f.find_case_zip(g)
-    with tempfile.TemporaryDirectory() as tmp:
-        root = c2f.decrypt(zp, keys[g], tmp)
-        case = c2f.load_case(root)
-        ck = cache_key(g)
-        cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
-        if ck not in cache:
-            cache[ck] = c2f.ask_llm(case)
-            cache.update(json.loads(CACHE.read_text()) if CACHE.exists() else {}) if False else None
-            old = json.loads(CACHE.read_text()) if CACHE.exists() else {}
-            old[ck] = cache[ck]; CACHE.write_text(json.dumps(old))
-        items = cache[ck]
-    return {s["index"]: (s["charge_price"], s["acceptance_limit"]) for s in c2f.price_items(items)}
+    key = cache_key(g)
+    mixed = c2f.SUPER_ENS and not c2f.SPLIT
+    cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+    items = cache.get(key)
+    case = None
+    if not samples_match_mode(items, mixed):
+        if "--cache-only" in sys.argv:
+            raise ValueError(f"game {g}: matching cached draw unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = c2f.decrypt(c2f.find_case_zip(g), keys[g], tmp)
+            case = c2f.load_case(root)
+            items = c2f.ask_llm(case)
+        if not samples_match_mode(items, mixed):
+            raise ValueError(f"game {g}: incomplete provider draw")
+        items = store_draw(key, items)
+    subs = c2f.price_items(items)
+    if c2f.SPECIALIST_MEDIAN:
+        if case is None:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = c2f.decrypt(c2f.find_case_zip(g), keys[g], tmp)
+                case = c2f.load_case(root)
+        c2f.stage_specialist(items, subs, case)
+    return {s["index"]: (s["charge_price"], s["acceptance_limit"]) for s in subs}
 
 
 def main():
