@@ -124,3 +124,14 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 3 | 0.00 | 0.00 | 0 | 0.0 | Polish of pre-existing lid scuff (surface only, does not aff | Pre-existing cosmetic scuff; not caused by the accident and expressly not repair cost. [n=3, medians=[0.0, 0.0, 0.0]] |
 | 4 | 59.80 | 61.96 | 75.0 | 0.91 | Diagnostic inspection | Diagnostic to establish portable equipment damage is covered, well within EUR 250 event cap. [n=3, medians=[69.0, 75.0, 90.0]] |
 - **Notes (game 2):** played automatically at 13:13:19-38 UTC, gpt-5.5, 16.9s total, no errors, key auto-recorded in KEYS.md. Laptop case; samples agree closely (medians 700/700/800, 320/320/350, 0/0/0, 69/75/90). Line 3 (pre-existing scuff) correctly 0/0. Real t unknown until leaderboard feedback.
+
+## Game 1 (dry run) - 2026-11-21 13:15:51 UTC
+- status: **dry run, not submitted**, elapsed 7.9s, model `gpt-5.6-luna`, A_Q=0.30, B_Q=0.33
+- lines: 2, sum a = 603.96, sum b = 626.92
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 603.96 | 626.92 | 750.0 | 0.98 | Surge-damaged home electronics (speaker system and TV set) | Lightning overvoltage damage is covered, but missing surge protection halves indemnity; standard-grade replacements only. [n=3, medians=[650.0, 750.0, 1000.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Diagnostic surge-failure report and technician call-out | Diagnostic, arrangement-related attendance, and call-out charges are non-indemnifiable; no covered repair work was performed. [n=3, medians=[0.0, 0.0, 0.0]] |
+
+- **Note (13:16 UTC): model changed gpt-5.5 -> gpt-5.6-luna.** Dry run on game 1 took 7.9s (5.5: 21.5s). Line 1 median 750 (samples 650/750/1000, a=603.96, b=626.92, applies the 50% rule), line 2 correctly 0/0 with all samples agreeing (5.5 was noisy there). Games 1 and 2 were played with 4o/5.5 respectively (see their entries).
