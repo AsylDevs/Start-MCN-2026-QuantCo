@@ -33,11 +33,11 @@ Totals over games 1-20 (game 1 is not replayable and scores the same for both), 
 
 | config | k = 1 | calibrated | delta |
 |---|---|---|---|
-| claude-opus-5-5 (live default) | +50.6k / +57.2k / +44.4k | +57.7k / +64.9k / +52.0k | **+7.1k / +7.7k / +7.6k** |
-| gpt-5.6-luna | +38.3k / +42.9k / +34.9k | +42.8k / +50.1k / +39.0k | **+4.5k / +7.3k / +4.1k** |
+| **gpt-5.6-luna (live, the model we run)** | +38.3k / +42.9k / +34.9k | +42.8k / +50.1k / +39.0k | **+4.5k / +7.3k / +4.1k** |
+| claude-opus-5-5 (cross-check only) | +50.6k / +57.2k / +44.4k | +57.7k / +64.9k / +52.0k | +7.1k / +7.7k / +7.6k |
 
-- Opus: better in 11 games, worse in 7, worst single game -690; +5.0k to +6.6k of the gain is in games 16-20.
-- Factors stay modest: k_a 0.94-1.15 and k_b 0.87-1.08 along the Opus replay.
+- luna: better in 9-12 of 18 games depending on the prior, worst single game -931 (base/wide) or -2,513 (narrow); +2.8k of the gain is in games 16-20.
+- The method has no model-specific part. Opus is shown only to check that the gain is not an artefact of one model's errors.
 - Fitted now for the live config (luna, RND ensemble, B_Q_LARGE 0.50; games 10-21, 48 lines): **k_a 1.26, k_b 1.13**. With Opus as the reference (games 9-20): k_a 1.20, k_b 1.08.
 - Game 21 is not in the replays: it has no cached LLM sample, and this check ran without API keys. `switch.py` on the bot adds it.
 
@@ -54,5 +54,7 @@ Still, 19 games is a small sample, and the bounds come from what was live then (
 - Bounds are mostly one-sided (t >= x). How far above the bound t really is cannot be read from our data; that is why
   the prior is tight and `backtest_ev.py` is run under three priors.
 - It corrects the overall level, not line types: per-type multipliers failed cross-validation (see `gap-to-leaders.md` on `rnd-pricing-v2`).
+- A new model (e.g. a gpt-6 luna) starts at k = 1 until `switch.py` replays past games with it (one set of LLM calls per
+  replayable game, cached afterwards), or until it has played some games live.
 - After a model or setting switch, the factor is right only once `switch.py` has refreshed `backtest/deployed.json`
   (calib checks the full `cfg`). Until then it falls back to live games of that model, which may have run other settings.
