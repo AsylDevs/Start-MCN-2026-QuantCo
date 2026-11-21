@@ -179,3 +179,6 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Game 8 analysis (R&D) - 2026-11-21 14:39 UTC
 - Added inactive knobs `C2F_K_OTHER` / `C2F_K_DEVICE` (median/p10/p90 multipliers by line type; both default 1.0, no behaviour change). Backtest on games 1-8 (17 priced lines, in-sample, proxy EUR low / mid): deployed PR split B_Q 0.5: 19.0k / 41.1k; PR split + K_OTHER 0.7: 26.3k / 44.1k; single call (C2F_SPLIT=0) B_Q 0.40: 35.8k / 48.7k; single call + K_OTHER 0.7: 39.6k / 51.4k (0 overshoots, penalties 1,522, fraud-accept 0). K_DEVICE 1.15 hurt; K_OTHER 0.6 and 0.5 were worse than 0.7. Recommended (pending user yes): C2F_SPLIT=0, C2F_B_Q=0.40, C2F_K_OTHER=0.7. Caveat: K tuned on the same data.
+
+## Manual decision - switch to single call + B_Q 0.40 + K_OTHER 0.7 - 2026-11-21 14:41 UTC
+- User approved. Defaults now: `C2F_SPLIT=0` (single combined call), `C2F_B_Q=0.40`, `C2F_K_OTHER=0.7` (A_Q 0.30 unchanged; PR #3 reliability fixes kept). Why: game 8 overshoot on all four covered lines; backtest games 1-8 low +39.6k / mid +51.4k vs deployed PR split +19.0k / +41.1k (in-sample for K_OTHER). Rollback: set the three env defaults back (SPLIT=1, B_Q=0.5, K_OTHER=1.0) and run switch.py.

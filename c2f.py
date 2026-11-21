@@ -45,7 +45,7 @@ LOG_DIR = Path(__file__).parent / "runs"
 LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole call
 
 # --- tunable risk parameters -------------------------------------------------
-B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.5"))  # acceptance limit quantile (was 1/3: 11 wrongful rejections in games 1-5)
+B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.40"))  # acceptance limit quantile (was 1/3: 11 wrongful rejections in games 1-5)
 A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
 # a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
@@ -54,7 +54,7 @@ A_MODE = os.environ.get("C2F_A_MODE", "quantile")
 SIGMA_FLOOR = float(os.environ.get("C2F_SIGMA_FLOOR", "0.25"))
 # Split pipeline: classification (with the policy) and pricing (policy-free) run as separate parallel calls;
 # sub-limits / payout reductions are then applied in code. C2F_SPLIT=0 restores the old single combined call.
-SPLIT = os.environ.get("C2F_SPLIT", "1") != "0"
+SPLIT = os.environ.get("C2F_SPLIT", "0") != "0"
 CLASS_MODEL = os.environ.get("C2F_CLASS_MODEL", "") or MODEL
 PRICE_MODEL = os.environ.get("C2F_PRICE_MODEL", "") or MODEL
 # a is pulled down on lines whose t depends on policy mechanics (sub-limit scaling / payout reduction): those
@@ -510,7 +510,7 @@ def optimal_a(item):
 
 import re as _re
 K_DEVICE = float(os.environ.get("C2F_K_DEVICE", "1.0"))  # bias on devices/electronics lines (laptops came out t >= median)
-K_OTHER = float(os.environ.get("C2F_K_OTHER", "1.0"))    # bias on all other lines (disposal/labour/repair came out t < median)
+K_OTHER = float(os.environ.get("C2F_K_OTHER", "0.7"))    # bias on all other lines (disposal/labour/repair came out t < median)
 _DEVICE = _re.compile(r"laptop|notebook|screen|display|tv\b|television|speaker|phone|tablet|computer|electronic", _re.I)
 
 
