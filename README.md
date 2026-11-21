@@ -31,3 +31,6 @@ Three parallel LLM samples per case (`C2F_SAMPLES`, merged: majority vote on fla
 - **a = 0.30-quantile of t** (capped at b): a fair price is never penalised, an inflated one earns 0 if rejected. Tune with `C2F_A_Q`, `C2F_B_Q`.
 - Uncovered/unrelated → a = b = 0.
 Unverified against real thresholds; calibrate on the leaderboard.
+
+## Teammates: extract the newest case
+`KEYS.md` holds every case key we've fetched. After `git pull` and putting the zips in `cases/` (see [cases/README.md](cases/README.md)), run `./extract_latest.py` (or `./extract_latest.py N`). Needs `7z`. Output goes to `cases/extracted/`.

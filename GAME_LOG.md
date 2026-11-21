@@ -88,3 +88,5 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 - Photo: AI-style collage, scorched power strip, cracked TV with smoke, technician, "surge tested" fuse box, diagnostic reports citing high-voltage surge. Supports damage; the strip in the photo looks like a plain/burnt power strip, consistent with no real protective device. No contradiction with the story.
 - Model weakness: samples did not apply the 50% reduction reliably (medians 2500/3000/5000). Changes made: prompt now lists payout mechanics (shared sub-limits, percentage reductions, no-improvement, call-out rules); aggregation now uses the median p10/p90 instead of the widest, because the widest range dragged line 1 to a=652. Dry run on game 1 after changes: line 1 a=2282.44, b=2381.70 (all 3 medians 3000; still above the 2,500 ceiling), line 2 = 0/0.
 - Note: game 1 was already submitted at 13:00:32 (a=2215.16, b=2257.28), which is close to the likely t.
+
+- **Note (13:08 UTC):** added KEYS.md (auto-recorded case keys) and `extract_latest.py` for teammates. Daemon restarted to pick up key recording.

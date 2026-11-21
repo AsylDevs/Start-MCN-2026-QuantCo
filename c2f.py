@@ -80,11 +80,37 @@ def list_games():
     return r.json()
 
 
+KEYS_MD = Path(__file__).parent / "KEYS.md"
+
+
+def record_key(game_id, key):
+    """HARD RULE: every case decryption key we get is stored in KEYS.md (one row per game)."""
+    rows = {}
+    if KEYS_MD.exists():
+        for line in KEYS_MD.read_text().splitlines():
+            parts = [c.strip() for c in line.strip("|").split("|")]
+            if len(parts) >= 3 and parts[0].isdigit():
+                rows[int(parts[0])] = (parts[1].strip("`"), parts[2])
+    ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    rows[int(game_id)] = (key, ts)
+    out = ["# Case decryption keys", "",
+           "One row per game, written automatically by `c2f.py` (and `get_key`). "
+           "Use `./extract_latest.py` to unzip the newest case. These are case keys only, never API keys.", "",
+           "| game | key | fetched |", "|---|---|---|"]
+    out += [f"| {g} | `{k}` | {t} |" for g, (k, t) in sorted(rows.items())]
+    KEYS_MD.write_text("\n".join(out) + "\n")
+
+
 def get_key(game_id, retries=20):
     for _ in range(retries):
         r = api("GET", f"/api/games/{game_id}/key")
         if r.status_code == 200:
-            return r.json()["decryption_key"]
+            key = r.json()["decryption_key"]
+            try:
+                record_key(game_id, key)
+            except Exception as e:
+                print(f"!! could not record key: {e!r}")
+            return key
         if r.status_code != 403:
             r.raise_for_status()
         time.sleep(0.5)
