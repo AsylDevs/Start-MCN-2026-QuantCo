@@ -86,3 +86,5 @@ Both affected games were in the same aged-pipe case family. For prospective
 validation, keep v1 fixed for the first eight settled games with shadow records.
 If few independent cases trigger, report the count and extend the observation
 window. The historical result gives no payoff rationale for deployment.
+
+[Issuer and insurer pricing comparison](../research/pricing-benchmark/README.md#comparison-using-pr-17s-evaluator) uses this evaluator to compare the combined line-type challenger, its two sides separately, service-v1 and their combination.
