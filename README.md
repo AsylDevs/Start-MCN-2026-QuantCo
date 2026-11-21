@@ -2,12 +2,23 @@
 
 START Hack League Munich 2026: QuantCo "Claim to Fame" challenge.
 
-## Context
-- [docs/brief.md](docs/brief.md): the official challenge brief (rules, payoffs, setup, judging)
-- [docs/presentation.md](docs/presentation.md): the QuantCo deep-dive deck, transcribed slide by slide
+## Context (read these first)
+- [docs/brief.md](docs/brief.md): the challenge brief from the START platform (rules, payoffs, judging)
+- [docs/game_description.md](docs/game_description.md): QuantCo's official game description (authoritative; lists differences from the deck)
+- [docs/evaluation_criteria.md](docs/evaluation_criteria.md): how we are scored (70% payoff, 30% method)
+- [docs/presentation.md](docs/presentation.md): the deep-dive deck, transcribed
+- [docs/quantco_intro_presentation.md](docs/quantco_intro_presentation.md): QuantCo's intro slides
+- [docs/API_HANDBOOK.md](docs/API_HANDBOOK.md): API endpoints
+- [docs/source/](docs/source/): the original PDFs
+
+## Starter kit
+[starter/](starter/) holds `starter_script.py`, `pixi.toml` and `pixi.lock` from QuantCo. Run with `pixi install` then `pixi run python starter_script.py`. Needs `TEAM_API_KEY` as an environment variable. Never commit keys.
+
+## Cases
+The 101 encrypted case zips are too big for git (~371 MB). See [cases/README.md](cases/README.md) for how to get them.
 
 ## Pipeline
-`c2f.py` (venv: `.venv`, needs `TEAM_API_KEY`, `OPENAI_KEY`, `7z`). Case zips live in `cases/` (gitignored), `case_NNN.zip` = game NNN.
+`c2f.py` (venv: `.venv`, needs `TEAM_API_KEY` and `OPENAI_KEY`, put in a gitignored `.env`; and `7z`). Case zips live in `cases/`, `case_NNN.zip` = game NNN.
 ```
 .venv/bin/python c2f.py game 0 --dry   # test run on game 0, nothing submitted
 .venv/bin/python c2f.py run            # daemon: auto-plays every game within its first 55s
