@@ -284,3 +284,15 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - Game 10 (net -764) is not in GAME_LOG.md on navneet-pipeline yet: check the VM pushes its logs.
 - Split by line type (own data, games 1-9 logged): laptop lines: any stricter b only costs (k=0.9: +2.6k paid on fair bills, 0 saved). Non-laptop lines: stricter b pays (k=0.9: saves 1.9k, costs 0.6k; k=0.7: saves 2.1k, costs 1.1k, plus 7.1k of bills we cannot classify). The live K_OTHER 0.7 already gives roughly k=0.7 on non-laptop lines, so this supports the current config; going further is unproven.
 - Game 10 (net -764): one priced line, our bill 495 rejected at 0 by 9 of 11 (t < 495), we accepted all 8 rival bills (125-442, cost 1,754). Even after K_OTHER 0.7 our estimate overshot. Game 10 key and log entry are not pushed to navneet-pipeline, so calibrate.py cannot use it yet.
+
+## Game 12 - auto decisions 15:26:47 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: phase-1 fast submit (1 sample)
+- line 1 (Floor cleaning, washing machine connection ch): priced a=631.88 b=680.12; model median 735.0, p_ok 0.97
+- line 2 (Moisture measurement and drying of the utilit): priced a=531.13 b=578.07; model median 630.0, p_ok 0.98
+- line 3 (Assessment and drying of a small framed decor): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.12
+
+## Game 12 - auto decisions 15:26:50 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: submitted 3 lines
+- line 1 (Floor cleaning, washing machine connection ch): priced a=629.46 b=678.16; model median 735.0, p_ok 0.9633333333333333
+- line 2 (Moisture measurement and drying of the utilit): priced a=605.20 b=666.03; model median 735.0, p_ok 0.9766666666666667
+- line 3 (Assessment and drying of a small framed decor): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.07666666666666666

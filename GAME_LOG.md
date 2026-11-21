@@ -411,3 +411,28 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 7 | 31.08 | 35.32 | 41.65 | 0.83 | Vehicle costs | One attendance is payable because covered side-table repair was performed; gross German market travel allowance. [n=3, medians=[41.65, 59.5, 71.0]] |
 | 8 | 0.00 | 0.00 | 0 | 0.01 | Vehicle costs – return visit | Return attendance is not separately indemnifiable absent prior insurer agreement. [n=3, medians=[0.0, 0.0, 0.0]] |
 | 9 | 0.00 | 0.00 | 0 | 0.0 | Administrative flat rate | General administrative handling charge is expressly excluded as business overhead. [n=3, medians=[0.0, 0.0, 0.0]] |
+
+## Game 12 - 2026-11-21 15:26:47 UTC
+- status: **PHASE-1 fast submit 3 lines (1 sample; overwritten by final)**, elapsed 7.2s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40
+- lines: 3, sum a = 1163.01, sum b = 1258.19
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 631.88 | 680.12 | 735.0 | 0.97 | Floor cleaning, washing machine connection check, and remova | Escape-of-water repair; affected-floor cleaning, source check and damaged skirting replacement are necessary covered costs. |
+| 2 | 531.13 | 578.07 | 630.0 | 0.98 | Moisture measurement and drying of the utility room and hall | Drying and moisture measurement are expressly covered for affected rooms; allowance includes equipment and skilled labour. |
+| 3 | 0.00 | 0.00 | 0 | 0.12 | Assessment and drying of a small framed decorative print fro | Moisture-related, but ordinary movable household contents are excluded; no evidence this decorative print is particular value. |
+
+## Game 12 - 2026-11-21 15:26:50 UTC
+- status: **submitted 3 lines**, elapsed 9.6s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40
+- lines: 3, sum a = 1234.66, sum b = 1344.19
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 629.46 | 678.16 | 735.0 | 0.9633333333333333 | Floor cleaning, washing machine connection check, and remova | Escape-of-water repair; affected-floor cleaning, source check and damaged skirting replacement are necessary covered costs. [n=3, medians=[950.0, 1050.0, 1350.0]] |
+| 2 | 605.20 | 666.03 | 735.0 | 0.9766666666666667 | Moisture measurement and drying of the utility room and hall | Drying and moisture measurement are expressly covered for affected rooms; allowance includes equipment and skilled labour. [n=3, medians=[900.0, 1050.0, 1100.0]] |
+| 3 | 0.00 | 0.00 | 0 | 0.07666666666666666 | Assessment and drying of a small framed decorative print fro | Moisture-related, but ordinary movable household contents are excluded; no evidence this decorative print is particular value. [n=3, medians=[0.0, 0.0, 0.0]] |
+- **Result (game 12, leaderboard):** net +2,198 (3rd in the game; TRINNERS +5,673, 404 +3,732). Overall now 3rd, 20,683, just behind TRINNERS4WINNERS 21,055 (404 at 49,634).
+  - Line 1 (floor cleaning / skirting): a=629.46 > t, 10 of 11 rejected, income 629. t is in [423, 514) (Kiebler 514.08 was already > t, FDN 423.26 <= t); our median 735 was ~50% too high. Estimated miss at a~430-450: about 6,000.
+  - Line 2 (moisture measurement and drying): a=605.20 <= t, 10 of 11 rejected, income 9,683 (best line). t in [605, 680) (chineseModels 680 > t).
+  - Line 3 (framed print): 0/0 correct, t=0 (all other bills rejected).
+  - Both covered lines got median 735 in the final 3-sample run (phase-1 single sample had 735 and 630); line 1 should have been well below line 2 on this evidence, so the sample median is noisy between sibling lines.
