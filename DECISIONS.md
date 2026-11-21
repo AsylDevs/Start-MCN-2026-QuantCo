@@ -217,3 +217,13 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Manual decision - merge origin/main into navneet-pipeline - 2026-11-21
 - Merged origin/main (GCP VM hosting, deploy/) into navneet-pipeline; only conflict was README.md (kept both the split-pricing and Hosting sections).
 - `tests/test_split.py::test_b_default_not_below_median_minus_sigma` still asserted the old B_Q=0.5 default; updated to the current defaults (B_Q 0.40, K_OTHER 0.7). No pricing code changed.
+
+## Game 10 - auto decisions 15:00:08 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: phase-1 fast submit (1 sample)
+- line 1 (Disposal of storm debris from the damaged she): priced a=706.70 b=801.14; model median 909.9999999999999, p_ok 0.98
+- line 2 (Disposal of ground material from the churned-): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 10 - auto decisions 15:00:09 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: submitted 2 lines
+- line 1 (Disposal of storm debris from the damaged she): priced a=495.21 b=542.11; model median 595.0, p_ok 0.9766666666666667
+- line 2 (Disposal of ground material from the churned-): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0

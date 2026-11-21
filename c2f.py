@@ -514,8 +514,15 @@ K_OTHER = float(os.environ.get("C2F_K_OTHER", "0.7"))    # bias on all other lin
 _DEVICE = _re.compile(os.environ.get("C2F_DEVICE_RE", r"laptop|notebook"), _re.I)
 
 
+K_DISPOSAL = float(os.environ.get("C2F_K_DISPOSAL", "1.0"))  # extra multiplier on disposal/clearance/haulage lines
+_DISPOSAL = _re.compile(os.environ.get("C2F_DISPOSAL_RE", r"dispos|clearance|clear[- ]?away|haul|waste|debris|rubble|removal of"), _re.I)
+
+
 def _bias(it):
-    k = K_DEVICE if _DEVICE.search(str(it.get("description", ""))) else K_OTHER
+    desc = str(it.get("description", ""))
+    k = K_DEVICE if _DEVICE.search(desc) else K_OTHER
+    if _DISPOSAL.search(desc) and not _DEVICE.search(desc):
+        k = K_DISPOSAL if K_DISPOSAL != 1.0 else k
     if k == 1.0:
         return it
     it = dict(it)

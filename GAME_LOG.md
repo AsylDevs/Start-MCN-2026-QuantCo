@@ -340,3 +340,22 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 6 | 0.00 | 0.00 | 0 | 0.0 | Property and liability damage to electronics - service order | Order placement and administration under a service arrangement are expressly non-indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] |
 | 7 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Attendance costs are excluded because the associated invoice work is wholly non-indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] |
 - **Result (game 9, 14:4x UTC):** net +650 (overall 2nd, 17,582 vs 404 at 43,289; 404 +8,895). Surge case again (speaker + TV). Line 1 speaker a=685.95 and line 4 TV a=851.30 both overshot t (5 and 6 of 11 rejected at 0); income 8,372 came from the 6 and 5 teams that accepted, cost 7,722 (rival bills 761 and 766 on line 1 were above our own overshooting a, so at least 1,527 of known inflated bills accepted). The 0.7 multiplier was NOT applied: the device regex (laptop|screen|tv|speaker|...) matched "Speaker system" / "TV set" and K_DEVICE is 1.0. Electronics other than laptops (game 1 TV+speakers, game 9) came out t < median.
+
+## Game 10 - 2026-11-21 15:00:08 UTC
+- status: **PHASE-1 fast submit 2 lines (1 sample; overwritten by final)**, elapsed 7.9s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40
+- lines: 2, sum a = 706.70, sum b = 801.14
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 706.70 | 801.14 | 909.9999999999999 | 0.98 | Disposal of storm debris from the damaged shed and the felle | Storm debris and root ball under one cubic metre are covered clearance material under clause 5.2.1. |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Disposal of ground material from the churned-up area (excava | Ground material disposal alone is excluded; no shed reinstatement or ground reinstatement was required. |
+
+## Game 10 - 2026-11-21 15:00:09 UTC
+- status: **submitted 2 lines**, elapsed 8.6s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40
+- lines: 2, sum a = 495.21, sum b = 542.11
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 495.21 | 542.11 | 595.0 | 0.9766666666666667 | Disposal of storm debris from the damaged shed and the felle | Storm debris and root ball under one cubic metre are covered clearance material under clause 5.2.1. [n=3, medians=[760.0, 850.0, 1300.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Disposal of ground material from the churned-up area (excava | Ground material disposal alone is excluded; no shed reinstatement or ground reinstatement was required. [n=3, medians=[0.0, 0.0, 0.0]] |
+- **Result (game 10, 15:0x UTC):** net -764 (overall 2nd, 16,818 vs 404 at 44,600; FDN 16,008 is 810 behind us). Line 1 (disposal of storm debris and root ball) a=495.21 overshot t (9 of 11 rejected at 0, income 990 from 2 acceptors); raw median about 850 shrunk by K_OTHER 0.7 to 595, so t/median < 0.58. We paid 1,754 on seven rival bills of 125-442 (all within our b=542). Line 2 (ground material) correctly zeroed. Disposal/clearance lines (games 8 and 10) now have t/median < 0.58-0.76 on all five covered lines: 0.7 is not enough for them.
