@@ -127,8 +127,7 @@ def main():
             s = score(getl(g), trs[g])
             agg = s if agg is None else {k: agg[k] + s[k] for k in s}
         tot[name] = agg
-    res = {"games": games, "cfg": {"model": c2f.MODEL, "effort": c2f.REASONING_EFFORT, "a_q": c2f.A_QUANTILE,
-           "b_q": c2f.B_QUANTILE, "split": getattr(c2f,"SPLIT",None), "sigma_floor": c2f.SIGMA_FLOOR, "a_mode": c2f.A_MODE, "samples": c2f.N_SAMPLES},
+    res = {"games": games, "cfg": c2f.run_cfg(),
            "actual": tot["actual"], "replay": tot["replay"], "lines": {g: reps[g] for g in games}}
     dep = BT / "deployed.json"
     if "--save-deployed" in sys.argv:

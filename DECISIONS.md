@@ -761,3 +761,10 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Note - game 21 and handover to the VM - 2026-11-21 17:32 UTC
 - Game 21 on luna: +185. No settings changed after the game. Main is being updated from navneet-pipeline so the VM runner can pull it; the local daemon stays on until the VM runner is confirmed (one runner at a time, see deploy/README.md).
+
+## Manual decision - closed-loop price-level calibration (`calib.py`, `C2F_CALIB=1`) - PR, not deployed - 2026-11-21 17:32 UTC
+- Proposed in a PR into `navneet-pipeline`, not deployed: the daemon keeps running unchanged until the team merges it and deploys with `switch.py`.
+- Why: alpha's own transactions show the price level drifts with config. Games 1-12: our a above t on 58% of priced lines. Games 16-20: 11%, with t proven >= 2.0x our a on the median fair line, and 29.7k paid in 1.5x penalties for rejecting fair rival bills (game 20: 8 of 11 rejected on both lines). Coverage calls are fine: 0 penalties on zeroed lines in 20 games.
+- What: after each game the daemon refits k_a and k_b (a and b multipliers) from our own transaction bounds on t over the last 12 games. The model is log(t / uncalibrated price) ~ N(mu, 0.6), with a MAP prior (sd 0.15) centred on k = 1. a goes to P(t < a) = 0.30 and b to P(t < b) = 1/3. Reference: the replay of the current config at k = 1 (`backtest/deployed.json`, used only when its cfg matches exactly). Each game's k is written into its GAME_LOG and DECISIONS settings lines.
+- Evidence: sequential replay without lookahead (`calib.py backtest` + `backtest_ev.py --sens`, games 1-20). Opus +7.1k / +7.7k / +7.6k, luna +4.5k / +7.3k / +4.1k (base / narrow / wide). The settings sit at the centre of a grid region where all neighbours win on both models under all three priors. A wide prior (sd 0.5) loses up to 17k, which is why the prior is tight. Details: `docs/research/price-level-calibration.md`.
+- Live factors if deployed now (luna, games 10-21, 48 lines): k_a 1.26, k_b 1.13. Revert with `C2F_CALIB=0` (k = 1 exactly, as before).
