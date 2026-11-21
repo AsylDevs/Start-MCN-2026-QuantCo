@@ -395,3 +395,17 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Manual decision - B_Q 0.40 -> 0.50 - 2026-11-21 15:46 UTC
 - `C2F_B_Q` default raised to 0.50 (user's call). Why: game 13 line 1 b=62.39 rejected 10 of 11 bills that were at or below t (bills 67-165 vs t 68-90) and cost 390 in 1.5x wrongful-reject payouts; PR #4 research also says keep b high. `C2F_B_Q=0.40` restores the old value. Watch games 14-15: if the insurer side improves without paying more on accepted bills above t, keep it.
+
+## Game 14 - auto decisions 15:53:32 UTC
+- settings: model `gpt-5.6-terra` (split=0, classify `gpt-5.6-terra`, price `gpt-5.6-terra`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.50, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: phase-1 fast submit (1 sample)
+- line 1 (Hole drilling): priced a=23.08 b=27.76; model median 28.0, p_ok 0.98
+- line 2 (Installation of the new glass into the frame): priced a=65.99 b=76.72; model median 77.0, p_ok 0.99
+- line 3 (Made-to-measure replacement glass pane): priced a=84.91 b=101.08; model median 101.5, p_ok 0.99
+- line 4 (Vehicle costs): priced a=22.73 b=27.50; model median 28.0, p_ok 0.96
+
+## Game 14 - auto decisions 15:53:37 UTC
+- settings: model `gpt-5.6-terra` (split=0, classify `gpt-5.6-terra`, price `gpt-5.6-terra`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.50, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: submitted 4 lines
+- line 1 (Hole drilling): priced a=22.29 b=27.87; model median 31.0, p_ok 0.98
+- line 2 (Installation of the new glass into the frame): priced a=70.32 b=85.85; model median 89.0, p_ok 0.9833333333333333
+- line 3 (Made-to-measure replacement glass pane): priced a=106.74 b=124.03; model median 142.8, p_ok 0.99
+- line 4 (Vehicle costs): priced a=32.21 b=39.58; model median 48.0, p_ok 0.9733333333333333

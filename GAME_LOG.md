@@ -564,3 +564,29 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Lines 2-4: 0/0 correct (t=0, every rival bill rejected).
   - Insurer side: b=62.39 rejected 10 of 11 bills on line 1 and cost 390 in wrongful-reject payouts (bills 67-165); b too low for this line.
   - Takeaway: ensemble/terra priced low here (safe, but left ~400 and paid ~390 on b). One game only; not enough to judge.
+
+## Game 14 - 2026-11-21 15:53:32 UTC
+- status: **PHASE-1 fast submit 4 lines (1 sample; overwritten by final)**, elapsed 12.4s, model `gpt-5.6-terra`, A=q0.30, B_Q=0.50, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 4, sum a = 196.71, sum b = 233.06
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 23.08 | 27.76 | 28.0 | 0.98 | Hole drilling | Necessary hardware preparation for the made-to-measure replacement pane; glazing cover agreed. |
+| 2 | 65.99 | 76.72 | 77.0 | 0.99 | Installation of the new glass into the frame | Necessary fitting and sealing work for the broken cabinet-door glazing. |
+| 3 | 84.91 | 101.08 | 101.5 | 0.99 | Made-to-measure replacement glass pane | Cracked furniture glass is covered; standard equivalent custom-cut pane, including VAT. |
+| 4 | 22.73 | 27.50 | 28.0 | 0.96 | Vehicle costs | One attendance charge is payable because indemnifiable glazing work was performed. |
+
+## Game 14 - 2026-11-21 15:53:37 UTC
+- status: **submitted 4 lines**, elapsed 16.7s, model `gpt-5.6-terra`, A=q0.30, B_Q=0.50, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 4, sum a = 231.56, sum b = 277.33
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 22.29 | 27.87 | 31.0 | 0.98 | Hole drilling | Necessary preparatory glazing work for the replacement pane; no separate call-out allocated. [n=3, medians=[23.0, 31.0, 41.65]] calc: 1 × 0.30 labour h × EUR 65 net × 1.19; drilled hardware mounting hole. [ens base med 22.4, a/b 18.46/22.21] |
+| 2 | 70.32 | 85.85 | 89.0 | 0.9833333333333333 | Installation of the new glass into the frame | Fitting and sealing the replacement cabinet glazing is expressly included glazing work. [n=3, medians=[65.0, 89.0, 101.15]] calc: 1 × (0.75 labour h × EUR 65 net + EUR 6 sealing sundries) × 1.19. [ens base med 73.5, a/b 63.89/73.26] |
+| 3 | 106.74 | 124.03 | 142.8 | 0.99 | Made-to-measure replacement glass pane | Image and description support one cracked cabinet-door pane; standard-grade equivalent only. [n=3, medians=[101.0, 142.8, 149.0]] calc: 1 custom standard furniture-glass pane, EUR 125 net fabrication/material × 1.19. [ens base med 108.5, a/b 91.42/108.07] |
+| 4 | 32.21 | 39.58 | 48.0 | 0.9733333333333333 | Vehicle costs | One attendance is indemnifiable because covered glazing work was performed during the visit. [n=3, medians=[47.6, 48.0, 48.0]] calc: One attendance/vehicle charge: EUR 40 net × 1.19, capped at customary single-visit charge. [ens base med 29.4, a/b 24.98/29.02] |
+- **Result (game 14, leaderboard; terra + RND, B_Q 0.50):** net -486 (rank 2nd-last among active teams in the game; 404 +738). Overall still 2nd, 20,380 vs TRINNERS 19,334; 404 at 50,570. Timing fine (phase 1 12.4s, final 16.7s).
+  - Income 1,006 vs paid as insurer 1,492. We billed above t on lines 2-4 and were rejected by 5-9 of 11: line 2 a=70.32 (t in about [23, 26)), line 3 a=106.74 (t in [42, 64)), line 4 a=32.21 (t in [13, 16)). Line 1 a=22.29 <= t (t >= 64, 5 of 11 accepted, 312). Our medians (31/89/143/48) were 2-3x too high on three of four lines.
+  - Insurer side with B_Q 0.50: we rejected 11 of 44 bills (game 13: 10 of 11 on its one line) and paid 1,492 in total; many accepted rival bills were above t (e.g. line 3 rival a=64-128 accepted by us at b=124). One game only, so the b change is neither proven good nor bad.
+  - Takeaway: glazing case with tiny t; the model overestimated each item 2-3x while the first game on the ensemble underestimated. Estimates are very noisy per game; ensemble does not remove the overshoot risk.
