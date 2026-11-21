@@ -1800,3 +1800,40 @@ Game 21 accounts for the earlier downside. Four rejected zero-payment bills on t
 | 18 | 28.02 | 35.02 | 31.31 | 0.904 | Skilled worker hours | Skilled locksmith labour for lock removal covered under 5.2.2(b), scaled under EUR 500 sub-limit (4.2.2). calc: 1 hr x 65 net x 1.19 = 77.35 gross, scaled x 0.402 for EUR 500 sub-limit [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=31.3 sig=0.29 p_cov=0.90] |
 
 - **Result (game 41, public leaderboard):** alpha net **+1,767.47 EUR**. Cumulative alpha net **5,444.09 EUR**, rank **8** after 41 completed games. PR 20 provider coverage was complete (Gemini and primary arms returned for all 18 lines). PR 21 hourly-labor review stayed shadow-only; both verified labor candidates made no limit changes.
+
+## Game 42 - 2026-11-21 22:06:53 UTC
+- status: **PHASE-1 fast submit 6 lines (1 sample; overwritten by final)**, elapsed 12.1s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- lines: 6, sum a = 2919.65, sum b = 3094.64
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 1804.37 | 1899.84 | 1964.0 | 0.98 | Air conditioning unit - living room (higher-output replaceme | Lightning damaged the fixed unit; indemnity is limited to the pre-loss 3.5 kW standard, excluding the 7.1 kW upgrade. calc: Equivalent 3.5 kW standard split unit EUR 1,650 net x 1.19 = EUR 1,963.50 gross [super arms=['lu_i'] med=1964.0 sig=0.22 p_cov=0.98] |
+| 2 | 1032.50 | 1091.33 | 1131.0 | 0.95 | Installation | Replacement installation is necessary for the covered equivalent unit; one ordinary attendance is included. calc: 10 labour hours x EUR 65 + EUR 300 materials, net EUR 950 x 1.19 = EUR 1,130.50 gross [super arms=['lu_i'] med=1131.0 sig=0.24 p_cov=0.95] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Decorative floor console (chosen for room appearance, not re | Policy excludes appearance improvements and supports not required to set the replacement in place. calc: No indemnifiable amount: decorative appearance upgrade, not required to install the replacement [super p_cov=0.00 -> 0] |
+| 4 | 82.78 | 103.47 | 95.0 | 0.9 | Freight shipping | Ordinary freight for the covered equivalent unit is ancillary and follows the covered replacement. calc: Ordinary carriage allowance EUR 80 net x 1.19 = EUR 95.20 gross [super arms=['lu_i'] med=95.0 sig=0.36 p_cov=0.90] |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | Express delivery surcharge | Policy excludes expedited, timed and comparable delivery surcharges absent prior insurer agreement. calc: No indemnifiable amount: express/timed delivery surcharge EUR 0 gross [super p_cov=0.00 -> 0] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Contractor administration fee | General administrative and processing charges are expressly excluded, regardless of covered work. calc: No indemnifiable amount: administration and paperwork fee EUR 0 gross [super p_cov=0.00 -> 0] |
+
+## Game 42 - 2026-11-21 22:06:57 UTC
+- status: **submitted 6 lines**, elapsed 16.2s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- provider coverage: {"lines": 6, "gemini": 6, "primary": 6, "both": 6}
+- hourly review: {}
+- shadow limits: hourly-calculated-v1 {}
+- shadow limits: hourly-billed-v1 {}
+- pricing draw: bc58f2aa8e21cfc3b325c131839068d3465f35ea74111340e7d3c3e7e8ffc85d
+- shadow limits: service-v1 {}
+- shadow limits: service-base-v1 {}
+- specialist shadow: specialist-median-v1 968fed73e805c0c9c34fcc075361fcba99c27d5b13ef73ac3faefc255f4e6dd8 {}
+- role shadow: role-v1 c532ddaaa3e4b72bca1859c11101ffaa933b5b164c941526f2c609736b7eaa0e {"1": [1875.92, 1875.92], "2": [810.35, 810.35], "3": [0.0, 0.0], "4": [83.38, 83.38], "5": [0.0, 0.0], "6": [0.0, 0.0]}
+- lines: 6, sum a = 1965.35, sum b = 2134.05
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 1209.40 | 1311.70 | 1382.14 | 0.96 | Air conditioning unit - living room (higher-output replaceme | Covered under 2.3.3 (>5m from hob). Per 7.1.9 & 7.1.10, capped at like-for-like 3.5 kW split unit replacement. calc: Standard 3.5 kW wall-mounted split AC set ~880 EUR net x 1.19 VAT [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=1382.1 sig=0.35 p_cov=0.96] |
+| 2 | 674.73 | 720.83 | 752.18 | 0.951 | Installation 1 pcs | Covered under 7.1.9(c) & 7.1.10 for dismantling, installing, connecting, and commissioning a standard 3.5 kW replacement. calc: 6 h HVAC tech @ 70 EUR + 40 EUR call-out + 85 EUR consumables = 545 EUR net x 1.19 [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=752.2 sig=0.28 p_cov=0.95] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Decorative floor console (chosen for room appearance, not re | Excluded in entirety under 3.5(d), 7.1.8(a), and 7.1.10 as an element chosen for room appearance, not required. calc: Excluded under 7.1.10 / 3.5(d) = 0 EUR [super p_cov=0.00 -> 0] |
+| 4 | 81.22 | 101.52 | 93.01 | 0.903 | Freight shipping 1 pcs | Covered under 7.1.9(e) and 7.1.12 at ordinary palletised freight rate for a standard 3.5 kW split AC unit. calc: 1 pallet ordinary Spedition delivery ~75 EUR net x 1.19 VAT [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=93.0 sig=0.35 p_cov=0.90] |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | Express delivery surcharge 1 flat rate | Excluded under 7.1.12: expedited/timed delivery surcharges beyond ordinary means are not indemnified. calc: Excluded under 7.1.12 = 0 EUR [super p_cov=0.00 -> 0] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Contractor administration fee 1 flat rate | Excluded under 7.1.8(b): administrative/processing fees levied in addition to itemised labour and materials are not covered. calc: Excluded under 7.1.8(b) = 0 EUR [super p_cov=0.00 -> 0] |
+
+- **Result (game 42, public leaderboard):** alpha net **+3,056.09 EUR** (income **17,082.85 EUR**, costs **14,026.76 EUR**). Cumulative alpha net **8,500.18 EUR**, rank **7** after 42 completed games. The final 6-line submission received all Gemini and primary arms; it used the pre-V2.1 settings because the restart occurred after this game had submitted. [Alpha’s receipts](https://c2f.public.quantco.cloud/leaderboard/api/transactions?game_id=42&team=alpha)

@@ -1355,3 +1355,25 @@ The proposed implementation records the two hourly limits in shadow and preserve
 ## Game 41 - scored result
 - Public leaderboard result: **+1,767.47 EUR net** for alpha; cumulative net **5,444.09 EUR**, rank **8** after 41 completed games.
 - PR 20 coverage was complete (18/18 Gemini, 18/18 primary, 18/18 both). PR 21's hourly-labor candidates were logged in shadow mode; neither altered a submitted limit.
+
+## Game 42 - auto decisions 22:06:53 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Air conditioning unit - living room (higher-o): priced a=1804.37 b=1899.84; model median 1964.0, p_ok 0.98
+- line 2 (Installation): priced a=1032.50 b=1091.33; model median 1131.0, p_ok 0.95
+- line 3 (Decorative floor console (chosen for room app): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (Freight shipping): priced a=82.78 b=103.47; model median 95.0, p_ok 0.9
+- line 5 (Express delivery surcharge): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 6 (Contractor administration fee): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 42 - auto decisions 22:06:57 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: submitted 6 lines
+- line 1 (Air conditioning unit - living room (higher-o): priced a=1209.40 b=1311.70; model median 1382.14, p_ok 0.96
+- line 2 (Installation 1 pcs): priced a=674.73 b=720.83; model median 752.18, p_ok 0.951
+- line 3 (Decorative floor console (chosen for room app): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (Freight shipping 1 pcs): priced a=81.22 b=101.52; model median 93.01, p_ok 0.903
+- line 5 (Express delivery surcharge 1 flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 6 (Contractor administration fee 1 flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 42 - scored result
+- Public leaderboard result: **+3,056.09 EUR net** (income **17,082.85 EUR**, costs **14,026.76 EUR**); cumulative net **8,500.18 EUR**, rank **7** after 42 completed games.
+- The final submission had complete provider coverage (6/6 Gemini, 6/6 primary). It used the pre-V2.1 configuration; the V2.1 restart completed only after this submission, so its effects begin with the next game.
