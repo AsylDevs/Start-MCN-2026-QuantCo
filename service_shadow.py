@@ -7,6 +7,7 @@ at EUR 120/h. These are hypotheses for a prospective test, not observed prices.
 import re
 
 VERSION = "service-v1"
+BASE_VERSION = "service-base-v1"
 ROW = re.compile(r"^(\d+) (?=[A-Z])", re.M)
 ASSESSMENT = re.compile(r"(?:building )?damage assessment(?: and inspection)?", re.I)
 LEAK = re.compile(
@@ -61,3 +62,5 @@ def annotate(subs, invoice):
         b = s["acceptance_limit"]
         shadow = proposed_limit(b, fees.get(s["index"], 0))
         s["_service_shadow_b"] = shadow
+        base_b = s.get("_base_limit", b) if s["index"] in fees else b
+        s["_specialist_base_b"] = proposed_limit(b, base_b)

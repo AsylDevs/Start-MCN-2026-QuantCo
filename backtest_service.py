@@ -1,23 +1,39 @@
 """Evaluate the service shadow on settled alpha transactions. See bench/README.md."""
 import argparse
 import json
+import re
 import tempfile
 from pathlib import Path
 
 import backtest
 import c2f
 import calib
-from service_shadow import VERSION, proposed_limit, service_fees
+from service_shadow import BASE_VERSION, VERSION, proposed_limit, service_fees
 
 
-def recorded_limits(log_text):
+def recorded_limits(log_text, version=VERSION):
     """A marked final with no changed lines is a measured zero. An unmarked one is missing."""
     result = {}
     for game, lines in backtest.final_log_blocks(log_text):
         result.pop(game, None)
-        prefix = f"- shadow limits: {VERSION} "
-        if len(lines) > 2 and lines[2].startswith(prefix):
-            result[game] = {int(k): float(v) for k, v in json.loads(lines[2][len(prefix):]).items()}
+        prefix = f"- shadow limits: {version} "
+        for line in lines[2:]:
+            if line.startswith("- lines:"):
+                break
+            if line.startswith(prefix):
+                result[game] = {int(k): float(v) for k, v in json.loads(line[len(prefix):]).items()}
+    return result
+
+
+def logged_base_limits(lines, eligible):
+    """Read the archived pre-calibration base quote from the successful final table."""
+    result = {}
+    for line in lines:
+        row = re.match(r"^\| (\d+) \|", line)
+        if row and int(row[1]) in eligible:
+            pair = re.search(r"\[ens base med [^\]]*?, a/b [\d.]+/([\d.]+)\]", line)
+            if pair:
+                result[int(row[1])] = float(pair[1])
     return result
 
 
@@ -54,6 +70,7 @@ def read_invoice(game, case_dir, keys):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rule", choices=(VERSION, BASE_VERSION), default=VERSION)
     parser.add_argument("--historical", action="store_true", help="reconstruct the shadow using released invoices")
     parser.add_argument("--case-dir", type=Path, default=c2f.CASES_DIR / "extracted",
                         help="directory with case_NNN subfolders (fallback: C2F_CASES_DIR zips + recorded keys)")
@@ -64,7 +81,8 @@ def main():
         parser.error("invalid game range")
     text = backtest.game_log_text()
     live = backtest.live_submissions(text)
-    recorded = recorded_limits(text)
+    recorded = recorded_limits(text, args.rule)
+    finals = dict(backtest.final_log_blocks(text))
     keys = backtest.read_keys() if args.historical else {}
     done = set(calib.completed_games())
     missing = []
@@ -80,6 +98,13 @@ def main():
             except FileNotFoundError:
                 missing.append(g)
                 continue
+            if args.rule == BASE_VERSION:
+                eligible = {i for i in fees if i in live[g] and live[g][i][1] > 0}
+                final = finals.get(g, [])
+                fees = logged_base_limits(final, eligible)
+                if eligible and (not final or ("ensemble" in final[1] and eligible - fees.keys())):
+                    missing.append(g)
+                    continue
             limits = {idx: proposed_limit(b, fees.get(idx, 0)) for idx, (_, b, _) in live[g].items()}
         else:
             limits = recorded[g]
@@ -98,7 +123,7 @@ def main():
         changes += len(changed)
         per_game.append((g, lo, hi, bool(changed)))
     mode = "historical reconstruction" if args.historical else "recorded before settlement"
-    print(f"{VERSION} {mode}: {len(per_game)} scored games, {sum(r[3] for r in per_game)} changed games, "
+    print(f"{args.rule} {mode}: {len(per_game)} scored games, {sum(r[3] for r in per_game)} changed games, "
           f"{changes} changed lines; net [{sum(r[1] for r in per_game):+.2f}, {sum(r[2] for r in per_game):+.2f}]")
     if any(r[3] for r in per_game):
         best = max((r for r in per_game if r[3]), key=lambda r: r[2])

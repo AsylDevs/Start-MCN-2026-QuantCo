@@ -88,3 +88,13 @@ If few independent cases trigger, report the count and extend the observation
 window. The historical result gives no payoff rationale for deployment.
 
 [Issuer and insurer pricing comparison](../research/pricing-benchmark/README.md#comparison-using-pr-17s-evaluator) uses this evaluator to compare the combined line-type challenger, its two sides separately, service-v1 and their combination.
+
+
+## Paired prompt and line-type policy evaluation
+
+Use `backtest_prompt.py` to cross cached itemised and base estimates from two
+replays, and `backtest_role_shadow.py` to score the frozen line-type quotes on a
+prospectively recorded block. The specialist base-prompt insurer limit is a
+separate arm in `backtest_service.py --rule service-base-v1`. The research note
+contains the commands, archive revisions, matched sample counts and promotion
+criteria. [Paired payoff review](../docs/research/paired-prompt-payoff.md)

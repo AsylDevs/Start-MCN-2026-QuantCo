@@ -144,13 +144,24 @@ def score(lines, tr):
     return s
 
 
+def cache_key(game, pipeline=c2f):
+    """Historical ensemble cache format, shared by replay and paired prompt comparisons."""
+    fields = ("PROMPT", "CLASSIFY_PROMPT", "PRICE_PROMPT", "SPLIT", "CLASS_MODEL", "PRICE_MODEL",
+              "MODEL", "REASONING_EFFORT", "N_SAMPLES", "SAMPLE_TEMP")
+    parts = [str(getattr(pipeline, field, "")) for field in fields]
+    parts.append(f"{game}{getattr(pipeline, 'ENSEMBLE_SIG', '')}")
+    sig = "|".join(parts)
+    if getattr(pipeline, "MODELS", []):
+        sig += f"|{pipeline.MODELS}|v2"
+    return hashlib.sha256(sig.encode()).hexdigest()
+
+
 def replay(g, keys):
     zp = c2f.find_case_zip(g)
     with tempfile.TemporaryDirectory() as tmp:
         root = c2f.decrypt(zp, keys[g], tmp)
         case = c2f.load_case(root)
-        sig = f"{c2f.PROMPT}|{getattr(c2f,"CLASSIFY_PROMPT","")}|{getattr(c2f,"PRICE_PROMPT","")}|{getattr(c2f,"SPLIT","")}|{getattr(c2f,"CLASS_MODEL","")}|{getattr(c2f,"PRICE_MODEL","")}|{c2f.MODEL}|{c2f.REASONING_EFFORT}|{c2f.N_SAMPLES}|{c2f.SAMPLE_TEMP}|{g}{getattr(c2f,'ENSEMBLE_SIG','')}" + (f"|{getattr(c2f,"MODELS",[])}|v2" if getattr(c2f,"MODELS",[]) else "")
-        ck = hashlib.sha256(sig.encode()).hexdigest()
+        ck = cache_key(g)
         cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
         if ck not in cache:
             cache[ck] = c2f.ask_llm(case)

@@ -60,3 +60,21 @@ def test_scorecard_counts_zero_income_positive_charge_and_excess_only_once():
     s = game(rows, {1: (50, 55, 70), 2: (0, 0, 0)})
     assert (s["priced"], s["own_acc"], s["own_rej0"]) == (1, 0, 1)
     assert (s["net"], s["paid"], s["excess"]) == (-90, 90, 30)
+
+
+def test_specialist_base_uses_logged_component_only_on_eligible_covered_line(tmp_path, monkeypatch):
+    from service_shadow import BASE_VERSION
+    from backtest_service import logged_base_limits
+    invoice_text = invoice("Leak Detection", "1 Indoor leak detection 1flat rate\n2 Measurement technician 2.5 hrs")
+    items = [dict(index=idx, charge_price=45, acceptance_limit=50, _base_limit=200,
+                  _desc="item", _note="reason [ens base med 230, a/b 150/200.0] [calib k_a 1.2]")
+             for idx in (1, 2)]
+    original = c2f.clean(items)
+    annotate(items, invoice_text)
+    assert c2f.clean(items) == original
+    assert [s["_specialist_base_b"] for s in items] == [200, 50]
+    monkeypatch.setattr(c2f, "GAME_LOG", tmp_path / "games")
+    c2f.append_game_log(34, "submitted 2 lines", 2, items)
+    text = c2f.GAME_LOG.read_text()
+    assert replay.recorded_limits(text, BASE_VERSION) == {34: {1: 200}}
+    assert logged_base_limits(text.splitlines(), {1}) == {1: 200}
