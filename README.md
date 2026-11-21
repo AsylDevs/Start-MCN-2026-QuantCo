@@ -37,3 +37,6 @@ Unverified against real thresholds; calibrate on the leaderboard.
 
 ## Split pricing (policy-free pricing + limits in code)
 `c2f.py` runs one classification call (policy, covered/related, sub-limits, payout factor) and several policy-free pricing calls in parallel, then applies shared sub-limits and payout reductions in code. This stops the pricing model anchoring on a policy cap. `C2F_SPLIT=0` falls back to the single combined call; `C2F_CLASS_MODEL` / `C2F_PRICE_MODEL` pick the models separately. Lines shaped by policy mechanics get a lower charge price (`C2F_MECH_A_SHRINK`, 0.85). `C2F_B_Q` default is now 0.5. Offline tests: `python3 -m pytest tests -q`.
+
+## Hosting
+The runner runs on a Google Cloud VM. Setup, runbook, secrets handling and gotchas: [deploy/README.md](deploy/README.md).
