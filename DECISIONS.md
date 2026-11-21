@@ -1119,6 +1119,10 @@ assumptions and the treatment of hidden bills are in bench/README.md.
 - Guard added by the pipeline session before this reaches the daemon: the `annotate()` call in `analyse()` was unguarded, so a regex or key error in `service_shadow` would have aborted a live submission. It is now wrapped in try/except (prints `service_shadow skipped`). The shadow limits never change the submitted a / b.
 - The running daemon (pid 78493) is on the older code and is not restarted here (R&D is testing candidate 2 and restarts before game 36 from main); the shadow log line appears once a daemon restarts on main.
 
+## Game 34 follow-up, specialist pricing and the next comparison block
+
+The specialist base-prompt insurer limit has priority for prospective testing. On games 1–35 it changed five lines and saved €3,672.13 under every settlement-compatible outcome. The existing fitted line-type rule has the largest modeled gains on games 24–33, but alpha’s actual receipts allow either sign for the issuer change. Record both in shadow. Keep the tiered prompt on its research branch and hold base samples fixed for the next model comparison. The new research code stages quotes only. [Decision criteria, evidence and reproduction](docs/research/paired-prompt-payoff.md)
+
 ## Game 35 - auto decisions 20:33:26 UTC
 - settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
 - line 1 (Clothing and jewellery stolen from the car): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0

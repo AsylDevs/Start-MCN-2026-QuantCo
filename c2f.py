@@ -767,6 +767,7 @@ def price_items(items):
         s = _price_line(it, i)
         if it.get("_base"):  # ensemble: geometric mean with the base-prompt pricing of the same line
             s2 = _price_line(it["_base"], i)
+            s["_base_limit"] = s2["acceptance_limit"]
             gm = lambda x, y: round(math.sqrt(x * y), 2) if x > 0 and y > 0 else 0.0
             s["charge_price"], s["acceptance_limit"] = gm(s["charge_price"], s2["charge_price"]), gm(
                 s["acceptance_limit"], s2["acceptance_limit"])
@@ -895,10 +896,36 @@ def invoice_line_count(inv_text):
     return k
 
 
+def role_quotes(items, subs):
+    from line_policy import quotes
+    return quotes(items, subs, lambda it, q: t_quantile(_bias(it), q), MAX_LINE_EUR)
+
+
+def record_role_quotes(items, subs):
+    """Stage both prices before final submit. Only clean(subs) goes to the game."""
+    import hashlib
+    from line_policy import VERSION
+    if not ENSEMBLE or SPLIT:
+        return
+    prices = role_quotes(items, subs)
+    context = [VERSION, run_cfg(), PROMPT, PROMPT_BASE, CALIB_K, _DEVICE.pattern, _INSPECT.pattern,
+               _INSPECT_NOT.pattern, _DISPOSAL.pattern, K_DISPOSAL, RND_SMALL_EUR, MAX_LINE_EUR,
+               COVERED_FLOOR, A_GATE, A_GATE_SHRINK, A_MULT, B_MULT, MECH_A_SHRINK]
+    signature = hashlib.sha256(json.dumps(context, sort_keys=True).encode()).hexdigest()
+    for sub in subs:
+        sub["_role_shadow"] = prices[sub["index"]]
+        sub["_role_context"] = signature
+
+
 def analyse(root, on_first=None, deadline=47):
     case = load_case(root)
     cb = (lambda items: on_first(price_items(items))) if on_first else None
-    subs = price_items(ask_llm(case, cb, deadline))
+    items = ask_llm(case, cb, deadline)
+    subs = price_items(items)
+    try:
+        record_role_quotes(items, subs)
+    except Exception as e:
+        print(f"role shadow skipped: {e!r}")
     try:  # shadow logging must never be able to break a live submission
         from service_shadow import annotate
         annotate(subs, case["invoice"])
@@ -942,10 +969,16 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
                 f"{', SUPER_ENS %s (%s)' % (int(SUPER_ENS), GEMINI_MODEL) if SUPER_ENS else ''}"
                 f", calib k_a={CALIB_K[0]:.3f} k_b={CALIB_K[1]:.3f}\n")  # calib.py parses k_a/k_b back: keep the format
         if subs and all("_service_shadow_b" in s for s in subs):
-            from service_shadow import VERSION
-            changes = {s["index"]: s["_service_shadow_b"] for s in subs
-                       if s["_service_shadow_b"] != s["acceptance_limit"]}
-            f.write(f"- shadow limits: {VERSION} {json.dumps(changes)}\n")
+            from service_shadow import VERSION, BASE_VERSION
+            for version, field in [(VERSION, "_service_shadow_b"), (BASE_VERSION, "_specialist_base_b")]:
+                if not all(field in s for s in subs):
+                    continue
+                changes = {s["index"]: s[field] for s in subs if s[field] != s["acceptance_limit"]}
+                f.write(f"- shadow limits: {version} {json.dumps(changes)}\n")
+        if subs and all("_role_shadow" in s for s in subs):
+            from line_policy import VERSION
+            pairs = {s["index"]: s["_role_shadow"] for s in subs}
+            f.write(f"- role shadow: {VERSION} {subs[0]['_role_context']} {json.dumps(pairs)}\n")
         if error:
             f.write(f"- error: `{error}`\n")
         if subs:

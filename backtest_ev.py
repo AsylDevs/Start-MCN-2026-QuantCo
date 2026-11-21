@@ -30,6 +30,7 @@ Only alpha's own transactions are used (team rule). Never submits, never calls t
 import argparse, json, math, random, sys
 from pathlib import Path
 import backtest as bt
+from line_policy import line_type
 
 N_OPP = 11
 FAIR_ACC = 4.4   # fallback only: mean opponents accepting a fair bill of ours (games 1-9); the rest pay 1.5a
@@ -149,25 +150,6 @@ def line_ev_parts(a, b, d, prior, n=400, seed=0, stress=False):
         tot_inc += inc
         tot_cost += cost
     return tot_inc / n, tot_cost / n
-
-
-LINE_TYPES = [  # first match wins; keyword lists are lower-case substrings of the invoice line text
-    ("travel", ("vehicle", "travel", "call-out", "callout", "attendance", "return visit", "anfahrt")),
-    ("disposal", ("disposal", "haul", "skip", "waste")),
-    ("diagnostics", ("diagnos", "inspection", "report", "fault", "thermal", "leak detection", "leak location", "check")),
-    ("labour", ("hour", "labour", "labor", "installer", "fitter", "sundries")),
-    ("device", ("laptop", "notebook", "tv", "speaker", "receiver", "amplifier", "router", "phone", "console", "monitor",
-                "printer", "camera", "electronics", "appliance", "dvd")),
-    ("materials", ("material", "hose", "valve", "plug", "cable", "lead", "consumable", "fitting", "glass", "pane")),
-]
-
-
-def line_type(text):
-    t = (text or "").lower()
-    for name, keys in LINE_TYPES:
-        if any(k in t for k in keys):
-            return name
-    return "repair/other"
 
 
 def descriptions():

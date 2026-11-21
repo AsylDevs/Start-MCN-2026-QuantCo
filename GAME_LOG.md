@@ -1481,6 +1481,8 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Root cause: ITEMISE_BLOCK step 2 hard-codes "skilled trade labour 55-75 EUR/h; call-out flat 30-50 EUR", written from games 1-8 when we over-priced. It prices specialist services (leak detection with equipment, damage assessment, measurement technician, senior installer) as an hour or two of handyman labour. Hour-rate lines since game 16 with a bound: 10 of 16 have t >= a (6 of them t >= 1.5a), plus game 34 L1/L2 at t >= 3.3a; the over-priced ones (g21 L4/L6/L8, g32 L14 painter, g33 L3 tablet, g34 L5 repair) are ordinary repair or trade hours where the hour count, not the rate, varies.
   - K_INSPECT's record fits: right in direction on specialist service lines (games 12, 20, 21, 34) but too small at 3x, wrong on device diagnostics and the camera hire line (games 25, 32, 33), a different trade; the single regex mixed the two.
 
+- **Game 34 research replay after settlement.** On line 3, the archived tiered-rate prompt zeroed the covered measurement technician. Relative to the submitted prices this loses exactly €3,367.68 of income and costs an extra €876.76 as insurer. On lines 1–2 the specialist base-limit candidate would have saved €391.98 in rejection surcharges. [Paired payoff review](docs/research/paired-prompt-payoff.md)
+
 ## Game 35 - 2026-11-21 20:33:26 UTC
 - status: **PHASE-1 fast submit 2 lines (1 sample; overwritten by final)**, elapsed 6.2s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
 - lines: 2, sum a = 0.00, sum b = 0.00
