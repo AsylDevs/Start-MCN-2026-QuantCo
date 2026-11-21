@@ -1800,3 +1800,5 @@ Game 21 accounts for the earlier downside. Four rejected zero-payment bills on t
 | 18 | 28.02 | 35.02 | 31.31 | 0.904 | Skilled worker hours | Skilled locksmith labour for lock removal covered under 5.2.2(b), scaled under EUR 500 sub-limit (4.2.2). calc: 1 hr x 65 net x 1.19 = 77.35 gross, scaled x 0.402 for EUR 500 sub-limit [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=31.3 sig=0.29 p_cov=0.90] |
 
 - **Result (game 41, public leaderboard):** alpha net **+1,767.47 EUR**. Cumulative alpha net **5,444.09 EUR**, rank **8** after 41 completed games. PR 20 provider coverage was complete (Gemini and primary arms returned for all 18 lines). PR 21 hourly-labor review stayed shadow-only; both verified labor candidates made no limit changes.
+
+- Game 41 had both providers on all 18 lines. The historical hourly reconstruction leaves both the charge and the limit unchanged. It contributes the actual €1,767.47 to the all-game replay. [Hourly role comparison](bench/README.md#hourly-arithmetic-by-response-and-pricing-role)

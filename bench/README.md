@@ -117,3 +117,33 @@ python3 backtest_service.py --rule hourly-billed-v1 --historical --from-game 1 -
 ```
 
 On games 1–40 the verifier recognized 21 hourly rows and reconstructed 16 calculations. The calculated-hours rule changed nine limits across eight games, with a settlement-compatible gain of −€3,080.90 to +€3,261.80. The billed-hours comparison changed ten limits across eight games, with a range of −€3,545.01 to +€3,261.80. Game 40 saved €2,431.39 at fixed opponent quotes. Game 21 exposed between €0 and €4,331.60 of additional cost. Game 39's two repeated nine-hour lines retained the model's hour allocation. Freeze the rules and report changed lines, missing arithmetic, gains by contractor type and results after removing the strongest game before considering live use.
+
+## Hourly arithmetic by response and pricing role
+
+The final runner retains each returned sample's full calculation, stated coverage and relatedness, reason, median and probability before reducing the samples to one line estimate. It parses allowed hours, net hourly rate and gross total from checkable calculations. The invoice supplies billed hours. Each hourly line’s final record keeps samples grouped by model arm, the provider models, the original quotes and the two candidate prices. Missing calculations and contrasting estimates remain visible. The accepted input archive also keeps the sample evidence for non-hourly lines.
+
+For a fixed set of returned samples, the representative description and note come from the sample closest to the arm median, with deterministic ties. This can change which description a text-based pricing rule sees. Deadlines still determine which samples are available. The first-response submission still uses the first response. Existing historical caches can reproduce their original aggregates, but cannot reconstruct discarded samples.
+
+The new versioned shadow takes the median of verified gross totals within each arm and then the median across arms that supplied verified arithmetic. This gives each contributing arm equal weight. A sample must affirm coverage and relatedness to vote. An explicit exclusion or a detected policy restriction in any response vetoes an increase. Missing sample archives, split-stage policy mechanics and zero incumbent prices also retain the reference. A returned arm without a usable formula remains visible and gets no vote. Missing providers do not disqualify a game. Issuer-only raises the charge to the anchor, insurer-only raises the limit, and combined applies both. Each comparison faces the same opponents and changes only its designated role. The live runner records these alternatives in shadow.
+
+Use the first consecutive settled block bearing the new final marker. Include every zero-change round. Configure the cohort and any family labels before seeing the results. The command reports issuer receipts, insurer costs, compatible payoff deltas and average net payoff, with breakdowns for both providers present on every line, provider fallback and single-provider games. The JSON also includes each game and pricing-context group. A missing final, missing versioned record or incomplete settlement makes the block incomplete.
+
+```sh
+python3 backtest_hourly_roles.py --from-game "$first" --through "$last" --output /tmp/hourly-roles.json
+```
+
+Family sensitivity removes the entire family with the largest upper-bound gain separately for each candidate. By default the runner records the sorted set of contractor trades as a coarse family label when the invoice arrives. Supply `--family-map families.json` to use preassigned claim families instead. The JSON object must map every game ID in the block to a label.
+
+**Historical baseline.** This command uses the earlier final's representative explanation. Its results measure the original role proposal. The per-response voting rule requires newly recorded evidence.
+
+```sh
+python3 backtest_hourly_roles.py --historical --from-game 1 --through 41 --case-dir "$extracted_cases" --output /tmp/hourly-history.json
+```
+
+| Historical payoff change at fixed rival quotes | Games 1–41 | Game 40 | All games except the plumbing-only family |
+|---|---:|---:|---:|
+| Issuer-only | −€877.80 to +€15,425.79 | +€3,399.34 to +€7,088.93 | −€4,277.14 to +€8,336.86 |
+| Insurer-only | −€3,080.90 to +€3,261.80 | +€2,431.39 | −€5,512.30 to +€830.40 |
+| Combined | −€3,958.70 to +€18,687.58 | +€5,830.73 to +€9,520.32 | −€9,789.44 to +€9,167.27 |
+
+Alpha earned €5,444.09 across the 41 games. The cohort included 36 primary-only games, two with confirmed participation by both providers on every line, one confirmed provider fallback and two with incomplete provider attribution. Game 39’s fallback remains in the totals. Game 41 had both providers on all 18 lines and no historical hourly quote changes. The intervals describe uncertainty about rival bills and limits. Compare the new arms on fresh families before considering a live switch.

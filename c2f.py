@@ -434,6 +434,7 @@ def merge_stages(cls_items, price_samples):
             "covered": bool(c.get("covered", True)), "related": bool(c.get("related", True)),
             "p_ok": float(c.get("p_ok", 1.0)),
             "median": float(p.get("median", 0)), "p10": float(p.get("p10", 0)), "p90": float(p.get("p90", 0)),
+            "_samples": p.get("_samples", []), "_classification": c,
             "limit_eur": c.get("limit_eur"), "limit_group": c.get("limit_group"),
             "payout_factor": c.get("payout_factor", 1.0),
             "reason": f"{c.get('reason', '')} | price: {p.get('reason', 'MISSING PRICE')}",
@@ -482,6 +483,9 @@ N_SAMPLES = int(os.environ.get("C2F_SAMPLES", "3"))
 SAMPLE_TEMP = float(os.environ.get("C2F_TEMP", "0.5"))
 
 
+AGGREGATION_VERSION = "median-representative-v1"
+
+
 def aggregate(samples):
     """Merge several LLM samples per line index: majority vote on flags, median of medians,
     median p10/p90, mean p_ok. Robust to junk: null/NaN/negative/non-numeric numbers count as 0 (a sample cannot
@@ -497,18 +501,24 @@ def aggregate(samples):
     pos = lambda x, k: max(_num(x.get(k), 0.0) or 0.0, 0.0)
     out = []
     for idx in sorted(by_idx):
-        its = by_idx[idx]
+        # Identical completed responses must have the same representative and quote in any arrival order.
+        its = sorted(by_idx[idx], key=lambda row: json.dumps(row, sort_keys=True))
         yes = lambda k: sum(bool(x.get(k, True)) for x in its) * 2 > len(its)
         meds = [pos(x, "median") for x in its]
+        center = median(meds)
+        representative = min(its, key=lambda row: abs(pos(row, "median") - center))
         out.append({
-            "index": idx, "description": its[0].get("description", ""),
+            "index": idx, "description": representative.get("description", ""),
+            "_samples": [dict(covered=x.get("covered"), related=x.get("related"),
+                              calc=str(x.get("calc") or ""), reason=str(x.get("reason") or ""),
+                              median=_num(x.get("median")), p_ok=_num(x.get("p_ok"))) for x in its],
             "covered": yes("covered"), "related": yes("related"),
             "p_ok": mean(min(max(_num(x.get("p_ok"), 1.0), 0.0), 1.0) for x in its),
-            "median": median(meds),
+            "median": center,
             "p10": median([pos(x, "p10") for x in its if pos(x, "median") > 0] or [0]),
             "p90": median([pos(x, "p90") for x in its]),
-            "reason": str(its[0].get("reason", "")) + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else "")
-                      + (f" calc: {str(its[0]['calc'])[:120]}".replace("|", "/") if its[0].get("calc") else ""),
+            "reason": str(representative.get("reason", "")) + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else "")
+                      + (f" calc: {str(representative['calc'])[:120]}".replace("|", "/") if representative.get("calc") else ""),
         })
     return out
 
@@ -954,7 +964,7 @@ def record_role_quotes(items, subs):
     if not (ENSEMBLE or SUPER_ENS) or SPLIT:
         return
     prices = role_quotes(items, subs)
-    context = [VERSION, run_cfg(), PROMPT, PROMPT_BASE, CALIB_K, _DEVICE.pattern, _INSPECT.pattern,
+    context = [VERSION, AGGREGATION_VERSION, run_cfg(), PROMPT, PROMPT_BASE, CALIB_K, _DEVICE.pattern, _INSPECT.pattern,
                _INSPECT_NOT.pattern, _DISPOSAL.pattern, K_DISPOSAL, RND_SMALL_EUR, MAX_LINE_EUR,
                COVERED_FLOOR, A_GATE, A_GATE_SHRINK, A_MULT, B_MULT, MECH_A_SHRINK]
     if SUPER_ENS:
@@ -970,7 +980,7 @@ def stage_specialist(items, subs, case):
     from scoped_pricing import annotate
     for item, sub in zip(items, subs, strict=True):
         sub["_scope_base"] = specialist_base(item, sub)
-    signature = [run_cfg(), PROMPT, PROMPT_BASE, CALIB_K, GEMINI_THINK if SUPER_ENS else None,
+    signature = [AGGREGATION_VERSION, run_cfg(), PROMPT, PROMPT_BASE, CALIB_K, GEMINI_THINK if SUPER_ENS else None,
                  MAX_LINE_EUR, _DEVICE.pattern, _INSPECT.pattern, _INSPECT_NOT.pattern, _DISPOSAL.pattern,
                  K_DISPOSAL, RND_SMALL_EUR, COVERED_FLOOR, A_GATE, A_GATE_SHRINK, A_MULT, B_MULT, MECH_A_SHRINK]
     annotate(subs, case, signature, MAX_LINE_EUR)
@@ -1002,8 +1012,18 @@ def analyse(root, on_first=None, deadline=47, final_inputs=None):
         print(f"specialist pricing skipped: {e!r}")
     if subs:
         try:
-            from hourly_review import review
-            subs[0]["_hourly_review"] = review(case["invoice"], subs, MAX_LINE_EUR)
+            from hourly_review import review, role_record
+            records = review(case["invoice"], subs, MAX_LINE_EUR)
+            subs[0]["_hourly_review"] = records
+            mode = "split" if SPLIT else ("mixed" if SUPER_ENS else "primary only")
+            models = {"primary": MODEL}
+            if mode == "mixed":
+                models["gemini"] = GEMINI_MODEL
+            elif mode == "split":
+                models = {"classification": CLASS_MODEL, "price": PRICE_MODEL}
+            role = role_record(items, subs, records, case["invoice"], MAX_LINE_EUR, mode, models)
+            role["context"] = subs[0].get("_scope_context")
+            subs[0]["_hourly_roles"] = role
         except Exception as e:
             print(f"hourly shadow skipped: {e!r}")
     n = invoice_line_count(case["invoice"])
@@ -1052,6 +1072,8 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
             for version, field in ((ALLOWED, "calculated"), (BILLED, "billed")):
                 limits = {i: row[field] for i, row in records.items() if row[field] != row["reference"]}
                 f.write(f"- shadow limits: {version} {json.dumps(limits)}\n")
+        if subs and "_hourly_roles" in subs[0]:
+            f.write(f"- hourly roles: {json.dumps(subs[0]['_hourly_roles'], sort_keys=True)}\n")
         if subs and "_draw_digest" in subs[0]:
             f.write(f"- pricing draw: {subs[0]['_draw_digest']}\n")
         if subs and all("_service_shadow_b" in s for s in subs):

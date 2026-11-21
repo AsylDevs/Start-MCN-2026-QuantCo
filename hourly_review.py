@@ -56,6 +56,21 @@ def invoice_hours(invoice, submitted_indices):
     return result
 
 
+def calculation(calc, billed=None):
+    """Verify the full expression, including any supplied subtotals, before using it."""
+    parsed = CALC.fullmatch(calc.strip())
+    if not parsed:
+        return {"status": "unverified calculation"}
+    allowed, rate, subtotal, vat, total = parsed.groups()
+    allowed, rate, vat = map(decimal, (allowed, rate, vat))
+    net = allowed * rate
+    valid = (allowed > 0 and (billed is None or allowed <= billed) and rate > 0
+             and (subtotal is None or abs(net - decimal(subtotal)) <= Decimal(".01"))
+             and (total is None or abs(net * vat - decimal(total)) <= Decimal(".01")))
+    return dict(allowed_hours=float(allowed), net_hourly_rate=float(rate), calculated_gross=money(net * vat),
+                status="verified" if valid else "inconsistent calculation")
+
+
 def review(invoice, subs, max_price):
     by_index = {s["index"]: s for s in subs}
     if len(by_index) != len(subs):
@@ -71,25 +86,82 @@ def review(invoice, subs, max_price):
                                 reason=reason, reference=old, calculated=old, billed=old)
         # Strip only runner metadata. Additional policy arithmetic must remain visible to the verifier.
         calc = re.split(r" \[(?:super |ens base |calib )", calc)[0].strip()
-        parsed = CALC.fullmatch(calc)
-        if not parsed:
-            row["status"] = "unverified calculation"
-            continue
-        allowed, rate, subtotal, vat, total = parsed.groups()
-        allowed, rate, vat = map(decimal, (allowed, rate, vat))
-        net = allowed * rate
-        gross = money(net * vat)
-        row.update(allowed_hours=float(allowed), net_hourly_rate=float(rate), calculated_gross=gross)
-        if not (0 < allowed <= billed and rate > 0) or (
-            subtotal and abs(net - decimal(subtotal)) > Decimal(".01")
-        ) or (total and abs(net * vat - decimal(total)) > Decimal(".01")):
-            row["status"] = "inconsistent calculation"
-        elif min(old, sub["charge_price"]) <= 0 or RESTRICTION.search(reason):
-            row["status"] = "coverage or policy restriction"
-        else:
-            row["status"] = "verified"
+        row.update(calculation(calc, billed))
+        if row["status"] == "verified":
+            if min(old, sub["charge_price"]) <= 0 or RESTRICTION.search(reason):
+                row["status"] = "coverage or policy restriction"
+                continue
+            gross = row["calculated_gross"]
             row["calculated"] = max(old, min(max_price, gross))
-            # Repeated worker lines could represent overlapping labor. Retain the model's allocation.
-            billed_total = gross if repeated else money(billed * rate * vat)
+            billed_total = gross if repeated else money(billed * decimal(str(row["net_hourly_rate"])) * Decimal("1.19"))
             row["billed"] = max(old, min(max_price, billed_total))
     return records
+
+
+ROLE_VERSION = "hourly-roles-v1"
+SAMPLE_RESTRICTION = re.compile(RESTRICTION.pattern + r"|\b(?:sub[- ]limit|apportion\w*|rateabl\w*|prorat\w*)\b", re.I)
+
+
+def trade_family(invoice):
+    """Coarse grouping fixed before outcomes. Repeated invoices from one trade count once."""
+    trades = re.findall(r"TRADE[ \t]*\n([^\n]+)", invoice)
+    return " + ".join(sorted({" ".join(t.casefold().split()) for t in trades})) or "unknown"
+
+
+def role_record(items, subs, legacy, invoice, max_price, mode, models):
+    """One vote per arm with verified arithmetic, regardless of its number of samples."""
+    from statistics import median
+    indexed = {x["index"]: x for x in items}
+    prices = {s["index"]: s for s in subs}
+    if len(indexed) != len(items) or indexed.keys() != prices.keys():
+        raise ValueError("model evidence and submitted lines differ")
+    lines = {}
+    for i, old in legacy.items():
+        item = indexed[i]
+        sub = prices[i]
+        a, b = sub["charge_price"], sub["acceptance_limit"]
+        arms = item.get("_super")
+        if arms is None:
+            name = "base" if item.get("_src") == "base" else "item"
+            arms = {name: item}
+            if "_base" in item:
+                arms["base"] = item["_base"]
+        evidence, votes = {}, []
+        veto = min(a, b) <= 0 or mode == "split"
+        missing_samples = False
+        for arm, response in sorted(arms.items()):
+            samples, verified = [], []
+            if not response.get("_samples"):
+                missing_samples = True
+            for raw in response.get("_samples", []):
+                obs = {**raw, **calculation(raw["calc"], decimal(str(old["billed_hours"])))}
+                samples.append(obs)
+                if (raw["covered"] is False or raw["related"] is False
+                        or SAMPLE_RESTRICTION.search(raw["reason"] + " " + raw["calc"])):
+                    veto = True
+                if raw["covered"] is True and raw["related"] is True and obs["status"] == "verified":
+                    verified.append(obs["calculated_gross"])
+            evidence[arm] = samples
+            if verified:
+                votes.append(median(verified))
+        status = "verified"
+        if missing_samples:
+            status = "missing sample archive"
+        elif veto:
+            status = "veto"
+        elif not votes:
+            status = "no verified arithmetic"
+        anchor = min(max_price, money(decimal(str(median(votes))))) if status == "verified" else 0
+        lines[i] = dict(billed_hours=old["billed_hours"], worker=old["worker"], repeated=old["repeated"],
+                        reference=[a, b], candidate=[max(a, anchor), max(b, anchor)], evidence=evidence,
+                        status=status)
+        if mode == "split":
+            lines[i]["classification"] = item.get("_classification")
+    availability = mode
+    if mode == "mixed":
+        def both(x):
+            keys = x.get("_super", {}).keys()
+            return bool(keys & {"g4_i", "g4_b"} and keys & {"lu_i", "lu_b"})
+        availability = "both providers" if all(both(x) for x in items) else "provider fallback"
+    return dict(version=ROLE_VERSION, family=trade_family(invoice), availability=availability,
+                models=models, lines=lines)

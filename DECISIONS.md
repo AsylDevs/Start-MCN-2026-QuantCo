@@ -1355,3 +1355,7 @@ The proposed implementation records the two hourly limits in shadow and preserve
 ## Game 41 - scored result
 - Public leaderboard result: **+1,767.47 EUR net** for alpha; cumulative net **5,444.09 EUR**, rank **8** after 41 completed games.
 - PR 20 coverage was complete (18/18 Gemini, 18/18 primary, 18/18 both). PR 21's hourly-labor candidates were logged in shadow mode; neither altered a submitted limit.
+
+## Game 41 research decision on hourly evidence
+
+Freeze a new hourly shadow that records every returned sample's arithmetic and coverage, then price issuer and insurer alternatives independently. Include provider fallback in the operational cohort and report the result after removing its strongest family. The earlier one-explanation replay spans −€3,958.70 to +€18,687.58 for both changes together through game 41. Evaluate the per-response policy prospectively. [Policy definition and reproduction](bench/README.md#hourly-arithmetic-by-response-and-pricing-role)
