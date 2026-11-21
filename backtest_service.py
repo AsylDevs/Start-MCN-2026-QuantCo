@@ -8,6 +8,8 @@ from pathlib import Path
 import backtest
 import c2f
 import calib
+import hourly_review
+from payoff_bounds import line_bounds
 from service_shadow import BASE_VERSION, VERSION, proposed_limit, service_fees
 
 
@@ -70,7 +72,7 @@ def read_invoice(game, case_dir, keys):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rule", choices=(VERSION, BASE_VERSION), default=VERSION)
+    parser.add_argument("--rule", choices=(VERSION, BASE_VERSION, hourly_review.ALLOWED, hourly_review.BILLED), default=VERSION)
     parser.add_argument("--historical", action="store_true", help="reconstruct the shadow using released invoices")
     parser.add_argument("--case-dir", type=Path, default=c2f.CASES_DIR / "extracted",
                         help="directory with case_NNN subfolders (fallback: C2F_CASES_DIR zips + recorded keys)")
@@ -88,16 +90,34 @@ def main():
     missing = []
     per_game = []
     changes = 0
+    hourly_statuses = {}
+    hourly = args.rule in (hourly_review.ALLOWED, hourly_review.BILLED)
     for g in range(args.from_game, args.through + 1):
         if g not in done or g not in live or (not args.historical and g not in recorded):
             missing.append(g)
             continue
         if args.historical:
             try:
-                fees = service_fees(read_invoice(g, args.case_dir, keys))
+                invoice = read_invoice(g, args.case_dir, keys)
             except FileNotFoundError:
                 missing.append(g)
                 continue
+            if hourly:
+                notes = {}
+                for line in finals[g]:
+                    if re.match(r"^\| \d+ \|", line):
+                        cells = line.strip().strip("|").split("|", 6)
+                        notes[int(cells[0])] = cells[-1].strip()
+                subs = [dict(index=i, charge_price=a, acceptance_limit=b, _note=notes[i])
+                        for i, (a, b, _) in live[g].items()]
+                records = hourly_review.review(invoice, subs, c2f.MAX_LINE_EUR)
+                for row in records.values():
+                    status = row["status"]
+                    hourly_statuses[status] = hourly_statuses.get(status, 0) + 1
+                field = "calculated" if args.rule == hourly_review.ALLOWED else "billed"
+                fees = {i: row[field] for i, row in records.items()}
+            else:
+                fees = service_fees(invoice)
             if args.rule == BASE_VERSION:
                 eligible = {i for i in fees if i in live[g] and live[g][i][1] > 0}
                 final = finals.get(g, [])
@@ -116,12 +136,18 @@ def main():
                 if not any(r["line_item_index"] == idx and r["reviewer"] == calib.TEAM for r in rows):
                     raise ValueError(f"missing reviewer rows for game {g}, line {idx}")
                 a, b, _ = live[g][idx]
-                low, high = net_gain(rows, idx, a, b, shadow_b)
+                if hourly:
+                    own = [r for r in rows if r["line_item_index"] == idx]
+                    _, (low, high) = line_bounds((a, b), (a, shadow_b), (a, b), own, expected_opponents=11)
+                else:
+                    low, high = net_gain(rows, idx, a, b, shadow_b)
                 print(f"game {g} line {idx}: b {b:.2f} -> {shadow_b:.2f}, net [{low:+.2f}, {high:+.2f}]")
                 lo += low
                 hi += high
         changes += len(changed)
         per_game.append((g, lo, hi, bool(changed)))
+    if hourly and args.historical:
+        print("Hourly lines by verification status:", hourly_statuses)
     mode = "historical reconstruction" if args.historical else "recorded before settlement"
     print(f"{args.rule} {mode}: {len(per_game)} scored games, {sum(r[3] for r in per_game)} changed games, "
           f"{changes} changed lines; net [{sum(r[1] for r in per_game):+.2f}, {sum(r[2] for r in per_game):+.2f}]")

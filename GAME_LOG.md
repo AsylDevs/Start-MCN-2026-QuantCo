@@ -1721,3 +1721,21 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 17 | 0.00 | 0.00 | 0 | 0.008 | Processing flat fee | Excluded under 7.1.8(b): administrative/processing fees are not indemnified. calc: Excluded overhead charge under 7.1.8(b); fair indemnity 0 EUR [super p_cov=0.01 -> 0] |
 
 - **Result (game 40, public leaderboard):** alpha net **-4,458.45 EUR**. Cumulative alpha net **3,676.62 EUR**, rank **8** after 40 completed games. PR 20 ran in shadow mode: `specialist-median-v1` made no candidate changes, while provider coverage was complete (Gemini and primary arms returned for all 17 lines).
+
+## Game 40 settlement review
+
+Alpha lost €4,458.45 on the 17-line plumbing invoice. The 6.75-hour service technician line lost €2,646 and the 5.75-hour helper line lost €1,342. Alpha charged €378.64 and €196.83 respectively. On those lines it rejected nine and seven fair bills, incurring €3,376.41 in surcharges. These figures come from the released invoice and alpha’s own receipts. The final received both providers on all 17 lines. Its written calculations used all 6.75 and 5.75 hours and yielded €546.21 and €307.91 gross. The final limits fell to €419.77 and €222.19. Using those two written totals as insurer limits would have saved exactly €2,431.39, including 12 avoided wrongful rejections. [Game 40 receipts](https://c2f.public.quantco.cloud/leaderboard/api/transactions?game_id=40&team=alpha)
+
+Games 39 and 40 lost €11,535.18 combined. Games 32–40 lost €25,093.40. The earlier losses include an overpricing failure on game 33 and a specialist-service underpricing failure on game 34. Game 40 contained zero eligible specialist packages under PR #20.
+
+### Hourly reviewer-limit replay
+
+The comparison includes all 40 released invoices. It matches payable rows named service technician hours, measurement technician or helper hours with explicit hour quantities. Six lines qualify across games 21, 34, 39 and 40. Each candidate retains the actual charge and raises the insurer limit to at least billed hours × hourly rate × 1.19. The technician range comes from the incumbent prompt. The helper rates are exploratory assumptions. Bounds use alpha’s own settled matches and fixed rival bills. For game 40, every rejected bill on the two tested lines was fair and its amount is recoverable from the settlement, so the savings are exact at the recorded final limits.
+
+| Technician / helper net €/hour | Incremental net, games 1–38 | Game 39 | Game 40 |
+|---|---:|---:|---:|
+| 55 / 40 | −€3,665 to €0 | +€1,360 | +€134 |
+| 65 / 45 | −€4,332 to €0 | +€3,262 | +€2,162 |
+| 75 / 55 | −€4,998 to €0 | +€3,191 to +€3,994 | +€3,183 |
+
+Game 21 accounts for the earlier downside. Four rejected zero-payment bills on the 14-hour technician line have hidden amounts. Raising the limit can admit inflated bills. The original game 21 calculation already used 14 hours. Game 39 explicitly reduced nine to three and two. Testing whether a reduction has support in the policy or an identifiable duplicate is more promising than raising all hourly limits.

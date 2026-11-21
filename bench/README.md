@@ -102,3 +102,18 @@ criteria. [Paired payoff review](../docs/research/paired-prompt-payoff.md)
 ## Specialist pricing on settled leaderboard games
 
 Run `python3 backtest_scoped.py score --through 38 --check` for the frozen 38-game cash benchmark and the 32-game paired Luna replay. Omit `--through 38` to include the subsequently settled game 39. The result includes the prior insurer-only control, a pooled floor, the specialist median and its combination with the frozen line-type rule. The research note also describes how to score the next block using the accepted final submissions. [Architecture, results and reproduction](../research/scoped-pricing/README.md)
+
+## Hourly labor review
+
+The runner records two insurer limits before submitting its final prices. `hourly-calculated-v1` uses the model’s allowed hours and net hourly rate. `hourly-billed-v1` substitutes invoice hours at that rate, retaining the model allocation for repeated worker descriptions within a contractor table. Both preserve the incumbent charge and record the existing limit as a lower bound. The new limits are shadow-only.
+
+The invoice supplies each line’s ID, worker description and billed hours. The existing selected calculation supplies allowed hours, net rate and VAT. The evaluator accepts a simple hours-times-rate calculation with explicit 1.19 VAT and checks any printed subtotal or total within one cent. The final log retains the model’s explanation, arithmetic, repeated-line flag and any reason the verifier abstained. Other calculation formats, zero-price lines and detected policy restrictions keep the original limit. The text reflects the representative model explanation stored by the runner. It does not establish agreement among all model samples. Repeated descriptions flag possible overlap, and differently worded duplicates can escape detection.
+
+Use the same scorer on past and future games. Historical mode requires the released invoices, the accepted final logs and alpha’s receipts. Use `--case-dir` for extracted invoices or set `C2F_CASES_DIR` for the released zip directory. For a prospective block omit `--historical` and give the first and last games carrying the new markers. Missing markers make the block incomplete.
+
+```sh
+python3 backtest_service.py --rule hourly-calculated-v1 --historical --from-game 1 --through 40
+python3 backtest_service.py --rule hourly-billed-v1 --historical --from-game 1 --through 40
+```
+
+On games 1–40 the verifier recognized 21 hourly rows and reconstructed 16 calculations. The calculated-hours rule changed nine limits across eight games, with a settlement-compatible gain of −€3,080.90 to +€3,261.80. The billed-hours comparison changed ten limits across eight games, with a range of −€3,545.01 to +€3,261.80. Game 40 saved €2,431.39 at fixed opponent quotes. Game 21 exposed between €0 and €4,331.60 of additional cost. Game 39's two repeated nine-hour lines retained the model's hour allocation. Freeze the rules and report changed lines, missing arithmetic, gains by contractor type and results after removing the strongest game before considering live use.
