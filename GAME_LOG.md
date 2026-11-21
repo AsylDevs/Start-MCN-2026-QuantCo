@@ -1483,6 +1483,8 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 
 - **Game 34 research replay after settlement.** On line 3, the archived tiered-rate prompt zeroed the covered measurement technician. Relative to the submitted prices this loses exactly €3,367.68 of income and costs an extra €876.76 as insurer. On lines 1–2 the specialist base-limit candidate would have saved €391.98 in rejection surcharges. [Paired payoff review](docs/research/paired-prompt-payoff.md)
 
+- **Specialist median replay.** Using the base-prompt medians already present when game 34 was submitted raises the two eligible prices to €303.45 and €252.88. With the same opponent quotes, the net gain is bounded by €3,308.60–€6,090.25. [38-game comparison](research/scoped-pricing/README.md)
+
 ## Game 35 - 2026-11-21 20:33:26 UTC
 - status: **PHASE-1 fast submit 2 lines (1 sample; overwritten by final)**, elapsed 6.2s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
 - lines: 2, sum a = 0.00, sum b = 0.00
@@ -1604,5 +1606,7 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 4 | 0.00 | 0.00 | 0 | 0.013 | Installation - kitchen unit | Ancillary installation charge for excluded kitchen unit is not covered under 7.1.11. calc: Ancillary to excluded item 2 under 7.1.11 -> 0 EUR [super p_cov=0.01 -> 0] |
 | 5 | 182.19 | 200.81 | 213.81 | 0.924 | Floor console (equivalent stand for the living-room unit) | Equivalent replacement stand for scorched original living-room console covered under 7.1.9(b). calc: 1 floor-mounting console/stand ~130 EUR net x 1.19 VAT [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=213.8 sig=0.42 p_cov=0.92] |
 | 6 | 64.92 | 81.15 | 76.04 | 0.9 | Freight shipping | Shared freight apportioned under 7.1.11 to covered items only (~55-60% share of two-unit pallet shipment). calc: Two-unit freight ~110 EUR net x ~57% covered share = 63 EUR net x 1.19 VAT [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=76.0 sig=0.41 p_cov=0.90] |
+
+- The six game 38 lines contain no eligible assessment or leak-detection package. The specialist candidate has zero effect on this round. [Scoring method](research/scoped-pricing/README.md)
 
 - **Result (game 38, public leaderboard):** alpha net **+6,158.23 EUR**. Cumulative alpha net **15,211.80 EUR**, rank **6** after 38 completed games. The super-ensemble submission was positive; no configuration change recommended before the next game.

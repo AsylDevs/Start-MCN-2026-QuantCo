@@ -17,9 +17,8 @@ LEAK = re.compile(
 MIXED = re.compile(r"\b(?:camera|hire|repair|drying|replacement|opening)\b", re.I)
 
 
-def service_fees(invoice):
-    """Return proposed fee floors by invoice index. Leave ambiguous scopes alone."""
-    fees = {}
+def eligible_services(invoice):
+    """Yield each eligible fee, trade and the other lines on the contractor invoice."""
     for section in re.split(r"TRADE[ \t]*\n", invoice)[1:]:
         trade = section.partition("\nFROM")[0].strip().lower()
         if trade not in {"damage assessment", "leak detection"}:
@@ -47,8 +46,11 @@ def service_fees(invoice):
         else:
             if len(targets) == 1:
                 idx, fee = targets[0]
-                fees[idx] = max(0.0, fee - extras)
-    return fees
+                yield idx, max(0.0, fee - extras), trade, [i for i, _ in rows if i != idx]
+
+
+def service_fees(invoice):
+    return {idx: fee for idx, fee, _, _ in eligible_services(invoice)}
 
 
 def proposed_limit(live_b, fee):

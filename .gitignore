@@ -8,3 +8,4 @@ daemon.log
 cases/extracted/
 calib.json
 calib.tmp
+backtest/llm_cache.lock

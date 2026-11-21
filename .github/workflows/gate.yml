@@ -15,3 +15,4 @@ jobs:
       - run: pip install -r requirements.txt -r bench/requirements.txt
       - run: python -m pytest -q tests
       - run: python bench/eval_gate.py
+      - run: python backtest_scoped.py score --check
