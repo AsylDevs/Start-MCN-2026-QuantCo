@@ -12,3 +12,13 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 2 | 65.08 | 66.75 | 75.0 | 1.0 | Replacement of split copper supply pipe section, 15 mm, incl | Covered under repairing fractured pipe. |
 | 3 | 130.17 | 133.51 | 150.0 | 1.0 | Closing the wall opening, re-plastering and re-tiling approx | Covered under restoring plaster and tiles. |
 | 4 | 0.00 | 0.00 | 0 | 0.0 | Annual service and descaling of the gas boiler in the hallwa | Excluded as maintenance/descaling. |
+
+## Game 1 - 2026-11-21 13:00:03 UTC
+- status: **submitted 2 lines**, elapsed 3.5s, model `gpt-4o`, A_Q=0.30, B_Q=0.33
+- lines: 2, sum a = 0.00, sum b = 0.00
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 5000.0 | 0.5 | Surge-damaged home electronics (speaker system and TV set) | Covered under 2.3.3, sub-limit applies. |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Diagnostic surge-failure report and technician call-out | Excluded under 3.1.5 and 7.1.8(d). |
+- **Notes (game 1):** submitted OK in 3.5s, no errors, `case_001.zip` mapping works. PROBLEM: line 1 (surge-damaged electronics) was judged covered+related (reason cites policy 2.3.3, sub-limit) but the model gave p_ok=0.5, so with B_Q=0.33 < 1-p_ok the pricing collapsed to a=b=0. That means we earn nothing on it and reject every charge (1.5x penalty if fair). Median 5000 looks like the sub-limit, not a market price. Fix applied after this game: floor p_ok at 0.9 when covered and related are both true.

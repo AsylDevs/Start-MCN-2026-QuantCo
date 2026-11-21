@@ -168,6 +168,8 @@ def t_quantile(item, q):
     p_ok = float(item.get("p_ok", 1.0))
     if not item.get("covered", True) or not item.get("related", True):
         p_ok = min(p_ok, 0.05)
+    else:
+        p_ok = max(p_ok, 0.9)  # LLM p_ok is poorly calibrated; trust the covered/related flags
     med, p10, p90 = (float(item.get(k, 0)) for k in ("median", "p10", "p90"))
     if med <= 0:
         return 0.0
