@@ -1118,3 +1118,16 @@ assumptions and the treatment of hidden bills are in bench/README.md.
 - PR #17 (Larsters): no live pricing change. Fixes the historical scorecard denominator (game 33 now shows 2/33 accepted), adds an issuer-stress scenario to the EV scorer, a historical service-limit replay (net EUR 0 on games 1-34) and a shadow quote logged per game (`- shadow limits: service-v1 {...}` in GAME_LOG, `_service_shadow_b` private field). Its own recommendation: merge the reporting and shadow logging, do not activate the pricing rule (A_Q 0.40 vs 0.30 repeat: inconclusive, -2,169 under the stress scenario). 52 tests and the gate pass.
 - Guard added by the pipeline session before this reaches the daemon: the `annotate()` call in `analyse()` was unguarded, so a regex or key error in `service_shadow` would have aborted a live submission. It is now wrapped in try/except (prints `service_shadow skipped`). The shadow limits never change the submitted a / b.
 - The running daemon (pid 78493) is on the older code and is not restarted here (R&D is testing candidate 2 and restarts before game 36 from main); the shadow log line appears once a daemon restarts on main.
+
+## Game 35 - auto decisions 20:33:26 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Clothing and jewellery stolen from the car): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 2 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 35 - auto decisions 20:33:29 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: submitted 2 lines
+- line 1 (Clothing and jewellery stolen from the car): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 2 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Daemon restarted on main ff966d9 (PR #17 + shadow guard) - 2026-11-21 20:33 UTC
+- At the user's request the laptop daemon was restarted on main ff966d9 (PR #17 scorecard fix + shadow logging, with the try/except guard) at 20:33:13 UTC, 7 s before game 35. Config unchanged: gpt-5.6-luna, A_Q 0.30, K_INSPECT 1.0, K_OTHER_BASE 0.85, B_Q_LARGE 0.50, calib off. Verified on game 35: the entry has `- shadow limits: service-v1 {}` and no `service_shadow skipped`; the shadow limits do not alter submitted a / b.

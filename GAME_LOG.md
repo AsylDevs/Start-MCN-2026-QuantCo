@@ -1480,3 +1480,24 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 - **Diagnosis of game 34 (R&D, from the VM-format log of the laptop run):** the RND ensemble dragged the specialist-service lines down. Base prompt medians were 303 / 253 (lines 1 / 2, phase 1 was a single base sample); the itemise prompt gave 89-155 / 107-143 with calc "1 hour inspection x EUR 65 + 35" and "flat rate EUR 100 net"; the geometric mean landed at a 158 / 145 against t >= 511 / 520. Even the base prompt was only about 0.5-0.6x t.
   - Root cause: ITEMISE_BLOCK step 2 hard-codes "skilled trade labour 55-75 EUR/h; call-out flat 30-50 EUR", written from games 1-8 when we over-priced. It prices specialist services (leak detection with equipment, damage assessment, measurement technician, senior installer) as an hour or two of handyman labour. Hour-rate lines since game 16 with a bound: 10 of 16 have t >= a (6 of them t >= 1.5a), plus game 34 L1/L2 at t >= 3.3a; the over-priced ones (g21 L4/L6/L8, g32 L14 painter, g33 L3 tablet, g34 L5 repair) are ordinary repair or trade hours where the hour count, not the rate, varies.
   - K_INSPECT's record fits: right in direction on specialist service lines (games 12, 20, 21, 34) but too small at 3x, wrong on device diagnostics and the camera hire line (games 25, 32, 33), a different trade; the single regex mixed the two.
+
+## Game 35 - 2026-11-21 20:33:26 UTC
+- status: **PHASE-1 fast submit 2 lines (1 sample; overwritten by final)**, elapsed 6.2s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 2, sum a = 0.00, sum b = 0.00
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Clothing and jewellery stolen from the car | Theft is excluded, and clothing and jewellery are movable personal property, not insured building property. |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Vehicle-related and travel costs are expressly excluded; the policy covers neither conveyances nor trip expenses. |
+
+## Game 35 - 2026-11-21 20:33:29 UTC
+- status: **submitted 2 lines**, elapsed 8.7s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- shadow limits: service-v1 {}
+- lines: 2, sum a = 0.00, sum b = 0.00
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Clothing and jewellery stolen from the car | Theft is excluded; clothing and jewellery are personal household contents, not insured building property. [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded personal movable property and theft away from insured location; indemnifiable total EUR 0.00 gross. [ens base med 0.0, a/b 0.0/0.0] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Vehicle and journey costs are expressly excluded, and the car is not insured property. [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded conveyance-related expenditure; indemnifiable total EUR 0.00 gross. [ens base med 0.0, a/b 0.0/0.0] |
+- **Result (game 35, laptop runner on main ff966d9 with PR #17; alpha-only):** net 0 (leaderboard); 2 lines, both priced 0 / 0 (clothing and jewellery stolen from the car, vehicle costs: excluded), no money moved. 5th overall, 8,630 (404 120,214; Kiebler 82,087; TRINNERS 74,889; FDN 61,192). Final submit 8.7s.
+- **PR #17 in effect:** the submitted entry carries the new line `- shadow limits: service-v1 {}` (no eligible service lines in this game, so no shadow change) and the daemon log shows no `service_shadow skipped`, so the shadow annotation ran without error. Daemon restarted on this code at 20:33:13 UTC (pid 85956), 7 s before the game.
