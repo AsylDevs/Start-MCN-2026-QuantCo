@@ -48,7 +48,7 @@ LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole c
 B_Q_LARGE = float(os.environ.get("C2F_B_Q_LARGE", "0.50"))  # b quantile for lines with median >= LARGE_EUR (set equal to B_Q to disable)
 LARGE_EUR = float(os.environ.get("C2F_LARGE_EUR", "150"))
 B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.40"))  # acceptance limit quantile (was 1/3: 11 wrongful rejections in games 1-5)
-A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
+A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.40"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
 # a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
 A_MODE = os.environ.get("C2F_A_MODE", "quantile")
