@@ -662,3 +662,26 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - Verified with `backtest_ev.py --sens` (alpha's own transactions only; reproduces real net +21,335 for games 1-19), cached samples: luna B_L 0.60 = +38.7k / +44.2k / +34.7k (base / narrow / wide prior); **luna B_L 0.50 = +41.9k / +46.5k / +38.5k** (better on all three priors: +3.2k / +2.3k / +3.8k); opus (K_OTHER_BASE 1.0) B_L 0.50 = +44.1k / +50.8k / +38.0k (better than luna 0.50 on base and narrow, -0.5k on wide). Note: `backtest.py`'s own proxy kept preferring 0.60 because it cannot price fair bills we wrongly rejected; the EV scorer is the one to trust for b.
 - Deployed: model stays `gpt-5.6-luna`, `C2F_B_Q_LARGE` 0.50, `C2F_K_OTHER_BASE` defaults to 1.0 for claude-* models (0.7 stays for luna; the 0.7 was tuned for luna and shrank Claude's base arm, a likely cause of the games 17-18 under-pricing), `gpt-6*` added to the no-temperature list (was HTTP 400). Not done: raising ITEMISE labour/electronics anchors (untested), Gemini, case-memory.
 - Opus + K fix looks better in-sample (+2.2k to +4.3k on two priors, 8-13s vs luna 24s) but was not deployed in this step; switch with `OPENAI_MODEL=claude-opus-5-5`.
+
+## Game 20 - auto decisions 17:13:40 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: phase-1 fast submit (1 sample)
+- line 1 (Damage assessment and inspection): priced a=274.18 b=338.38; model median 350.0, p_ok 0.93
+- line 2 (Indoor leak detection including measurement t): priced a=469.03 b=544.92; model median 560.0, p_ok 0.92
+- line 3 (Floor covering removal including linoleum and): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.04
+- line 4 (Catering for work crew, 3 pieces): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 5 (Technical drying, including large-area, cavit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 6 (Electricity for drying equipment, separately ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+
+## Game 20 - auto decisions 17:13:47 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: submitted 6 lines
+- line 1 (Damage assessment and inspection): priced a=205.48 b=253.84; model median 202.3, p_ok 0.96
+- line 2 (Indoor leak detection incl. measurement techn): priced a=325.57 b=381.13; model median 285.6, p_ok 0.97
+- line 3 (Floor covering removal incl. linoleum and ski): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0033333333333333335
+- line 4 (Catering for work crew): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 5 (Technical drying (large-area, cavity and bore): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0033333333333333335
+- line 6 (Electricity for drying equipment (separately ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Manual decision - model gpt-5.6-luna -> claude-opus-5-5 (K_OTHER_BASE 1.0 auto for claude-*) - 2026-11-21 17:19 UTC
+- After game 20 (-3,890). `backtest_ev.py --sens` on games 1-20 (alpha-only; luna RND B_L 0.50 = +38.3k / +42.9k / +34.9k; luna RND off = +30.3k / +39.1k / +26.6k; **opus RND, K_OTHER_BASE 1.0, B_L 0.50 = +50.6k / +57.2k / +44.4k** (base / narrow / wide prior)). Opus wins on all three priors by about +12k over luna RND (+20k over luna without the ensemble). Runtime 8-20s vs luna 24-27s.
+- Default model now claude-opus-5-5, B_Q_LARGE 0.50, A_Q 0.30, B_Q 0.40, RND on. Revert with `OPENAI_MODEL=gpt-5.6-luna` (K_OTHER_BASE returns to 0.7 automatically).
+- Not done (ideas): per-policy clause digest cache (policies repeat), alpha-only past-lines memory for repeat cases, larger prompt anchors for labour / electronics. Untested, so not deployed.

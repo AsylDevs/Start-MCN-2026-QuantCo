@@ -885,3 +885,32 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 11 | 0.00 | 0.00 | 0 | 0.0033333333333333335 | Vehicle costs | Vehicle cost cannot be paid where the accompanying work is non-indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] calc: Attendance charge is non-indemnifiable because the underlying building-services work is excluded [ens base med 0.0, a/b 0.0/0.0] |
 - **Result (game 19, alpha-only; luna + RND, A_Q 0.30, B_Q 0.40, B_Q_LARGE 0.60 first game):** net +673 (leaderboard). Still 5th overall, 21,335. 11 lines, 2 priced (speaker 179.56/237.50, TV 229.19/287.60), rest 0. Final submit 24.0s (phase 1 18.3s): slowest run so far, still inside the window.
   - Income 5,199, paid as insurer 4,526. Wrongful rejects dropped (we rejected 5 of 11 on the speaker and 4 of 11 on the TV, versus 8-9 of 11 on large lines in games 16-18) but the line-2 payout is still 3,277.
+
+## Game 20 - 2026-11-21 17:13:40 UTC
+- status: **PHASE-1 fast submit 6 lines (1 sample; overwritten by final)**, elapsed 20.1s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 6, sum a = 743.21, sum b = 883.30
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 274.18 | 338.38 | 350.0 | 0.93 | Damage assessment and inspection | Assessment is covered cause/extent investigation; reasonable German specialist fee is approximately €500 gross. |
+| 2 | 469.03 | 544.92 | 560.0 | 0.92 | Indoor leak detection including measurement technician and v | Leak location remains covered despite gradual leakage; capped at €1,000 gross including admissible vehicle charge. |
+| 3 | 0.00 | 0.00 | 0 | 0.04 | Floor covering removal including linoleum and skirting, surf | Gradual porous leakage excludes moisture repairs, dismantling, preparation and disposal under clause 7.1.10. |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Catering for work crew, 3 pieces | Catering is neither a necessary repair cost nor an insured cost head. |
+| 5 | 0.00 | 0.00 | 0 | 0.03 | Technical drying, including large-area, cavity and borehole  | Gradual leakage expressly excludes drying, disinfection and moisture damage; dust protection is ancillary. |
+| 6 | 0.00 | 0.00 | 0 | 0.01 | Electricity for drying equipment, separately metered, 2,412. | Drying is excluded for gradual leakage; separately invoiced drying utilities are also non-indemnifiable. |
+
+## Game 20 - 2026-11-21 17:13:47 UTC
+- status: **submitted 6 lines**, elapsed 27.1s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 6, sum a = 531.05, sum b = 634.97
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 205.48 | 253.84 | 202.3 | 0.96 | Damage assessment and inspection | Assessment costs are covered under 5.2.6(b), including inspection and photographic loss assessment. [n=3, medians=[202.0, 202.3, 202.3]] calc: 2 h x EUR 65 net + EUR 40 net travel = EUR 170 net x 1.19 [ens base med 333.2, a/b 253.96/323.9] |
+| 2 | 325.57 | 381.13 | 285.6 | 0.97 | Indoor leak detection incl. measurement technician and vehic | Leak location is covered under 5.2.6(a); one reasonable vehicle charge is admissible. [n=3, medians=[285.6, 285.6, 286.0]] calc: 3 h x EUR 65 net + EUR 45 net vehicle = EUR 240 net x 1.19 [ens base med 525.0, a/b 429.89/513.57] |
+| 3 | 0.00 | 0.00 | 0 | 0.0033333333333333335 | Floor covering removal incl. linoleum and skirting, surface  | 7.1.10 confines gradual leakage cover to leaking pipe sections and cause-location costs; moisture damage repairs are excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: Gradual porous leakage: moisture repair, removal, preparation and disposal are excluded; fair covered value EUR 0. [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Catering for work crew | Crew catering is business overhead, not a necessary repair or insured loss-establishment cost. [n=3, medians=[0.0, 0.0, 0.0]] calc: 3 pcs x EUR 0 indemnifiable = EUR 0 gross [ens base med 0.0, a/b 0.0/0.0] |
+| 5 | 0.00 | 0.00 | 0 | 0.0033333333333333335 | Technical drying (large-area, cavity and borehole) incl. lab | Under 7.1.10, moisture damage measures and disinfection are not indemnified for gradual leakage. [n=3, medians=[0.0, 0.0, 0.0]] calc: Gradual leakage excludes drying, disinfection and moisture remediation; fair covered value EUR 0. [ens base med 0.0, a/b 0.0/0.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Electricity for drying equipment (separately metered) | Separately calculated drying utilities are expressly excluded under 7.1.7, independently of gradual-leakage exclusion. [n=3, medians=[0.0, 0.0, 0.0]] calc: 2,412.1 kWh x EUR 0 indemnifiable = EUR 0 gross [ens base med 0.0, a/b 0.0/0.0] |
+- **Result (game 20, alpha-only; luna + RND, A_Q 0.30, B_Q 0.40, B_Q_LARGE 0.50):** net -3,890 (leaderboard), our worst game. 5th overall, 17,444. Income 6,801, paid as insurer 10,691. Final submit 27.1s (phase 1 at 20.1s).
+  - Two priced lines: assessment 205.48/253.84 and leak detection 325.57/381.13. The single-sample phase 1 had medians 350 and 560 (a 274/469, b 338/545); the 3-sample ensemble pulled them to 202 and 286, so a and b ended up ~40% lower.
+  - Incoming bills we received were mostly 200-500 on both lines, so b=254/381 rejected 8 of 11 on each (paid 4,526 + 6,165 as insurer, 1.5x on fair bills). Same leak as games 16-19: b too low, driven by an ensemble that averages down.
