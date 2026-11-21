@@ -1,0 +1,7 @@
+.venv/
+runs/
+cases/
+__pycache__/
+.env
+daemon.log
+.DS_Store
