@@ -72,3 +72,8 @@ with header X-API-Key and body [{"index":1,"charge_price":..,"acceptance_limit":
   `package.json` = {"type":"module"}, framework null, target production.
 - Next ideas: add our own per-line view (join `runs/`/GAME_LOG.md data with /transactions), feed
   CALIBRATION.md bias into pricing, draft the one-page write-up with GPT (hackathon credits).
+
+## Dashboard is LIVE
+- https://c2f-alpha-dashboard.vercel.app (Vercel project asylbekbug-gmailcoms-projects/c2f-alpha-dashboard,
+  deployed by the user from a clone of `web/` into GitHub AsylDevs/c2f-alpha-dashboard; push there to redeploy).
+- Verified: page 200, /api/lb standings + performance return live data.
