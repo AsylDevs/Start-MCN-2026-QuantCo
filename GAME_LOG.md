@@ -770,3 +770,48 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 - Net -437 (our income 7,349, paid as insurer 7,786). Still 2nd overall, 20,168 (public leaderboard). Final submit 19.7s; 15 lines, lines 1-4 priced (TV 260.11/286.31, speaker 173.59/195.97, AV receiver 182.07/203.45, plug and lead 7.78/9.67), rest zero.
 - Insurer side is the problem again: we rejected 8 of 11 incoming bills on lines 1 and 2, 6 of 11 on line 3 and 10 of 11 on line 4, paying 3,126 / 1,169 / 3,347 / 145 (wrongful-reject 1.5x on bills at or below t). Our income on those lines was 2,991 / 1,996 / 2,276 / 86. Three games in a row (14 with B_Q 0.50 excepted) b is too low for the larger lines.
 - Opus 5.5 priced 20-30% low earlier in dry runs, which matches a b that sits below fair rival bills.
+
+## Game 16 (dry run) - 2026-11-21 16:42:43 UTC
+- status: **dry run, not submitted**, elapsed 10.4s, model `claude-sonnet-5-5`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 16, sum a = 315.35, sum b = 372.24
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 28.66 | 37.26 | 45.0 | 0.9366666666666666 | Filling valve (internal frost-burst fitting) | Frost-fractured internal fitting covered under 2.4.3/7.1.9, like-for-like. [n=3, medians=[35.0, 45.0, 50.0]] calc: Standard filling valve ~25 EUR net x1.19 [ens base med 35.0, a/b 25.09/29.24] |
+| 2 | 11.59 | 15.07 | 20.0 | 0.91 | Connection hose | Connection elements renewed with fractured fitting are covered. [n=3, medians=[18.0, 20.0, 22.0]] calc: Connection hose ~12 EUR net x1.19 [ens base med 15.399999999999999, a/b 10.0/12.1] |
+| 3 | 171.74 | 185.55 | 232.0 | 0.9366666666666666 | Senior installer hours | Labour for covered fitting renewal. [n=3, medians=[232.0, 232.0, 232.0]] calc: 3 h x 65 EUR = 195 net x1.19 [ens base med 178.5, a/b 150.16/162.38] |
+| 4 | 10.98 | 14.27 | 18.0 | 0.85 | Auxiliary and cleaning material | Consumables under 7.1.7(e) used in covered work. [n=3, medians=[14.0, 18.0, 24.0]] calc: consumables ~12 EUR net x1.19 [ens base med 17.5, a/b 10.83/13.35] |
+| 5 | 29.53 | 38.39 | 48.0 | 0.91 | Vehicle costs | One attendance indemnified since covered work was done. [n=3, medians=[48.0, 48.0, 48.0]] calc: one attendance flat 40 net x1.19 [ens base med 31.499999999999996, a/b 23.17/26.5] |
+| 6 | 62.85 | 81.70 | 95.0 | 0.91 | Thermal imaging camera (leak detection) | Leak location covered under 2.4.5, within 2,500 cap. [n=3, medians=[95.0, 95.0, 120.0]] calc: equipment flat ~80 net x1.19 [ens base med 84.0, a/b 57.01/67.52] |
+| 7 | 0.00 | 0.00 | 0 | 0.02 | Facade water and frost damage | Facade frost damage excluded under 3.1.4/3.5. [n=3, medians=[0.0, 0.0, 0.0]] calc: external surface frost damage excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 0.00 | 0.00 | 0 | 0.02 | Loose plaster | Removal of failed surface material excluded 3.5(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 9 | 0.00 | 0.00 | 0 | 0.02 | Base plaster | Substrate renewal excluded under 3.5(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 10 | 0.00 | 0.00 | 0 | 0.02 | Additional work | Ancillary to excluded facade work. [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 11 | 0.00 | 0.00 | 0 | 0.02 | Newly plastered substrate | Facade substrate work excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 12 | 0.00 | 0.00 | 0 | 0.02 | Facade paint (4 coats) | Coats of new finish excluded 3.5(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 13 | 0.00 | 0.00 | 0 | 0.02 | Drying | Drying of excluded substrate not covered. [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 14 | 0.00 | 0.00 | 0 | 0.02 | Priming | Priming excluded under 3.5(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 15 | 0.00 | 0.00 | 0 | 0.02 | Painter hours | Labour for non-covered facade work. [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 16 | 0.00 | 0.00 | 0 | 0.02 | Flat rate | Lump sum for excluded work, 3.5(c)/7.1.8(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 17 (dry run) - 2026-11-21 16:42:43 UTC
+- status: **dry run, not submitted**, elapsed 11.0s, model `claude-sonnet-5-5`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 15, sum a = 715.26, sum b = 819.30
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 281.30 | 318.62 | 250.0 | 0.9 | TV set (surge damaged) | Damaged appliance covered; standard grade; 50% reduction for missing surge protection; shared 5,000 sub-limit. [n=3, medians=[250.0, 250.0, 250.0]] calc: standard-grade 55in TV ~500 EUR gross; halved for no surge protector = 250 [ens base med 560.0, a/b 393.98/459.38] |
+| 2 | 199.19 | 230.22 | 200.0 | 0.8866666666666667 | Speaker system (surge damaged) | Damaged appliance; standard grade; halved for no protection. [n=3, medians=[175.0, 200.0, 200.0]] calc: standard speaker set ~350 EUR; halved = 175 [ens base med 385.0, a/b 254.59/304.99] |
+| 3 | 225.15 | 257.95 | 225.0 | 0.9 | AV receiver / amplifier (surge damaged) | Damaged appliance; halved for missing surge protection. [n=3, medians=[225.0, 225.0, 225.0]] calc: standard AV receiver ~450 EUR; halved = 225 [ens base med 420.0, a/b 285.04/337.62] |
+| 4 | 9.62 | 12.51 | 12.0 | 0.85 | Melted mains plug and power lead | Physically damaged accessory; reduction applies. [n=3, medians=[10.0, 12.0, 13.0]] calc: strip/lead ~25 EUR gross; halved = 12.5 [ens base med 17.5, a/b 10.83/13.35] |
+| 5 | 0.00 | 0.00 | 0 | 0.15 | HDMI cables and remote controls | No physical damage established; undamaged accessories not insured. [n=3, medians=[0.0, 0.0, 20.0]] calc: 3 pcs ~45 EUR; no damage established; halved if accepted = 20 [ens base med 28.0, a/b 10.1/0.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.05 | Wall-mount bracket | Passive bracket not damaged by surge; not insured appliance. [n=3, medians=[0.0, 0.0, 0.0]] calc: bracket ~30 EUR, passive, undamaged [ens base med 21.0, a/b 0.0/0.0] |
+| 7 | 0.00 | 0.00 | 0 | 0.03 | DVD player (pre-existing failure) | Age-related defect excluded under 2.3.10(c). [n=3, medians=[0.0, 0.0, 0.0]] calc: wear/age excluded [ens base med 42.0, a/b 0.0/0.0] |
+| 8 | 0.00 | 0.00 | 0 | 0.1 | Router (no diagnostic report) | Damage not established by loss investigation. [n=3, medians=[0.0, 0.0, 0.0]] calc: no physical damage established [ens base med 56.0, a/b 0.0/0.0] |
+| 9 | 0.00 | 0.00 | 0 | 0.006666666666666667 | Shipping | Delivery excluded under 7.1.8(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded delivery charge [ens base med 0.0, a/b 0.0/0.0] |
+| 10 | 0.00 | 0.00 | 0 | 0.006666666666666667 | Installation | Installation/commissioning excluded under 7.1.8(c). [n=3, medians=[0.0, 0.0, 0.0]] calc: excluded fitting/commissioning [ens base med 0.0, a/b 0.0/0.0] |
+| 11 | 0.00 | 0.00 | 0 | 0.2833333333333333 | Diagnostic inspection and surge-failure report | Report/diagnostics not a repair cost; arrangement-related; likely not indemnifiable. [n=3, medians=[0.0, 0.0, 78.0]] calc: 2 x ~1h x 65 x 1.19 = 155 if accepted; classed as non-repair cost/service arrangement [ens base med 125.99999999999999, a/b 84.94/100.9] |
+| 12 | 0.00 | 0.00 | 0 | 0.02666666666666667 | Vehicle costs – return visit | Attendance charge not indemnifiable; duplicate under 7.1.8(g). [n=3, medians=[0.0, 0.0, 0.0]] calc: duplicate attendance; work not indemnifiable [ens base med 0.0, a/b 0.0/0.0] |
+| 13 | 0.00 | 0.00 | 0 | 0.06666666666666667 | Wiring safety check of distribution board | Unaffected building part; not repair cost. [n=3, medians=[0.0, 0.0, 0.0]] calc: general check of unaffected component [ens base med 62.99999999999999, a/b 0.0/0.0] |
+| 14 | 0.00 | 0.00 | 0 | 0.006666666666666667 | Administrative and claim-processing fee | Admin/handling excluded under 7.1.8(e)/(f). [n=3, medians=[0.0, 0.0, 0.0]] calc: admin charge excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 15 | 0.00 | 0.00 | 0 | 0.24333333333333332 | Vehicle costs | Underlying invoice work not indemnifiable, so attendance not payable. [n=3, medians=[0.0, 0.0, 24.0]] calc: one call-out ~40 x 1.19 = 48 if underlying work indemnifiable [ens base med 31.499999999999996, a/b 22.26/25.91] |
