@@ -38,7 +38,7 @@ if _env.exists():
             os.environ.setdefault(_k.strip(), _v.strip())
 
 BASE_URL = os.environ.get("C2F_BASE_URL", "https://c2f.public.quantco.cloud").rstrip("/")
-MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.6-luna")
+MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.6-luna")  # claude-* models (e.g. claude-opus-5-5) go through _claude_json
 REASONING_EFFORT = os.environ.get("C2F_EFFORT", "low")  # gpt-5*/o* only
 CASES_DIR = Path(os.environ.get("C2F_CASES_DIR", Path(__file__).parent / "cases"))
 LOG_DIR = Path(__file__).parent / "runs"
@@ -215,7 +215,46 @@ def load_case(root):
 
 
 # --- LLM ---------------------------------------------------------------------
+def _claude_json(model, system, content):
+    """Claude call (Opus 5.5 etc.) via the official SDK. `content` uses the OpenAI-style parts built below
+    (text / image_url data-URL / file pdf); they are converted to Anthropic blocks. Thinking is always on for
+    Opus 5.5: depth is set by effort (C2F_EFFORT, default low), max_tokens leaves room for thinking + JSON,
+    no temperature (rejected). Server-side refusal fallback is on ('default' routing)."""
+    import anthropic
+    blocks = []
+    for p in content:
+        if p["type"] == "text":
+            blocks.append({"type": "text", "text": p["text"]})
+        elif p["type"] == "image_url":
+            head, b64 = p["image_url"]["url"].split(",", 1)
+            blocks.append({"type": "image", "source": {"type": "base64", "data": b64,
+                                                       "media_type": head[5:].split(";")[0]}})
+        elif p["type"] == "file":
+            b64 = p["file"]["file_data"].split(",", 1)[1]
+            blocks.append({"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": b64}})
+    client = anthropic.Anthropic(timeout=LLM_TIMEOUT, max_retries=0)
+    resp = client.beta.messages.create(
+        model=model, max_tokens=16000, system=system + "\nReply with the JSON object only.",
+        output_config={"effort": REASONING_EFFORT},
+        betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+        messages=[{"role": "user", "content": blocks}])
+    if resp.stop_reason == "refusal":
+        raise RuntimeError(f"claude refusal: {resp.stop_details}")
+    out = "".join(b.text for b in resp.content if b.type == "text")
+    return json.loads(out[out.index("{"): out.rindex("}") + 1])["items"]
+
+
 def ask_llm_once(case, temperature=0.0):
+    if MODEL.startswith("claude"):
+        text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
+                f"## INVOICE (prices removed)\n{case['invoice']}")
+        content = [{"type": "text", "text": text}]
+        if len(case["invoice"].strip()) < 40 and case["invoice_pdf"]:
+            content.append({"type": "text", "text": "(invoice text extraction failed; PDF attached)"})
+            content.append({"type": "file", "file": {"filename": "invoices.pdf", "file_data":
+                            "data:application/pdf;base64," + base64.b64encode(case["invoice_pdf"].read_bytes()).decode()}})
+        content += [p for p in (image_part(img) for img in case["images"]) if p]
+        return _claude_json(MODEL, PROMPT, content)
     from openai import OpenAI
     client = OpenAI(api_key=os.environ.get("OPENAI_KEY") or os.environ.get("OPENAI_API_KEY"),
                     timeout=LLM_TIMEOUT, max_retries=0)
@@ -243,6 +282,8 @@ def ask_llm_once(case, temperature=0.0):
 
 
 def _chat_json(model, system, content, temperature=0.0):
+    if model.startswith("claude"):
+        return _claude_json(model, system, content)
     from openai import OpenAI
     client = OpenAI(api_key=os.environ.get("OPENAI_KEY") or os.environ.get("OPENAI_API_KEY"),
                     timeout=LLM_TIMEOUT, max_retries=0)

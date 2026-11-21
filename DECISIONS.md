@@ -230,3 +230,27 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Game 10 analysis - 2026-11-21 15:05 UTC
 - No config change. Added inactive `C2F_K_DISPOSAL` (default 1.0). Backtest games 1-10 (20 priced lines, proxy EUR low / mid): current 39.6k / 58.4k (1 overshoot); K_DISPOSAL 0.6 / 0.5 / 0.4: 39.6k / 58.1k / 57.7k / 57.4k, no gain (the replay cannot see disposal-line overshoots that live samples produced; live raw median 850 vs replay resample). Acceptance quantile 0.33 and 0.25 results logged in chat TLDR. Own-data note: on all five covered disposal lines (games 8, 10) t/median < 0.76 (game 10 < 0.58).
+
+## Game 0 (dry run) - auto decisions 15:09:02 UTC
+- settings: model `claude-opus-5-5` (split=0, classify `claude-opus-5-5`, price `claude-opus-5-5`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: dry run, not submitted
+- line 1 (Leak detection and opening of the bathroom wa): priced a=101.32 b=109.27; model median 118.99999999999999, p_ok 0.95
+- line 2 (Replacement of split copper supply pipe secti): priced a=66.51 b=74.22; model median 84.0, p_ok 0.95
+- line 3 (Closing the wall opening, re-plastering and r): priced a=105.21 b=116.87; model median 133.0, p_ok 0.92
+- line 4 (Annual service and descaling of the gas boile): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+
+## Manual decision - switch pricing model to Claude Opus 5.5 - 2026-11-21 15:10 UTC
+- User decision ("ok switch to 5.5"), deployed via MAIN with switch.py (its built-in backtest runs before the restart). Default `OPENAI_MODEL` gpt-5.6-luna -> `claude-opus-5-5`. Re-added a Claude provider (`_claude_json`, official anthropic SDK 2.12.0, added to requirements.txt): effort from `C2F_EFFORT` (low), max_tokens 16000, no temperature, images downscaled via `image_part`, server-side refusal fallback ("default" routing). Single combined call path and split path both route Claude models.
+- Why: luna medians overshoot t on 12/23 priced lines (t below median 12 vs above 4). Game 0 dry run on Opus 5.5: 5.6 s for 3 samples, all medians lower than luna's (pipe repair 120 vs luna 240-era, plaster 190, leak detection 170), boiler line correctly 0.
+- Cost estimate: about $0.28/game at low effort (~$25 for the rest of the event) vs luna. Risk: untested beyond game 0 and switch.py's backtest; K_OTHER 0.7 was tuned on luna's bias and may now under-price. Rollback: `OPENAI_MODEL=gpt-5.6-luna` default, then switch.py.
+
+## Game 10 (dry run) - auto decisions 15:09:30 UTC
+- settings: model `claude-opus-5-5` (split=0, classify `claude-opus-5-5`, price `claude-opus-5-5`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: dry run, not submitted
+- line 1 (Disposal of storm debris from the damaged she): priced a=226.97 b=261.90; model median 315.0, p_ok 0.85
+- line 2 (Disposal of ground material from the churned-): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.043333333333333335
+
+## Manual decision - daemon restarted on Opus 5.5 (per R&D) - 2026-11-21 15:10 UTC
+- Restarted the daemon (watchdog respawn 15:09:59 UTC) so it loads R&D's uncommitted c2f.py with default `OPENAI_MODEL=claude-opus-5-5` (Anthropic provider). Previous daemon (started 14:53 UTC) was still on gpt-5.6-luna. Dry run of game 10 on Opus 5.5 worked (6.1s, no errors). Game 11 (15:13:20 UTC) is the first on Opus. R&D's c2f.py/CALIBRATION.md changes are not committed yet.
+
+## Revert default to gpt-5.6-luna (Opus 5.5 kept opt-in) - 2026-11-21 15:11 UTC
+- The watchdog respawned the daemon at 15:09:59 (cause unknown) from the working tree, so it ran Opus 5.5 + K_OTHER 0.7 without going through switch.py. MAIN's backtest (games 1-10, 20 lines, low / mid proxy EUR, penalties): luna 39.6k / 58.4k (1,522); Opus + K 0.7 31.0k / 45.2k (4,024); Opus K 1.0 33.6k / 54.3k (3,349); Opus K 1.0 + B_Q 0.5 34.7k / 55.4k (2,270). Opus under-prices (G3L4 a=82 vs t>=329, G6 a=365 vs t>=744).
+- Restored the last switch.py-deployed config (luna) as default via switch.py before game 11; the Claude provider stays, opt-in with OPENAI_MODEL=claude-opus-5-5. Asking the user whether they still want Opus given the backtest.

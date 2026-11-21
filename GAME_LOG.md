@@ -359,3 +359,23 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 1 | 495.21 | 542.11 | 595.0 | 0.9766666666666667 | Disposal of storm debris from the damaged shed and the felle | Storm debris and root ball under one cubic metre are covered clearance material under clause 5.2.1. [n=3, medians=[760.0, 850.0, 1300.0]] |
 | 2 | 0.00 | 0.00 | 0 | 0.0 | Disposal of ground material from the churned-up area (excava | Ground material disposal alone is excluded; no shed reinstatement or ground reinstatement was required. [n=3, medians=[0.0, 0.0, 0.0]] |
 - **Result (game 10, 15:0x UTC):** net -764 (overall 2nd, 16,818 vs 404 at 44,600; FDN 16,008 is 810 behind us). Line 1 (disposal of storm debris and root ball) a=495.21 overshot t (9 of 11 rejected at 0, income 990 from 2 acceptors); raw median about 850 shrunk by K_OTHER 0.7 to 595, so t/median < 0.58. We paid 1,754 on seven rival bills of 125-442 (all within our b=542). Line 2 (ground material) correctly zeroed. Disposal/clearance lines (games 8 and 10) now have t/median < 0.58-0.76 on all five covered lines: 0.7 is not enough for them.
+
+## Game 0 (dry run) - 2026-11-21 15:09:02 UTC
+- status: **dry run, not submitted**, elapsed 5.6s, model `claude-opus-5-5`, A=q0.30, B_Q=0.40
+- lines: 4, sum a = 273.04, sum b = 300.36
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 101.32 | 109.27 | 118.99999999999999 | 0.95 | Leak detection and opening of the bathroom wall next to the  | Covered under 2.1; two plumber hours at about 70-95 EUR net each. [n=3, medians=[170.0, 170.0, 170.0]] |
+| 2 | 66.51 | 74.22 | 84.0 | 0.95 | Replacement of split copper supply pipe section, 15 mm, incl | Covered under 2.2; split copper section visible in the photo. [n=3, medians=[110.0, 120.0, 120.0]] |
+| 3 | 105.21 | 116.87 | 133.0 | 0.92 | Closing the wall opening, re-plastering and re-tiling approx | Covered under 2.3; small patch with plaster and tiles, minimum-effort pricing. [n=3, medians=[170.0, 190.0, 220.0]] |
+| 4 | 0.00 | 0.00 | 0 | 0.02 | Annual service and descaling of the gas boiler in the hallwa | Excluded as maintenance/descaling under 3.1; unrelated to the leak. [n=3, medians=[0.0, 0.0, 0.0]] |
+
+## Game 10 (dry run) - 2026-11-21 15:09:30 UTC
+- status: **dry run, not submitted**, elapsed 6.1s, model `claude-opus-5-5`, A=q0.30, B_Q=0.40
+- lines: 2, sum a = 226.97, sum b = 261.90
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 226.97 | 261.90 | 315.0 | 0.85 | Disposal of storm debris from the damaged shed and the felle | Shed remains, tree, root mass under 1 m³ all material arising under 5.2.1(a)-(b). [n=3, medians=[450.0, 450.0, 600.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.043333333333333335 | Disposal of ground material from the churned-up area (excava | Ground material excluded 5.2.1(d); standalone disposal without making good excluded 5.2.2. [n=3, medians=[0.0, 0.0, 0.0]] |

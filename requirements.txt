@@ -2,3 +2,4 @@ requests
 openai
 pypdf
 Pillow
+anthropic
