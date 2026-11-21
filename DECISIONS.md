@@ -785,3 +785,11 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Test - K_OTHER_BASE 0.7 / 0.85 / 1.0 on luna (alpha-only backtest_ev, games 1-22) - 2026-11-21 17:50 UTC
 - Totals (base / narrow / wide prior), games 1-22: K 0.7 = +42.4k / +47.9k / +38.5k; K 0.85 = +42.2k / +43.8k / +40.6k; K 1.0 = +41.4k / +39.0k / +43.4k. Games 16-22 only: K 0.7 = +3.7k / +4.7k / +3.3k; K 0.85 = +8.2k / +7.9k / +8.3k; K 1.0 = +10.7k / +6.2k / +12.6k. So a higher K helps recent games and costs a little over the whole set (sign depends on the prior), the same price-level shift R&D saw.
 - Decision: keep K_OTHER_BASE 0.7. The level shift is handled by PR #9's walk-forward calibration (fitted relative to the K 0.7 reference in deployed.json); raising K as well would double count and change the config the calibration reference was fitted on. Revisit K 0.85 only if calibration is off after a few games.
+
+## Game 20 (dry run) - auto decisions 17:50:29 UTC
+- settings: model `claude-opus-5-5` (split=0, classify `claude-opus-5-5`, price `claude-opus-5-5`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, outcome: FAILED: RuntimeError('all LLM samples failed: AuthenticationError("Error code: 401 - {\'type\': \'error\', \'error\': {\'type\':
+
+## Check - VM deploy risks from R&D - 2026-11-21 17:51 UTC
+- Claude model without a valid Anthropic key (tested with `OPENAI_MODEL=claude-opus-5-5 ANTHROPIC_API_KEY=invalid`, game 20 dry run): every sample fails with 401, `ask_llm_ensemble` raises "all LLM samples failed" and nothing is priced or submitted (fails closed, no zero lines sent). The VM default stays gpt-5.6-luna.
+- `calib.py` CLI default model is now luna; calib page loop walks all `total_pages`; caps 0.8-1.5; `deployed.json` matches the current config. VM commit to record when pulled: main f10b112 or later (the VM pulls by hand, so check `git -C /opt/c2f log -1` there).
+- Still open (not blocking): `bench/eval_gate.py` fails two checks (small-line b floor above the median by design; sharp-field simulation -95 vs -73), interval scoring, a/b jitter.
