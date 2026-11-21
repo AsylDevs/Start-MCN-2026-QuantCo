@@ -1080,3 +1080,180 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 - **Result (game 30, run by the VM; alpha-only from our own rows):** net 0 (leaderboard). 10 lines, all priced a = b = 0 (110 of our bills at 0, 110 bills received, none above 0 after rejection, 24 accepted at 0). No loss, no gain. 5th overall, 21,775 (404 122,486; TRINNERS 41,165; Kiebler 32,756; Humble 30,272). Five other teams made +2.0k to +2.6k in this game.
   - Likely cause of the others' gain (not verifiable from our own rows): they billed lines that were excluded and some insurers accepted. That is the "charge-all" idea from PR #6, which we left out on honesty grounds; the leaderboard now shows it paying, so it is a team/pitch decision to revisit.
   - main now contains PR #13 (merge bced796); PR #14 (calibration fix) is still open and unmerged.
+
+
+
+## Game 24 - 2026-11-21 18:06:55 UTC
+- status: **PHASE-1 fast submit 13 lines (1 sample; overwritten by final)**, elapsed 13.8s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30), calib k_a=0.914 k_b=0.869
+- lines: 13, sum a = 1113.51, sum b = 1232.58
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 604.19 | 660.45 | 770.0 | 0.96 | Bicycle frame replacement | The stated theft damage requires a standard-grade replacement; scheduled agreed value is EUR 3,500. [calib k_a 0.914 k_b 0.869: a/b 661.04/760.01 -> 604.19/660.45] |
+| 2 | 166.21 | 191.21 | 224.0 | 0.96 | Bicycle brake replacement | Brakes are stated as damaged; estimate reflects standard e-bike brake components and replacement. [calib k_a 0.914 k_b 0.869: a/b 181.85/220.04 -> 166.21/191.21] |
+| 3 | 20.75 | 22.76 | 31.499999999999996 | 0.85 | Shipping | Reasonable delivery of replacement repair parts is indemnifiable under repair-cost rules. [calib k_a 0.914 k_b 0.869: a/b 22.7/26.19 -> 20.75/22.76] |
+| 4 | 28.96 | 31.14 | 42.0 | 0.82 | Vehicle costs | A reasonable trade attendance/travel charge for the bicycle repair is ancillary to covered work. [calib k_a 0.914 k_b 0.869: a/b 31.69/35.84 -> 28.96/31.14] |
+| 5 | 124.22 | 145.21 | 175.0 | 0.9 | Assembly costs | Fitting and adjustment of the replacement frame and brakes are necessary repair work. [calib k_a 0.914 k_b 0.869: a/b 135.91/167.1 -> 124.22/145.21] |
+| 6 | 10.21 | 11.81 | 17.5 | 0.8 | Miscellaneous items | Modest consumed fixings or sundries are allowable when attributable to the covered repair. [calib k_a 0.914 k_b 0.869: a/b 11.17/13.59 -> 10.21/11.81] |
+| 7 | 31.71 | 32.77 | 42.0 | 0.9 | Apprentice hours | One hour of apprentice labour is allowable for necessary repair work at customary trade rates. [calib k_a 0.914 k_b 0.869: a/b 34.69/37.71 -> 31.71/32.77] |
+| 8 | 51.57 | 52.90 | 66.5 | 0.94 | Skilled worker hours | One skilled hour is plausible for frame and brake replacement; estimate uses customary German rates. [calib k_a 0.914 k_b 0.869: a/b 56.42/60.87 -> 51.57/52.9] |
+| 9 | 28.96 | 31.14 | 42.0 | 0.9 | Vehicle costs | Reasonable locksmith travel to the recovery location is expressly covered recovery attendance. [calib k_a 0.914 k_b 0.869: a/b 31.69/35.84 -> 28.96/31.14] |
+| 10 | 3.12 | 6.06 | 17.5 | 0.76 | Assembly costs | Only modest assembly or removal directly needed to release the bicycle is recoverable; broader work is not. [calib k_a 0.914 k_b 0.869: a/b 3.41/6.97 -> 3.12/6.06] |
+| 11 | 5.62 | 6.75 | 10.5 | 0.86 | Miscellaneous items | Cutting consumables used to remove the seized lock are necessary recovery sundries. [calib k_a 0.914 k_b 0.869: a/b 6.15/7.77 -> 5.62/6.75] |
+| 12 | 0.00 | 0.00 | 0 | 0.75 | Apprentice hours | Recovery labour is covered, but an apprentice hour is not established by the described locksmith attendance. |
+| 13 | 37.99 | 40.38 | 52.5 | 0.96 | Skilled worker hours | Skilled locksmith labour to cut the seized lock is directly necessary to recover the bicycle. [calib k_a 0.914 k_b 0.869: a/b 41.57/46.47 -> 37.99/40.38] |
+
+## Game 24 - 2026-11-21 18:07:01 UTC
+- status: **submitted 13 lines**, elapsed 20.4s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30), calib k_a=0.914 k_b=0.869
+- lines: 13, sum a = 1122.94, sum b = 1279.37
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 689.80 | 756.13 | 1012.0 | 0.9566666666666667 | Bicycle frame replacement | Frame damage is reported; price assumes standard-grade e-bike frame, not an upgrade. [n=3, medians=[833.0, 1012.0, 1071.0]] calc: 1 frame x €900 net = €900; x 1.19 = €1,071 gross [ens base med 770.0, a/b 656.84/758.83] [calib k_a 0.914 k_b 0.869: a/b 754.7/870.12 -> 689.8/756.13] |
+| 2 | 160.62 | 186.42 | 214.2 | 0.9533333333333333 | Bicycle brake replacement | Brake damage is reported; replacement is limited to pre-loss grade. [n=3, medians=[142.8, 214.2, 262.0]] calc: 1 brake set x €180 net = €180; x 1.19 = €214.20 gross [ens base med 224.0, a/b 176.83/219.18] [calib k_a 0.914 k_b 0.869: a/b 175.73/214.52 -> 160.62/186.42] |
+| 3 | 20.45 | 25.27 | 30.0 | 0.8566666666666667 | Shipping | Reasonable delivery of replacement parts for covered repair. [n=3, medians=[29.75, 30.0, 35.7]] calc: One parts delivery x €25 net = €25; x 1.19 = €29.75 gross [ens base med 31.499999999999996, a/b 22.42/26.01] [calib k_a 0.914 k_b 0.869: a/b 22.37/29.08 -> 20.45/25.27] |
+| 4 | 29.98 | 37.05 | 41.65 | 0.8566666666666667 | Vehicle costs | One necessary attendance for the bicycle repair; travel charged once. [n=3, medians=[41.65, 41.65, 48.0]] calc: One repair visit x €35 net = €35; x 1.19 = €41.65 gross [ens base med 42.0, a/b 31.69/35.84] [calib k_a 0.914 k_b 0.869: a/b 32.8/42.64 -> 29.98/37.05] |
+| 5 | 43.52 | 53.78 | 30.0 | 0.7733333333333333 | Assembly costs | Assembly and fitting of the replaced frame and brakes are repair work. [n=3, medians=[0.0, 30.0, 116.03]] calc: 1.5 skilled hours x €65 net = €97.50; x 1.19 = €116.03 gross [ens base med 133.0, a/b 91.48/107.72] [calib k_a 0.914 k_b 0.869: a/b 47.61/61.89 -> 43.52/53.78] |
+| 6 | 9.98 | 12.34 | 17.85 | 0.8066666666666666 | Miscellaneous items | Reasonable small consumables supporting the covered repair. [n=3, medians=[12.0, 17.85, 17.85]] calc: Repair sundries allowance €15 net; x 1.19 = €17.85 gross [ens base med 17.5, a/b 10.83/13.35] [calib k_a 0.914 k_b 0.869: a/b 10.92/14.2 -> 9.98/12.34] |
+| 7 | 30.83 | 38.11 | 48.0 | 0.8933333333333333 | Apprentice hours | One hour of assisting repair labour is plausibly needed. [n=3, medians=[41.65, 48.0, 53.55]] calc: 1 apprentice hour x €35 net = €35; x 1.19 = €41.65 gross [ens base med 35.0, a/b 28.7/31.3] [calib k_a 0.914 k_b 0.869: a/b 33.73/43.85 -> 30.83/38.11] |
+| 8 | 55.07 | 68.07 | 77.35 | 0.94 | Skilled worker hours | Skilled labour is appropriate for frame and brake replacement. [n=3, medians=[77.0, 77.35, 77.35]] calc: 1 skilled hour x €65 net = €65; x 1.19 = €77.35 gross [ens base med 66.5, a/b 55.32/60.01] [calib k_a 0.914 k_b 0.869: a/b 60.25/78.33 -> 55.07/68.07] |
+| 9 | 30.21 | 37.33 | 41.65 | 0.92 | Vehicle costs | On-site attendance was necessary to release the recovered bicycle. [n=3, medians=[41.65, 41.65, 48.0]] calc: One locksmith attendance x €35 net = €35; x 1.19 = €41.65 gross [ens base med 42.0, a/b 31.69/35.84] [calib k_a 0.914 k_b 0.869: a/b 33.05/42.96 -> 30.21/37.33] |
+| 10 | 0.00 | 0.00 | 0 | 0.3166666666666667 | Assembly costs | Recovery work to remove the lock is covered; no unrelated fitting assumed. [n=3, medians=[0.0, 0.0, 38.68]] calc: Cutting and releasing seized lock, 0.5 skilled hour x €65 net = €32.50; x 1.19 = €38.68 gross [ens base med 17.5, a/b 3.41/6.97] |
+| 11 | 5.18 | 6.40 | 10.0 | 0.7666666666666667 | Miscellaneous items | Consumables plausibly used to cut the seized lock. [n=3, medians=[9.52, 10.0, 11.9]] calc: Cutting-disc and small consumables €10 net; x 1.19 = €11.90 gross [ens base med 10.5, a/b 5.88/7.57] [calib k_a 0.914 k_b 0.869: a/b 5.67/7.37 -> 5.18/6.4] |
+| 12 | 0.00 | 0.00 | 48.0 | 0.8 | Apprentice hours | Limited assisting time plausible; recovery costs remain subject to €1,000 cap. [n=3, medians=[10.41, 48.0, 53.55]] calc: 0.25 apprentice hour x €35 net = €8.75; x 1.19 = €10.41 gross [ens base med 0.0, a/b 0.0/0.0] |
+| 13 | 47.30 | 58.47 | 77.0 | 0.9266666666666666 | Skilled worker hours | Skilled locksmith work to cut and release the lock is recovery cost. [n=3, medians=[38.68, 77.0, 77.35]] calc: 0.5 skilled hour x €65 net = €32.50; x 1.19 = €38.68 gross [ens base med 52.5, a/b 41.35/46.05] [calib k_a 0.914 k_b 0.869: a/b 51.75/67.28 -> 47.3/58.47] |
+
+## Game 25 - 2026-11-21 18:20:14 UTC
+- status: **PHASE-1 fast submit 16 lines (1 sample; overwritten by final)**, elapsed 14.6s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30), calib k_a=0.800 k_b=0.800
+- lines: 16, sum a = 325.37, sum b = 399.02
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 50.18 | 65.23 | 80.0 | 0.96 | Filling valve (internal frost-burst fitting) | Frost-fractured internal fitting and necessary renewal are covered; price includes valve and fitting labour. calc: 1 valve €35 net + 0.5 h × €65 net labour = €67.50 net × 1.19 [calib k_a 0.800 k_b 0.800: a/b 62.73/81.54 -> 50.18/65.23] |
+| 2 | 20.18 | 26.23 | 37.0 | 0.85 | Connection hose | Renewal is covered if required with the fractured fitting; the description makes that plausible. calc: 1 hose €15 net + 0.25 h × €65 net labour = €31.25 net × 1.19 [calib k_a 0.800 k_b 0.800: a/b 25.23/32.79 -> 20.18/26.23] |
+| 3 | 159.34 | 183.19 | 232.0 | 0.96 | Senior installer hours | Three hours of repair labour is plausible for fitting renewal and related leak-location work. calc: 3 h × €65 net/h = €195 net × 1.19 [calib k_a 0.800 k_b 0.800: a/b 199.17/228.99 -> 159.34/183.19] |
+| 4 | 7.75 | 10.08 | 14.0 | 0.9 | Auxiliary and cleaning material | Consumables used in the covered fitting repair are indemnifiable. calc: 1 materials allowance €12 net × 1.19 [calib k_a 0.800 k_b 0.800: a/b 9.69/12.6 -> 7.75/10.08] |
+| 5 | 31.72 | 41.23 | 48.0 | 0.9 | Vehicle costs | One attendance supporting covered repair work is indemnifiable; travel is charged once. calc: 1 attendance/vehicle charge €40 net × 1.19 [calib k_a 0.800 k_b 0.800: a/b 39.65/51.54 -> 31.72/41.23] |
+| 6 | 56.20 | 73.06 | 95.0 | 0.97 | Thermal imaging camera (leak detection) | Thermal imaging is leak location; investigation is covered and within the shared event cap. calc: 1 camera-use charge €80 net × 1.19; leak-location total subject to €2,500 gross event cap [calib k_a 0.800 k_b 0.800: a/b 70.25/91.33 -> 56.2/73.06] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Facade frost damage from outdoor freeze-thaw | External frost peril is optional and the schedule does not show it agreed. calc: Not covered; €0 |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Loose plaster removal | Removal follows excluded external frost damage. calc: Not covered; €0 |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Base plaster | Substrate work is consequential to excluded facade damage. calc: Not covered; €0 |
+| 10 | 0.00 | 0.00 | 0 | 0.0 | Premium insulated render system (upgrade on former plain pla | Underlying frost damage is excluded; the premium system is also an upgrade. calc: Not covered; €0 |
+| 11 | 0.00 | 0.00 | 0 | 0.0 | Newly plastered substrate | Substrate work serves excluded external surface reinstatement. calc: Not covered; €0 |
+| 12 | 0.00 | 0.00 | 0 | 0.0 | Facade paint (4 coats) | Finish coats on the excluded facade work are not indemnifiable. calc: Not covered; €0 |
+| 13 | 0.00 | 0.00 | 0 | 0.0 | Repaint of undamaged elevations | Undamaged elevations are outside the affected area and are explicitly excluded. calc: Not covered; €0 |
+| 14 | 0.00 | 0.00 | 0 | 0.0 | Priming | Priming supports excluded external surface work. calc: Not covered; €0 |
+| 15 | 0.00 | 0.00 | 0 | 0.0 | Painter hours | Painter labour supports the excluded facade reinstatement. calc: Not covered; €0 |
+| 16 | 0.00 | 0.00 | 0 | 0.0 | Flat rate | Unspecified bundled facade work cannot be indemnified where its principal work is excluded. calc: Not covered; €0 |
+
+## Game 25 - 2026-11-21 18:20:17 UTC
+- status: **submitted 16 lines**, elapsed 16.9s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30), calib k_a=0.800 k_b=0.800
+- lines: 16, sum a = 296.43, sum b = 362.22
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 29.35 | 38.16 | 42.0 | 0.96 | Filling valve (internal frost-burst fitting) | Frost-fractured internal fitting and necessary renewal are covered; price includes valve and fitting labour. [n=3, medians=[41.65, 42.0, 80.0]] calc: 1 valve €35 net + 0.5 h × €65 net labour = €67.50 net × 1.19 [ens base med 45.5, a/b 37.8/41.35] [calib k_a 0.800 k_b 0.800: a/b 36.69/47.7 -> 29.35/38.16] |
+| 2 | 14.29 | 18.58 | 22.0 | 0.9 | Connection hose | Renewal is covered if required with the fractured fitting; the description makes that plausible. [n=3, medians=[17.85, 22.0, 37.0]] calc: 1 hose €15 net + 0.25 h × €65 net labour = €31.25 net × 1.19 [ens base med 24.5, a/b 18.19/20.92] [calib k_a 0.800 k_b 0.800: a/b 17.86/23.22 -> 14.29/18.58] |
+| 3 | 155.02 | 178.38 | 232.0 | 0.9666666666666667 | Senior installer hours | Three hours of repair labour is plausible for fitting renewal and related leak-location work. [n=3, medians=[232.0, 232.0, 232.05]] calc: 3 h × €65 net/h = €195 net × 1.19 [ens base med 220.5, a/b 187.82/216.64] [calib k_a 0.800 k_b 0.800: a/b 193.78/222.98 -> 155.02/178.38] |
+| 4 | 8.72 | 11.34 | 17.0 | 0.9166666666666666 | Auxiliary and cleaning material | Consumables used in the covered fitting repair are indemnifiable. [n=3, medians=[14.0, 17.0, 17.85]] calc: 1 materials allowance €12 net × 1.19 [ens base med 14.0, a/b 9.4/11.21] [calib k_a 0.800 k_b 0.800: a/b 10.9/14.17 -> 8.72/11.34] |
+| 5 | 24.91 | 32.38 | 48.0 | 0.8933333333333333 | Vehicle costs | One attendance supporting covered repair work is indemnifiable; travel is charged once. [n=3, medians=[47.6, 48.0, 48.0]] calc: 1 attendance/vehicle charge €40 net × 1.19 [ens base med 31.499999999999996, a/b 24.46/27.32] [calib k_a 0.800 k_b 0.800: a/b 31.14/40.48 -> 24.91/32.38] |
+| 6 | 64.14 | 83.38 | 95.2 | 0.9633333333333333 | Thermal imaging camera (leak detection) | Thermal imaging is leak location; investigation is covered and within the shared event cap. [n=3, medians=[95.0, 95.2, 137.0]] calc: 1 camera-use charge €80 net × 1.19; leak-location total subject to €2,500 gross event cap [ens base med 125.99999999999999, a/b 87.48/103.83] [calib k_a 0.800 k_b 0.800: a/b 80.17/104.22 -> 64.14/83.38] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Facade frost damage from outdoor freeze-thaw | External frost peril is optional and the schedule does not show it agreed. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not covered; €0 [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Loose plaster removal | Removal follows excluded external frost damage. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not covered; €0 [ens base med 0.0, a/b 0.0/0.0] |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Base plaster | Substrate work is consequential to excluded facade damage. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not covered; €0 [ens base med 0.0, a/b 0.0/0.0] |
+| 10 | 0.00 | 0.00 | 0 | 0.0 | Premium insulated render system (upgrade on former plain pla | Underlying frost damage is excluded; the premium system is also an upgrade. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not covered; €0 [ens base med 0.0, a/b 0.0/0.0] |
+| 11 | 0.00 | 0.00 | 0 | 0.0 | Newly plastered substrate | Substrate work serves excluded external surface reinstatement. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not covered; €0 [ens base med 0.0, a/b 0.0/0.0] |
+| 12 | 0.00 | 0.00 | 0 | 0.0 | Facade paint (4 coats) | Finish coats on the excluded facade work are not indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not covered; €0 [ens base med 0.0, a/b 0.0/0.0] |
+| 13 | 0.00 | 0.00 | 0 | 0.0 | Repaint of undamaged elevations | Undamaged elevations are outside the affected area and are explicitly excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not covered; €0 [ens base med 0.0, a/b 0.0/0.0] |
+| 14 | 0.00 | 0.00 | 0 | 0.0 | Priming | Priming supports excluded external surface work. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not covered; €0 [ens base med 0.0, a/b 0.0/0.0] |
+| 15 | 0.00 | 0.00 | 0 | 0.0 | Painter hours | Painter labour supports the excluded facade reinstatement. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not covered; €0 [ens base med 0.0, a/b 0.0/0.0] |
+| 16 | 0.00 | 0.00 | 0 | 0.0 | Flat rate | Unspecified bundled facade work cannot be indemnified where its principal work is excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not covered; €0 [ens base med 0.0, a/b 0.0/0.0] |
+- **Result (game 24, run by the VM; alpha-only from our own rows):** net +918 (leaderboard), our best since game 15. 4th overall, 17,406 (404 108,113, Humble Legends 21,565). 13 lines, income 6,402, paid 5,484.
+  - Line 1: a about 690, 5 of 11 accepted, 6 rejected at 1.5x, income 3,449 (best line). Lines 2-9, 13 earned 80-800 each.
+  - Leaks: line 10 we zeroed (a=b=0) but the 9 rival bills of about 30-97 we rejected were fair, so t >= 97 and we paid 945 (a coverage miss: the line was covered); line 5 we rejected 10 of 11 incoming bills of 57-106 and paid 1,018; line 2 paid 958.
+  - The VM's own log is not in this repo; PR #11 says the VM runs gpt-6-luna with calib k_a 0.914 / k_b 0.869 fitted on 7 lines (not the 1.28 / 1.15 fitted here on gpt-5.6-luna).
+- **Result (game 25, run by the VM; alpha-only from our own rows):** net -1,710 (leaderboard). 5th overall, 15,696 (FDN passed us at 16,243; 404 107,762). 6 lines, income 3,021, paid 4,731.
+  - Signature of under-pricing on every covered line: our a was accepted by 9-10 of 11 insurers (lines 1, 2, 3, 5) and we rejected 9-10 of 11 incoming bills, which were fair. Line 3: a about 155, 10 of 11 accepted, income 1,783; the bills we rejected were 195-279 (so t >= 279, our a about 1.8x low) and we paid 3,699. Line 1: a about 29 vs rejected bills 41-51 (paid 565). Line 2: a about 14 vs bills 18-26. Lines 4-6 small.
+  - First game after the calibration guard? No: the push to main (3b3b989) landed at 18:21, after this game; the VM still ran the old code (calib k 0.914 / 0.869 from n_a 7 if gpt-6-luna calibration was active).
+
+## Game 26 - 2026-11-21 18:33:31 UTC
+- status: **PHASE-1 fast submit 11 lines (1 sample; overwritten by final)**, elapsed 11.0s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=0.800 k_b=0.800
+- lines: 11, sum a = 137.98, sum b = 150.41
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Upgrade to premium carbon frame (elective, bicycle recovered | Elective premium upgrade; recovered bicycle was undamaged, so no repair cost is insured. |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Brake replacement as part of routine service | Routine service, not theft damage; the bicycle was recovered undamaged. |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Full drivetrain service and tune-up | Servicing and tuning are excluded, and no theft damage to the bicycle is established. |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Shipping | Shop shipping relates to elective work, not the covered recovery transport. |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Shop vehicle costs relate to elective work; recovery-site attendance is separately invoiced. |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Assembly costs | Assembly supports elective frame/service work on an undamaged bicycle. |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Apprentice hours | Labour belongs to the predominantly elective service and upgrade invoice. |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Skilled worker hours | Labour belongs to the predominantly elective service and upgrade invoice. |
+| 9 | 55.14 | 59.39 | 80.75 | 0.95 | Locksmith call-out to recovery site | Necessary attendance to release the recovered stolen bicycle; recovery costs share the €500 mobility cap. [calib k_a 0.800 k_b 0.800: a/b 68.92/74.24 -> 55.14/59.39] |
+| 10 | 35.24 | 39.20 | 55.25 | 0.95 | Cut and remove seized lock to release bicycle | Cutting the lock was necessary to recover the bicycle; estimate allows for two units and VAT. [calib k_a 0.800 k_b 0.800: a/b 44.05/49.0 -> 35.24/39.2] |
+| 11 | 47.60 | 51.82 | 72.25 | 0.9 | Skilled worker hours | One skilled hour plausibly performs recovery work; capped with other mobility-class recovery costs. [calib k_a 0.800 k_b 0.800: a/b 59.5/64.77 -> 47.6/51.82] |
+
+## Game 26 - 2026-11-21 18:33:36 UTC
+- status: **submitted 11 lines**, elapsed 16.1s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=0.800 k_b=0.800
+- lines: 11, sum a = 127.62, sum b = 165.90
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Upgrade to premium carbon frame (elective, bicycle recovered | The bike was recovered undamaged; the frame change was elective. [n=3, medians=[0.0, 0.0, 0.0]] calc: Elective upgrade to an undamaged recovered bike; no indemnifiable work. [ens base med 0.0, a/b 0.0/0.0] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Brake replacement as part of routine service | Routine service is excluded; no theft-related brake damage is reported. [n=3, medians=[0.0, 0.0, 0.0]] calc: Routine servicing, not theft damage repair. [ens base med 0.0, a/b 0.0/0.0] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Full drivetrain service and tune-up | The work is servicing, not making good theft damage. [n=3, medians=[0.0, 0.0, 0.0]] calc: Service and tune-up are excluded upkeep. [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 0.00 | 0.00 | 41.65 | 0.4 | Shipping | Ancillary charges share the fate of the excluded work. [n=3, medians=[0.0, 41.65, 47.6]] calc: Shipping supports excluded frame upgrade and servicing. [ens base med 0.0, a/b 0.0/0.0] |
+| 5 | 0.00 | 0.00 | 0 | 0.049999999999999996 | Vehicle costs | Ancillary charges share the fate of the excluded work. [n=3, medians=[0.0, 0.0, 0.0]] calc: Vehicle costs support excluded frame upgrade and servicing. [ens base med 0.0, a/b 0.0/0.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Assembly costs | The assembly relates to elective, non-indemnifiable work. [n=3, medians=[0.0, 0.0, 0.0]] calc: Assembly supports elective frame replacement and servicing. [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Apprentice hours | Labour on the elective upgrade and service is excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 h x €35 net/h x 1.19 = €41.65, but allocated to excluded work. [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Skilled worker hours | Labour on the elective upgrade and service is excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 h x €65 net/h x 1.19 = €77.35, but allocated to excluded work. [ens base med 0.0, a/b 0.0/0.0] |
+| 9 | 44.01 | 57.21 | 47.6 | 0.9633333333333333 | Locksmith call-out to recovery site | Necessary attendance to release the recovered bicycle; within the €500 mobility limit. [n=3, medians=[47.6, 47.6, 47.6]] calc: 1 attendance x €40 net x 1.19 = €47.60 gross. [ens base med 89.25, a/b 73.92/80.76] [calib k_a 0.800 k_b 0.800: a/b 55.01/71.51 -> 44.01/57.21] |
+| 10 | 34.06 | 44.27 | 47.6 | 0.9566666666666667 | Cut and remove seized lock to release bicycle | Cutting the seized lock was necessary to recover the bicycle. [n=3, medians=[35.7, 47.6, 53.55]] calc: 2 pcs x €20 net each x 1.19 = €47.60 gross; locksmith labour priced separately. [ens base med 55.25, a/b 44.42/49.3] [calib k_a 0.800 k_b 0.800: a/b 42.57/55.34 -> 34.06/44.27] |
+| 11 | 49.55 | 64.42 | 77.35 | 0.9133333333333333 | Skilled worker hours | Recovery labour is covered; reasonable for the lock-release work. [n=3, medians=[77.35, 77.35, 77.35]] calc: 1 h x €65 net/h x 1.19 = €77.35 gross. [ens base med 72.25, a/b 59.5/64.77] [calib k_a 0.800 k_b 0.800: a/b 61.94/80.52 -> 49.55/64.42] |
+- **Result (game 26, run by the VM; alpha-only from our own rows):** net -646 (leaderboard). 5th overall, 15,050 (FDN 16,297, 404 108,863). Income 948, paid 1,594. Only three lines carried money (lines 9-11); the others were zero.
+  - Line 10: a about 34 accepted by 10 of 11; we rejected 9 of 11 incoming bills of 43-99 (all fair) and paid 1,099. Almost the same numbers as game 23 line 10 (a about 29, bills 43-100, paid 1,088): the same line shape came back with t >= 99 again, so a past-lines memory of our own bounds would have fixed this one. Line 9: a about 44, paid 248; line 11: a about 50, paid 246.
+  - VM settings line (base K 0.85, k_a=1.000) not visible from this repo; first game after main 0a168de was pushed at 18:23, so the VM should have been on it.
+
+## Game 27 - 2026-11-21 18:46:48 UTC
+- status: **PHASE-1 fast submit 4 lines (1 sample; overwritten by final)**, elapsed 7.8s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=0.800 k_b=0.800
+- lines: 4, sum a = 1122.13, sum b = 1307.67
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 528.37 | 606.10 | 765.0 | 0.97 | Leak detection and moisture measurement for the kitchen sink | Necessary source location and moisture measurements; two technicians for seven hours support the labour allowance. [calib k_a 0.800 k_b 0.800: a/b 660.46/757.62 -> 528.37/606.1] |
+| 2 | 313.73 | 372.48 | 467.5 | 0.99 | Freeing, repair and re-insulation of the leaking kitchen sin | Pinhole leak and matching 1.5-metre-plus copper replacement documented; includes necessary access and like-for-like lagging. [calib k_a 0.800 k_b 0.800: a/b 392.16/465.6 -> 313.73/372.48] |
+| 3 | 22.05 | 25.44 | 38.25 | 0.9 | Vehicle costs | One customary contractor travel charge is indemnifiable; duplicate or excessive vehicle charges are not. [calib k_a 0.800 k_b 0.800: a/b 27.56/31.8 -> 22.05/25.44] |
+| 4 | 257.98 | 303.65 | 382.5 | 0.98 | Drying of the kitchen floor and wall base, incl. condensatio | Moisture damage is documented and normal readings followed seven days of necessary condensation drying. [calib k_a 0.800 k_b 0.800: a/b 322.47/379.56 -> 257.98/303.65] |
+
+## Game 27 - 2026-11-21 18:46:52 UTC
+- status: **submitted 4 lines**, elapsed 11.9s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=0.800 k_b=0.800
+- lines: 4, sum a = 1462.54, sum b = 1683.62
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 861.27 | 985.86 | 1131.0 | 0.9833333333333333 | Leak detection and moisture measurement for the kitchen sink | Necessary source investigation and moisture measurement; description records two technicians present 7 hours. [n=3, medians=[1131.0, 1131.0, 1131.0]] calc: 2 technicians × 7 h × €65 + €40 attendance = €950 net; × 1.19 [ens base med 1360.0, a/b 1178.45/1349.86] [calib k_a 0.800 k_b 0.800: a/b 1076.59/1232.32 -> 861.27/985.86] |
+| 2 | 318.57 | 364.23 | 315.0 | 0.99 | Freeing, repair and re-insulation of the leaking kitchen sin | Pinhole leak and 1.5 m pipe replacement are documented; reasonable access and matching insulation included. [n=3, medians=[309.0, 315.0, 428.0]] calc: 4 h × €65 + €100 copper, fittings, lagging = €360 net; × 1.19 [ens base med 663.0, a/b 576.84/660.17] [calib k_a 0.800 k_b 0.800: a/b 398.21/455.29 -> 318.57/364.23] |
+| 3 | 38.50 | 50.06 | 48.0 | 0.95 | Vehicle costs | One reasonable travel charge is indemnifiable; only one per contractor invoice. [n=3, medians=[48.0, 48.0, 48.0]] calc: 1 vehicle attendance × €40 net; × 1.19 [ens base med 76.5, a/b 56.54/64.87] [calib k_a 0.800 k_b 0.800: a/b 48.13/62.57 -> 38.5/50.06] |
+| 4 | 244.20 | 283.47 | 333.0 | 0.9833333333333333 | Drying of the kitchen floor and wall base, incl. condensatio | Moisture from the escape was established; one dryer ran seven days until readings normalized. [n=3, medians=[321.0, 333.0, 411.0]] calc: 7 days dryer × €20 + 2 h labour × €65 = €270 net; × 1.19 [ens base med 382.5, a/b 321.77/379.06] [calib k_a 0.800 k_b 0.800: a/b 305.25/354.34 -> 244.2/283.47] |
+- **Result (game 27, run by the VM; alpha-only from our own rows):** net +1,008 (leaderboard), the best of our last six games. 6th overall, 16,057 (Kiebler jumped to 18,840 with +20,488 in this game; FDN 24,800, 404 107,949). 4 lines, income 18,052, paid 17,044.
+  - Line 1: a about 861 accepted by 5 of 11, income 12,058, but we also paid 10,775 on rival bills of 407-1,400 (rejected 3 of 11). Line 2: a about 319, 9 of 11 accepted (income 3,823); we rejected 8 of 11 incoming bills of 270-494 and paid 4,971 (the under-pricing signature again, t >= 494 vs a 319). Line 3: a about 38, paid 757 (rejected 6 of 11 bills of 41-74). Line 4: a about 244, 7 of 11 accepted.
+  - First game with PR #11's per-model calibration reference on the VM (expected k_a about 1.46 / k_b about 1.31 for gpt-6-luna); the VM's settings line is not visible from this repo.
+- **Game 28 (19:00:00 UTC) has not been played yet at the time of this entry.** K_INSPECT 1.5 (main 950922e) should show in its settings line.
+
+## Game 28 - 2026-11-21 19:00:05 UTC
+- status: **PHASE-1 fast submit 1 lines (1 sample; overwritten by final)**, elapsed 5.0s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=0.811 k_b=0.800
+- lines: 1, sum a = 0.00, sum b = 0.00
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Kitchen air conditioning unit - replacement including instal | Kitchen climate-control equipment within five metres of the hob is excluded; the combined line is predominantly for that replacement. |
+
+## Game 28 - 2026-11-21 19:00:07 UTC
+- status: **submitted 1 lines**, elapsed 7.0s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=0.811 k_b=0.800
+- lines: 1, sum a = 0.00, sum b = 0.00
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Kitchen air conditioning unit - replacement including instal | Policy conclusively excludes kitchen climate equipment within 5 m of a cooking appliance; schedule has no endorsement. [n=3, medians=[0.0, 0.0, 0.0]] calc: 0 EUR: fixed kitchen climate-control equipment within 5 m of hob is excluded; no kitchen climate endorsement. [ens base med 0.0, a/b 0.0/0.0] |
+- note: entries for games 24-28 were written by the VM runner and copied here from the VM logs repo (Start-MCN-2026-QuantCo-vm-logs); main had only result summaries.

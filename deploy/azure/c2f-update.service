@@ -1,0 +1,7 @@
+[Unit]
+Description=Pull origin/main into /opt/c2f and restart c2f between games
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/c2f/c2f.env
+ExecStart=/usr/local/sbin/c2f-update
