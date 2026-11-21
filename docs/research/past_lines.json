@@ -1,0 +1,41 @@
+{
+  "schema": {
+    "id": "g<game>l<line>",
+    "text": "invoice line text (full text from backtest/llm_cache.json where available)",
+    "type": "one of the TYPE_KEYWORDS keys in price-anchors.md section 2.2",
+    "role": "main | ancillary | zero (t=0 by coverage; never used as a price anchor)",
+    "t_lo": "t >= t_lo (a fair bill was seen: a rejected bill paid 1.5x, or our accepted a). null = unknown",
+    "t_hi": "t < t_hi (a bill rejected at 0). null = unbounded",
+    "policy": "payout mechanics that shaped t in that case (sub-limit, halving, caps); the model must not transfer these to a case without the same clause",
+    "case": "numeric anchors in the damage description, if any",
+    "our_median": "our LLM median at submission",
+    "source": "where the bounds come from",
+    "todo": "true = item text or bounds still to be filled from the leaderboard / GAME_LOG"
+  },
+  "updated": "2026-11-21",
+  "lines": [
+    {"id": "g1l1", "game": 1, "line": 1, "text": "Surge-damaged home electronics (speaker system and TV set), 2 pcs", "type": "electronics_surge", "role": "main", "t_lo": null, "t_hi": 2215.16, "policy": "appliance sub-limit EUR 5,000 incl. VAT per event; indemnity halved because no surge protector was used", "case": "no purchase prices given", "our_median": 2500, "source": "CALIBRATION.md; GAME_LOG game 1 notes"},
+    {"id": "g1l2", "game": 1, "line": 2, "text": "Diagnostic surge-failure report and technician call-out, 3 pcs", "type": "diagnostics", "role": "zero", "t_lo": 0, "t_hi": 0, "policy": "diagnostic/documentation charges excluded; call-out only payable with indemnifiable work on the same invoice", "case": "", "our_median": 0, "source": "GAME_LOG game 1 deep-dive; rivals' bills rejected at 0"},
+    {"id": "g2l1", "game": 2, "line": 1, "text": "Laptop screen crack repair (complete new display assembly)", "type": "laptop_display", "role": "main", "t_lo": 808, "t_hi": null, "policy": "portable equipment, sudden impact covered", "case": "laptop bought with a ~EUR 1,500 bonus; repairs 'nearly what he paid', most of it the display", "our_median": 700, "source": "CALIBRATION.md; gap-analysis research note"},
+    {"id": "g2l2", "game": 2, "line": 2, "text": "Lower-right corner and housing repair (new lower shell)", "type": "laptop_housing", "role": "main", "t_lo": 342, "t_hi": null, "policy": "same as g2l1", "case": "same as g2l1", "our_median": 320, "source": "CALIBRATION.md"},
+    {"id": "g2l3", "game": 2, "line": 3, "text": "Polish of pre-existing lid scuff (surface only, does not affect operation)", "type": "cosmetic", "role": "zero", "t_lo": 0, "t_hi": 0, "policy": "pre-existing damage, not caused by the event", "case": "", "our_median": 0, "source": "GAME_LOG game 2"},
+    {"id": "g2l4", "game": 2, "line": 4, "text": "Diagnostic inspection", "type": "diagnostics", "role": "ancillary", "t_lo": 59.8, "t_hi": null, "policy": "diagnostics to establish covered damage payable, EUR 250 event cap", "case": "", "our_median": 75, "source": "CALIBRATION.md (our a accepted)"},
+    {"id": "g3l1", "game": 3, "line": 1, "text": "Hole drilling", "type": "glazing", "role": "zero", "t_lo": 0, "t_hi": 0, "policy": "glazing cover optional and not agreed", "case": "", "our_median": 0, "source": "GAME_LOG game 3 result (all rival bills rejected at 0)"},
+    {"id": "g3l2", "game": 3, "line": 2, "text": "Installation of the new glass into the frame", "type": "glazing", "role": "zero", "t_lo": 0, "t_hi": 0, "policy": "as g3l1", "case": "", "our_median": 0, "source": "GAME_LOG game 3 result"},
+    {"id": "g3l3", "game": 3, "line": 3, "text": "Made-to-measure replacement glass pane", "type": "glazing", "role": "zero", "t_lo": 0, "t_hi": 0, "policy": "as g3l1", "case": "", "our_median": 0, "source": "GAME_LOG game 3 result"},
+    {"id": "g3l4", "game": 3, "line": 4, "text": "Repair of dented and gouged solid-wood door frame", "type": "carpentry_repair", "role": "main", "t_lo": 328.51, "t_hi": null, "policy": "sudden accidental damage to insured cabinet timber", "case": "", "our_median": 416.5, "source": "GAME_LOG game 3 result (our a was the highest bill, accepted as fair)"},
+    {"id": "g3l5", "game": 3, "line": 5, "text": "Repair and refinish of scratched and chipped wooden shelf", "type": "carpentry_repair", "role": "main", "t_lo": null, "t_hi": 187.99, "policy": "as g3l4", "case": "", "our_median": 250, "source": "own transactions: our a=187.99 rejected at 0 by all 11"},
+    {"id": "g3l6", "game": 3, "line": 6, "text": "Vehicle costs", "type": "travel_callout", "role": "ancillary", "t_lo": null, "t_hi": 56.06, "policy": "one attendance payable because covered work was done in the visit", "case": "", "our_median": 71.4, "source": "GAME_LOG game 3 correction (all 11 rejected at 0)"},
+    {"id": "g4l1", "game": 4, "line": 1, "text": "Recover stolen bicycle from secured location, including locksmith call-out and cutting of seized lock (3 pcs)", "type": "locksmith_recovery", "role": "main", "t_lo": null, "t_hi": 186.91, "policy": "mobility-equipment sub-limit EUR 500 shared across all lines", "case": "", "our_median": 220, "source": "own transactions: our a=186.91 rejected at 0 by 7 of 11"},
+    {"id": "g4l2", "game": 4, "line": 2, "text": "Repair theft damage to bicycle (frame and brakes), 2 pcs", "type": "bike_repair", "role": "main", "t_lo": 227.62, "t_hi": 253.47, "policy": "as g4l1", "case": "", "our_median": 270, "source": "GAME_LOG game 4 result"},
+    {"id": "g4l3", "game": 4, "line": 3, "text": "Labour and sundries, flat rate", "type": "labour_sundries", "role": "ancillary", "t_lo": 129.41, "t_hi": null, "policy": "as g4l1", "case": "", "our_median": 50, "source": "GAME_LOG game 4 result (rival bills 59-129 were fair)"},
+    {"id": "g5l1", "game": 5, "line": 1, "text": "Laptop damage payment, cracked screen and lower-right-corner impact damage, thrown against car door during evasive turn", "type": "laptop_display", "role": "main", "t_lo": 1166, "t_hi": null, "policy": "capped at an equivalent new device (~EUR 1,400 per model reasoning)", "case": "", "our_median": 1200, "source": "GAME_LOG game 5 result"},
+    {"id": "g6l1", "game": 6, "line": 1, "text": "Laptop accidental damage repair (cracked screen and lower-right corner), combined line settled with supplier", "type": "laptop_display", "role": "main", "t_lo": 744, "t_hi": null, "policy": "equivalent-specification pricing", "case": "", "our_median": 700, "source": "GAME_LOG game 6 result"},
+    {"id": "g7l1", "game": 7, "line": 1, "text": "Internal frost-burst fitting repair including thermal-imaging leak location", "type": "plumbing_leak", "role": "main", "t_lo": null, "t_hi": 778.27, "policy": "internal frost burst covered; EUR 2,500 cap on leak location", "case": "", "our_median": 950, "source": "own transactions: our a=778.27 rejected at 0 by 8 of 11", "todo": true},
+    {"id": "g7l2", "game": 7, "line": 2, "text": "Exterior facade frost damage repair (re-plaster and repaint)", "type": "painting_plaster", "role": "zero", "t_lo": 0, "t_hi": 0, "policy": "exterior frost peril optional, not agreed", "case": "", "our_median": 0, "source": "assumed from coverage; confirm on leaderboard", "todo": true},
+    {"id": "g8l_a162", "game": 8, "line": null, "text": null, "type": null, "role": "main", "t_lo": null, "t_hi": 162, "policy": "", "case": "", "our_median": null, "source": "brief: overshot at a=162; fill text/line from GAME_LOG game 8", "todo": true},
+    {"id": "g8l_a53", "game": 8, "line": null, "text": null, "type": null, "role": "ancillary", "t_lo": null, "t_hi": 53, "policy": "", "case": "", "our_median": null, "source": "brief: overshot at a=53 (role guessed from amount)", "todo": true},
+    {"id": "g8l_a217", "game": 8, "line": null, "text": null, "type": null, "role": "main", "t_lo": null, "t_hi": 217, "policy": "", "case": "", "our_median": null, "source": "brief: overshot at a=217", "todo": true},
+    {"id": "g8l_a175", "game": 8, "line": null, "text": null, "type": null, "role": "main", "t_lo": null, "t_hi": 175, "policy": "", "case": "", "our_median": null, "source": "brief: overshot at a=175", "todo": true}
+  ]
+}

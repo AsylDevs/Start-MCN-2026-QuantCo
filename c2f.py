@@ -81,6 +81,38 @@ Respond with JSON only:
 Include EVERY invoice line, in order.
 """
 
+# --- R&D pricing (C2F_RND=1): "itemise" prompt, see docs/research/pricing-error-forensics.md ---------------
+# Root cause of 9/17 overshoots (games 1-8): the model gave small lines a lump "typical invoice line" price
+# instead of building it from quantity, scope and an hourly rate. The block forces a build-up before the numbers.
+# Because it removes the bias at the source, RND turns the post-game-8 K_OTHER=0.7 multiplier off by default
+# (otherwise the same bias is corrected twice).
+RND = os.environ.get("C2F_RND", "0") != "0"
+ITEMISE_BLOCK = """PRICING METHOD (apply to every covered line before you give numbers):
+1. Scope: price only the operation and material the line names, for the quantity on the invoice ('pcs' = units of that line, 'flat rate' = one job). Do not add work the line does not name. A line naming two operations (e.g. a repair including leak detection) is one visit by one tradesperson: price the combined job, not two standalone jobs each with its own call-out.
+2. Build-up: write it in "calc" BEFORE the numbers: quantity x unit rate, or labour hours x hourly rate + materials, net, then x 1.19. German reference (net): skilled trade labour 55-75 EUR/h; small domestic repairs take 1-3 h; one attendance/vehicle/call-out charge is a flat 30-50 EUR. Disposal is charged by volume or weight at recycling-yard gate fees (tens of EUR per m3 of timber or green waste; a single glass pane costs a few euros to deposit).
+3. Shared costs (travel, haulage, call-out, set-up) are charged once per invoice; when several lines come from one visit or one haul, do not load each line with them.
+4. Device REPAIRS (laptops, phones): price manufacturer or authorised-service parts and labour (genuine display assemblies and housings for premium laptops cost several hundred EUR each); a repair can approach, but not exceed, the replacement value of an equivalent device. Device REPLACEMENTS (TV sets, speakers, appliances, electronics bought new): price a current standard-grade equivalent at mainstream German online-retail prices, not the original premium model, not list price.
+5. Labour/sundries lines that support covered work on the same invoice are real work: price them as hours x rate, not as a token.
+6. A sub-limit shared by several lines: if their fair totals together exceed it, scale all of them down by the same factor (rateably); do not cut one line and keep the others whole.
+"""
+PROMPT_BASE = PROMPT
+# C2F_RND_MODE: "ensemble" (default) runs N_SAMPLES of the base prompt AND N_SAMPLES of the itemise prompt in
+# parallel, prices each the way it was validated (base: K_OTHER_BASE 0.7; itemise: K 1.0 + small-line b guard)
+# and submits the geometric mean of the two (a, b) per line. The two prompts make different errors (base
+# over-prices service lines, itemise under-prices some), so averaging cancels part of each. "itemise" = itemise only.
+RND_MODE = os.environ.get("C2F_RND_MODE", "ensemble")
+ENSEMBLE = RND and RND_MODE == "ensemble"
+ENSEMBLE_SIG = f"|ens-v1|{PROMPT_BASE}" if ENSEMBLE else ""  # backtest.py cache key
+if RND:
+    PROMPT = PROMPT.replace("Respond with JSON only:", ITEMISE_BLOCK + "Respond with JSON only:", 1).replace(
+        '"p_ok":0.0,"p10":0.0,', '"p_ok":0.0,"calc":"<build-up, <=25 words>","p10":0.0,', 1)
+    assert "PRICING METHOD" in PROMPT and '"calc"' in PROMPT, "RND prompt patch did not apply"
+# small-line b guard: an itemised median can come out too low on small lines (e.g. disposal of one pane at 18);
+# rivals pricing near t would then be wrongly rejected at 1.5x. For lines with median below RND_SMALL_EUR the
+# acceptance limit is at least RND_SMALL_B_MULT x a. Untested; 1.0 disables.
+RND_SMALL_EUR = float(os.environ.get("C2F_RND_SMALL_EUR", "100"))
+RND_SMALL_B_MULT = float(os.environ.get("C2F_RND_SMALL_B_MULT", "1.3" if RND else "1.0"))
+
 
 CLASSIFY_PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
 You get a policy, a damage description and an invoice whose lines have quantities and units but NO prices.
@@ -244,7 +276,7 @@ def _claude_json(model, system, content):
     return json.loads(out[out.index("{"): out.rindex("}") + 1])["items"]
 
 
-def ask_llm_once(case, temperature=0.0):
+def ask_llm_once(case, temperature=0.0, prompt=None):
     if MODEL.startswith("claude"):
         text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
                 f"## INVOICE (prices removed)\n{case['invoice']}")
@@ -254,7 +286,7 @@ def ask_llm_once(case, temperature=0.0):
             content.append({"type": "file", "file": {"filename": "invoices.pdf", "file_data":
                             "data:application/pdf;base64," + base64.b64encode(case["invoice_pdf"].read_bytes()).decode()}})
         content += [p for p in (image_part(img) for img in case["images"]) if p]
-        return _claude_json(MODEL, PROMPT, content)
+        return _claude_json(MODEL, prompt or PROMPT, content)
     from openai import OpenAI
     client = OpenAI(api_key=os.environ.get("OPENAI_KEY") or os.environ.get("OPENAI_API_KEY"),
                     timeout=LLM_TIMEOUT, max_retries=0)
@@ -277,7 +309,7 @@ def ask_llm_once(case, temperature=0.0):
         kw["temperature"] = temperature
     resp = client.chat.completions.create(
         model=MODEL, response_format={"type": "json_object"}, **kw,
-        messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}])
+        messages=[{"role": "system", "content": prompt or PROMPT}, {"role": "user", "content": content}])
     return json.loads(resp.choices[0].message.content)["items"]
 
 
@@ -458,7 +490,8 @@ def aggregate(samples):
             "median": median(meds),
             "p10": median([pos(x, "p10") for x in its if pos(x, "median") > 0] or [0]),
             "p90": median([pos(x, "p90") for x in its]),
-            "reason": str(its[0].get("reason", "")) + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else ""),
+            "reason": str(its[0].get("reason", "")) + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else "")
+                      + (f" calc: {str(its[0]['calc'])[:120]}".replace("|", "/") if its[0].get("calc") else ""),
         })
     return out
 
@@ -473,6 +506,8 @@ def ask_llm_combined(case, on_first=None, deadline=47):
     """Legacy single-prompt path (C2F_SPLIT=0): N_SAMPLES parallel calls. on_first(items) fires on the first finished sample (fast fallback
     submission); returns the aggregate of whatever finished by the deadline."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
+    if ENSEMBLE:
+        return ask_llm_ensemble(case, on_first, deadline)
     temps = [0.0] + [SAMPLE_TEMP] * (N_SAMPLES - 1)
     samples, last_err = [], None
     ex = ThreadPoolExecutor(N_SAMPLES)
@@ -494,6 +529,44 @@ def ask_llm_combined(case, on_first=None, deadline=47):
     if not samples:
         raise RuntimeError(f"all LLM samples failed: {last_err!r}")
     return aggregate(samples)
+
+
+def merge_ensemble(itemise_items, base_items):
+    """Itemise aggregate with the base-prompt aggregate attached per line as '_base' (priced separately)."""
+    base = {int(x["index"]): {**x, "_src": "base"} for x in base_items}
+    if not itemise_items:
+        return list(base.values())
+    return [{**x, **({"_base": base[int(x["index"])]} if int(x["index"]) in base else {})} for x in itemise_items]
+
+
+def ask_llm_ensemble(case, on_first=None, deadline=47):
+    """C2F_RND ensemble: N_SAMPLES itemise + N_SAMPLES base-prompt calls in parallel (same latency as one set).
+    on_first fires on the first finished sample of either prompt (fast fallback submission)."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    temps = [0.0] + [SAMPLE_TEMP] * (N_SAMPLES - 1)
+    got, last_err = {"itemise": [], "base": []}, None
+    ex = ThreadPoolExecutor(2 * N_SAMPLES)
+    futs = {ex.submit(ask_llm_once, case, t, PROMPT): "itemise" for t in temps}
+    futs.update({ex.submit(ask_llm_once, case, t, PROMPT_BASE): "base" for t in temps})
+    try:
+        for f in as_completed(futs, timeout=deadline):
+            try:
+                got[futs[f]].append(f.result())
+                if sum(map(len, got.values())) == 1 and on_first:
+                    try:
+                        first = aggregate(got[futs[f]])
+                        on_first(first if futs[f] == "itemise" else merge_ensemble([], first))
+                    except Exception as e:
+                        print(f"!! fast submit failed: {e!r}")
+            except Exception as e:
+                last_err = e
+    except Exception as e:
+        last_err = e
+    ex.shutdown(wait=False, cancel_futures=True)
+    if not any(got.values()):
+        raise RuntimeError(f"all LLM samples failed: {last_err!r}")
+    return merge_ensemble(aggregate(got["itemise"]) if got["itemise"] else [],
+                          aggregate(got["base"]) if got["base"] else [])
 
 
 # --- pricing -----------------------------------------------------------------
@@ -551,17 +624,24 @@ def optimal_a(item):
 
 import re as _re
 K_DEVICE = float(os.environ.get("C2F_K_DEVICE", "1.0"))  # bias on devices/electronics lines (laptops came out t >= median)
-K_OTHER = float(os.environ.get("C2F_K_OTHER", "0.7"))    # bias on all other lines (disposal/labour/repair came out t < median)
+K_OTHER = float(os.environ.get("C2F_K_OTHER", "1.0" if RND else "0.7"))  # bias on all other lines (disposal/labour/repair came out t < median); RND fixes this in the prompt
+# a-rule "mult" (docs/research/decision-rules-vs-opponents.md): a and b as fixed multiples of the median,
+# ignoring the LLM's own sigma (it is too narrow: fitted error spread ~0.43 vs LLM 0.25-0.38).
+# Fitted on the OLD prompt's biased medians (+12%): re-fit before combining with RND.
+A_MULT = float(os.environ.get("C2F_A_MULT", "0.77"))
+B_MULT = float(os.environ.get("C2F_B_MULT", "0.90"))
 _DEVICE = _re.compile(os.environ.get("C2F_DEVICE_RE", r"laptop|notebook"), _re.I)
 
 
 K_DISPOSAL = float(os.environ.get("C2F_K_DISPOSAL", "1.0"))  # extra multiplier on disposal/clearance/haulage lines
 _DISPOSAL = _re.compile(os.environ.get("C2F_DISPOSAL_RE", r"dispos|clearance|clear[- ]?away|haul|waste|debris|rubble|removal of"), _re.I)
+K_OTHER_BASE = float(os.environ.get("C2F_K_OTHER_BASE", "0.7"))  # ensemble: K on base-prompt lines (as deployed)
 
 
 def _bias(it):
     desc = str(it.get("description", ""))
-    k = K_DEVICE if _DEVICE.search(desc) else K_OTHER
+    k_other = K_OTHER_BASE if it.get("_src") == "base" else K_OTHER
+    k = K_DEVICE if _DEVICE.search(desc) else k_other
     if _DISPOSAL.search(desc) and not _DEVICE.search(desc):
         k = K_DISPOSAL if K_DISPOSAL != 1.0 else k
     if k == 1.0:
@@ -576,26 +656,47 @@ def _bias(it):
 def price_items(items):
     subs = []
     for i, it in enumerate(items, 1):
-        it = _bias(it)
-        idx = int(it.get("index", i))
+        s = _price_line(it, i)
+        if it.get("_base"):  # ensemble: geometric mean with the base-prompt pricing of the same line
+            s2 = _price_line(it["_base"], i)
+            gm = lambda x, y: round(math.sqrt(x * y), 2) if x > 0 and y > 0 else 0.0
+            s["charge_price"], s["acceptance_limit"] = gm(s["charge_price"], s2["charge_price"]), gm(
+                s["acceptance_limit"], s2["acceptance_limit"])
+            s["charge_price"] = min(s["charge_price"], s["acceptance_limit"]) if s["acceptance_limit"] > 0 else 0.0
+            s["_note"] = f"{s['_note']} [ens base med {s2['_med']}, a/b {s2['charge_price']}/{s2['acceptance_limit']}]"
+        subs.append(s)
+    return subs
+
+
+def _price_line(it, i):
+    """(a, b) for one aggregated line, priced with its source's K multiplier and guards."""
+    small_guard = RND_SMALL_B_MULT if it.get("_src") != "base" else 1.0
+    it = _bias(it)
+    idx = int(it.get("index", i))
+    if A_MODE == "mult":
+        ok = it.get("covered", True) and it.get("related", True)  # same zeroing as t_quantile
+        med = max(_num(it.get("median"), 0.0) or 0.0, 0.0) if ok else 0.0
+        b, a_raw = B_MULT * med, A_MULT * med
+    else:
         b = t_quantile(it, B_QUANTILE)
         a_raw = optimal_a(it) if A_MODE == "optimal" else t_quantile(it, A_QUANTILE)
-        a = min(a_raw, b)  # never charge above own limit
-        if it.get("_mech"):
-            a *= MECH_A_SHRINK  # t depends on policy mechanics we only approximate: stay further below it
-        a_gate = it.get("p_ok") is not None and not (it.get("covered", True) and it.get("related", True))
-        if a_gate and b == 0 and A_GATE <= _num(it.get("p_ok"), 0) < 2 / 3 and _num(it.get("median"), 0) > 0:
-            # unsure whether the line is covered: b stays 0 (reject), but charging is a free option with
-            # break-even P(covered) ~ 0.1, so price a as if covered, shrunk (see bench/ results)
-            a = t_quantile({**it, "covered": True, "related": True, "p_ok": 1.0}, A_QUANTILE) * A_GATE_SHRINK
-        a = a if math.isfinite(a) and a > 0 else 0.0
-        b = b if math.isfinite(b) and b > 0 else 0.0
-        a, b = min(a, MAX_LINE_EUR), min(b, MAX_LINE_EUR)  # a unit typo (1e9) must not become a submission
-        a = min(a, b) if b > 0 else a
-        subs.append({"index": idx, "charge_price": round(a, 2), "acceptance_limit": round(b, 2),
-                     "_note": it.get("reason", ""), "_desc": it.get("description", ""),
-                     "_med": it.get("median"), "_p_ok": it.get("p_ok")})
-    return subs
+    a = min(a_raw, b)  # never charge above own limit
+    if b > 0 and small_guard > 1 and _num(it.get("median"), 0) < RND_SMALL_EUR:
+        b = max(b, small_guard * a)  # small-line guard (C2F_RND): don't wrongly reject fair rivals
+    if it.get("_mech"):
+        a *= MECH_A_SHRINK  # t depends on policy mechanics we only approximate: stay further below it
+    a_gate = it.get("p_ok") is not None and not (it.get("covered", True) and it.get("related", True))
+    if a_gate and b == 0 and A_GATE <= _num(it.get("p_ok"), 0) < 2 / 3 and _num(it.get("median"), 0) > 0:
+        # unsure whether the line is covered: b stays 0 (reject), but charging is a free option with
+        # break-even P(covered) ~ 0.1, so price a as if covered, shrunk (see bench/ results)
+        a = t_quantile({**it, "covered": True, "related": True, "p_ok": 1.0}, A_QUANTILE) * A_GATE_SHRINK
+    a = a if math.isfinite(a) and a > 0 else 0.0
+    b = b if math.isfinite(b) and b > 0 else 0.0
+    a, b = min(a, MAX_LINE_EUR), min(b, MAX_LINE_EUR)  # a unit typo (1e9) must not become a submission
+    a = min(a, b) if b > 0 else a
+    return {"index": idx, "charge_price": round(a, 2), "acceptance_limit": round(b, 2),
+            "_note": it.get("reason", ""), "_desc": it.get("description", ""),
+            "_med": it.get("median"), "_p_ok": it.get("p_ok")}
 
 
 def clean(subs):
@@ -660,7 +761,8 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
         ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - {ts}\n")
         f.write(f"- status: **{status}**, elapsed {secs:.1f}s, model `{MODEL}`, "
-                f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE}, B_Q={B_QUANTILE:.2f}\n")
+                f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE}, B_Q={B_QUANTILE:.2f}"
+                f"{', RND %s (K_OTHER %.2f, base K %.2f, small-b x%.2f)' % (RND_MODE, K_OTHER, K_OTHER_BASE, RND_SMALL_B_MULT) if RND else ''}\n")
         if error:
             f.write(f"- error: `{error}`\n")
         if subs:
@@ -687,7 +789,8 @@ def append_decisions(game_id, status, subs, dry=False):
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - auto decisions {ts}\n")
         f.write(f"- settings: model `{MODEL}` (split={int(SPLIT)}, classify `{CLASS_MODEL}`, price `{PRICE_MODEL}`, "
                 f"mech_a_shrink {MECH_A_SHRINK}), effort `{REASONING_EFFORT}`, samples {N_SAMPLES}, "
-                f"temp {SAMPLE_TEMP}, a=q{A_QUANTILE:.2f}, b=q{B_QUANTILE:.2f}, outcome: {status}\n")
+                f"temp {SAMPLE_TEMP}, a=q{A_QUANTILE:.2f}, b=q{B_QUANTILE:.2f}, a_mode {A_MODE}, K_OTHER {K_OTHER}, "
+                f"rnd={int(RND)}, outcome: {status}\n")
         for s in subs or []:
             kind = ("zeroed (not covered/related or too uncertain)" if s["acceptance_limit"] == 0
                     else f"priced a={s['charge_price']:.2f} b={s['acceptance_limit']:.2f}")
