@@ -11,7 +11,7 @@ Short brief for anyone (human or agent) joining now. DECISIONS.md and GAME_LOG.m
 - Settings (DECISIONS.md 14:41 and 14:52): `C2F_SPLIT=0` (single LLM call), `C2F_B_Q=0.40`, `C2F_A_Q=0.30`, `C2F_K_OTHER=0.7` (shrinks the belief on non-device lines), `C2F_DEVICE_RE=laptop|notebook`, model `gpt-5.6-luna`, 3 samples.
 
 ## Hard rule agreed 14:43 / 14:54
-- **Only alpha's own transactions** are used for decisions (calibrate.py, backtest.py). Do not derive t bounds or rival prices from other teams' rows of the public Transactions tab This is final: no cross-team data anywhere in the repo.
+- **Only alpha's own transactions** are used for decisions (calibrate.py, backtest.py). Do not derive t bounds or rival prices from other teams' rows of the public Transactions tab. This is final: no cross-team data anywhere in the repo.
 
 ## What our own data says (calibrate.py, games 1-9)
 - 22 priced lines, 11 overshoots (50 %), t below our median 11 times vs above 4 times, mean log-error -0.10, rms 0.33.
@@ -21,7 +21,7 @@ Short brief for anyone (human or agent) joining now. DECISIONS.md and GAME_LOG.m
 ## Side branches (not merged, status)
 | branch | what | status |
 |---|---|---|
-| `claim-to-fame-dashboard` | `web/` dashboard, live at https://c2f-alpha-dashboard.vercel.app | Fine; reads only public standings. |
+| `claim-to-fame-dashboard` | `web/` dashboard, live at https://c2f-alpha-dashboard.vercel.app | Reads public standings, matrix, performance and matchup; the unused transactions proxy was removed. |
 
 ## Next steps, in order
 1. Cross-team Transactions data is not used at all (decided 21 Nov). Branches built on it were deleted and log notes that used it were redacted.
