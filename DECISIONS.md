@@ -24,3 +24,13 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.33, outcome: dry run, not submitted
 - line 1 (Surge-damaged home electronics (speaker syste): priced a=586.86 b=604.85; model median 700.0, p_ok 0.9766666666666667
 - line 2 (Diagnostic surge-failure report and technicia): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0033333333333333335
+
+## Game 1 (dry run) - auto decisions 13:23:34 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.33, outcome: dry run, not submitted
+- line 1 (Surge-damaged home electronics (speaker syste): priced a=946.30 b=946.30; model median 1250.0, p_ok 0.9733333333333333
+- line 2 (Diagnostic surge-failure report and technicia): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Manual decision - merged PR #2 (policy rules) - 2026-11-21
+- Charge price `a` rule changed from fixed 0.30 quantile to `argmax a*P(t>=a)` (`optimal_a`, capped at b and median). `C2F_A_MODE=quantile` restores the old rule. Why: overshooting t earns nothing from rejecting opponents; theory puts a at ~0.75-0.8x median. b unchanged (1/3 quantile).
+- Evidence is theoretical plus a game 1 dry run (no leaderboard data yet): tests/test_pricing.py passes. Revisit once leaderboard payoffs show whether a is too low.
+- Merged PR #2 on GitHub and pulled main into navneet-pipeline (kept gpt-5.6-luna and DECISIONS.md).

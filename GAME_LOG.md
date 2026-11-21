@@ -145,3 +145,12 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 1 | 586.86 | 604.85 | 700.0 | 0.9766666666666667 | Surge-damaged home electronics (speaker system and TV set) | Lightning overvoltage caused damage; standard replacements are covered, but missing surge protection halves indemnity. [n=3, medians=[600.0, 700.0, 900.0]] |
 | 2 | 0.00 | 0.00 | 0 | 0.0033333333333333335 | Diagnostic surge-failure report and technician call-out | Arrangement and order charges are excluded; attendance is non-indemnifiable because underlying billed work is excluded. [n=3, medians=[0.0, 0.0, 0.0]] |
 - **Note (13:18 UTC):** added DECISIONS.md and the matching hard rule; c2f.py now auto-writes settings and per-line decisions each game.
+
+## Game 1 (dry run) - 2026-11-21 13:23:34 UTC
+- status: **dry run, not submitted**, elapsed 8.7s, model `gpt-5.6-luna`, A=optimal, B_Q=0.33
+- lines: 2, sum a = 946.30, sum b = 946.30
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 946.30 | 946.30 | 1250.0 | 0.9733333333333333 | Surge-damaged home electronics (speaker system and TV set) | Standard TV and speaker replacement is surge-related; no protective device halves otherwise payable indemnity. [n=3, medians=[600.0, 1250.0, 1300.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Diagnostic surge-failure report and technician call-out | Underlying arrangement and order charges are excluded; attendance is consequently non-indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] |
