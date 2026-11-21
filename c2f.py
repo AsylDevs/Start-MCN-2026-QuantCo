@@ -48,7 +48,7 @@ LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole c
 B_Q_LARGE = float(os.environ.get("C2F_B_Q_LARGE", "0.50"))  # b quantile for lines with median >= LARGE_EUR (set equal to B_Q to disable)
 LARGE_EUR = float(os.environ.get("C2F_LARGE_EUR", "150"))
 B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.40"))  # acceptance limit quantile (was 1/3: 11 wrongful rejections in games 1-5)
-A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.40"))      # charge price quantile
+A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
 # a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
 A_MODE = os.environ.get("C2F_A_MODE", "quantile")
@@ -643,7 +643,7 @@ K_DISPOSAL = float(os.environ.get("C2F_K_DISPOSAL", "1.0"))  # extra multiplier 
 _DISPOSAL = _re.compile(os.environ.get("C2F_DISPOSAL_RE", r"dispos|clearance|clear[- ]?away|haul|waste|debris|rubble|removal of"), _re.I)
 # Type-level floor (alpha-only bounds, pooled across cases, no per-case lookup): inspection / leak detection / assessment
 # / measurement / diagnostic lines came out t >= 1.5-4x our a in games 12, 20, 21, 23, 26. Multiplies on top of K.
-K_INSPECT = float(os.environ.get("C2F_K_INSPECT", "1.5"))
+K_INSPECT = float(os.environ.get("C2F_K_INSPECT", "1.0"))
 _INSPECT_NOT = _re.compile(os.environ.get("C2F_INSPECT_NOT_RE", r"repair|replac|supply|install"), _re.I)  # mixed work lines are not inspection lines
 _INSPECT = _re.compile(os.environ.get("C2F_INSPECT_RE", r"inspect|leak detect|detection|assessment|\bmeasurement|diagnos|call-out|pinpoint"), _re.I)
 K_OTHER_BASE = float(os.environ.get("C2F_K_OTHER_BASE", "1.0" if MODEL.startswith("claude") else "0.85"))  # ensemble: K on base-prompt lines (as deployed)

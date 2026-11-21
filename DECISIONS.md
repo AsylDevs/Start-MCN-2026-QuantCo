@@ -1062,3 +1062,10 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Watch criterion triggered after game 33 - 2026-11-21 20:10 UTC
 - The criterion set when PR #16 (A_Q 0.40) was merged was: if our-bill acceptance on priced lines falls under 30%, revert to A_Q 0.30. Game 33: 2 of 33 accepted (6%), net -8,528 (a above t on all three priced lines, plus 11.5k paid as insurer, mostly accepted rival bills). Not all of this is A_Q: a 1,472 would have been about 1,300 at A_Q 0.30 and the laptop median 1,800 looks high either way; b (about 1,580) accepted bills up to 1,514. Revert and the evidence are the user's call. Revert command: `C2F_A_Q=0.30` (or set the default back in c2f.py) and restart the daemon between games (game 34 starts 20:20:00 UTC).
+
+## Manual decision - revert A_Q 0.40 -> 0.30 and K_INSPECT 1.5 -> 1.0 before game 34 - 2026-11-21 20:11 UTC
+- Navneet: "Revert A_Q and K_INSPECT (Recommended)". Deployed via switch.py on the laptop runner (VM stopped).
+- Game 33 (first game on A_Q 0.40): net -8,528, all 3 priced lines overshot, our-bill acceptance 6% (revert trigger was < 30%). Line 1 laptop a 1,472 (2/11 accepted), line 3 tablet a 321 (0/11), line 4 diagnostic a 197 (0/11).
+- K_INSPECT: line 4 "Diagnostic inspection of both devices" had samples 140-164; K_INSPECT 1.5 raised the median to 225 and nobody accepted. Out of sample since deploy: 0 hits, 3 misses (game 25 L6, game 32 L6 thermal camera, game 33 L4). The in-sample holdout gain came from games 12/20/21 picked after the fact.
+- A_Q: the falling-acceptance robustness check (k >= 1) and eval_gate had already failed 0.40; game 33 is the overshoot case they warned about.
+- Revert of the revert: C2F_A_Q=0.40 / C2F_K_INSPECT=1.5 env.
