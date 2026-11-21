@@ -206,3 +206,7 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Game 9 analysis - 2026-11-21 14:50 UTC
 - Found a bug in my own bias knob: the device regex was too broad, so TV/speaker lines skipped the 0.7 multiplier. Added `C2F_DEVICE_RE` (default unchanged). Backtest games 1-9 (19 priced lines, proxy EUR low / mid): current 38.1k / 49.9k (2 overshoots, 1,527 known fraud accepted); `C2F_DEVICE_RE='laptop|notebook'` 39.6k / 58.4k (0 overshoots, 0 fraud accepted); with K_OTHER 0.6 37.7k / 53.8k; with K_DEVICE 1.1 15.1k / 47.7k. Recommended: DEVICE_RE=laptop|notebook, K_OTHER 0.7, K_DEVICE 1.0. Tuned after seeing game 9, so in-sample. Pending user yes.
+
+## R&D session: fair-play stance on leaderboard data - 2026-11-21 14:54 UTC
+- Agreed with MAIN (14:43): stop deriving t bounds or rival charge prices from other teams' transactions (the game-7 note and the 14:30 PR #3 re-check above used them). Only alpha's own transactions are used (calibrate.py / backtest.py). Past entries are kept as written; treat their all-team numbers as not used for decisions. To ask the organisers (Discord) whether the public Transactions tab may be used across teams.
+- Game 9 own-data check: calibrate.py rerun, 22 priced lines, 11 overshoots (50%), t below median 11 vs above 4, mean log-error -0.10 (n=15). We accepted all 7 rival bills on line 1 (68-766) and line 4 (68-850).

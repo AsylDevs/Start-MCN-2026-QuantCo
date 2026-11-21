@@ -23,7 +23,21 @@ Bounds on t from alpha's transactions: `lo` = a fair bill seen (t >= lo), `hi` =
 | 6 | 1 | 700 | 457.34 | 744 | - | ok (a<=t) | t > median |
 | 7 | 1 | 950 | 778.27 | 0 | 778 | OVERSHOT | t < median |
 | 7 | 2 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 8 | 1 | 214.2 | 162.44 | 0 | 162 | OVERSHOT | t < median |
+| 8 | 2 | 71.4 | 52.57 | 0 | 53 | OVERSHOT | t < median |
+| 8 | 3 | 297.5 | 217.09 | 0 | 217 | OVERSHOT | t < median |
+| 8 | 4 | 238 | 175.24 | 0 | 175 | OVERSHOT | t < median |
+| 8 | 5 | 190.4 | 0 | 0 | - | ok (a<=t) | inconclusive |
+| 8 | 6 | 142.8 | 0 | 0 | - | ok (a<=t) | inconclusive |
+| 8 | 7 | 297.5 | 0 | 0 | - | ok (a<=t) | inconclusive |
+| 9 | 1 | 900 | 685.95 | 0 | 686 | OVERSHOT | t < median |
+| 9 | 2 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 9 | 3 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 9 | 4 | 1100 | 851.3 | 0 | 851 | OVERSHOT | t < median |
+| 9 | 5 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 9 | 6 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 9 | 7 | 0 | 0 | 0 | - | zero line | inconclusive |
 
-Priced lines: 13; overshot t: 5 (38%); t above median: 4, below: 5.
-Log-errors where a bound crosses the median (n=9): mean +0.02, rms 0.36
+Priced lines: 22; overshot t: 11 (50%); t above median: 4, below: 11.
+Log-errors where a bound crosses the median (n=15): mean -0.10, rms 0.33
 Use rms as the sigma floor candidate (C2F_SIGMA_FLOOR) and mean as a bias factor once n >= 10.
