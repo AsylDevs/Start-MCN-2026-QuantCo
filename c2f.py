@@ -634,7 +634,7 @@ def ask_llm_super_ensemble(case, on_first=None, deadline=47):
     """Two Gemini arms plus four Luna arms; provider failures fail open."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
     got = {"g4_i": [], "g4_b": [], "lu_i": [], "lu_b": []}
-    last_err, fast_done = None, False
+    last_err, fast_done, errors = None, False, []
     ex = ThreadPoolExecutor(6)
     futs = {
         ex.submit(ask_gemini_once, case, 0.0, PROMPT): "g4_i",
@@ -654,9 +654,14 @@ def ask_llm_super_ensemble(case, on_first=None, deadline=47):
                     on_first([{**x, "_super": {("g4_i" if got["g4_i"] else "lu_i"): x}} for x in seed])
             except Exception as e:
                 last_err = e
+                errors.append(f"{futs[f]}:{type(e).__name__}")
     except Exception as e:
         last_err = e
     ex.shutdown(wait=False, cancel_futures=True)
+    missing = [k for k, samples in got.items() if not samples]
+    if errors or missing:
+        print(f"super ensemble diagnostics: completed={{{', '.join(f'{k}:{len(v)}' for k, v in got.items())}}} "
+              f"missing={missing} errors={errors}")
     if not any(got.values()):
         raise RuntimeError(f"all super-ensemble calls failed: {last_err!r}")
     ag = {k: {int(x["index"]): x for x in aggregate(v)} for k, v in got.items() if v}
