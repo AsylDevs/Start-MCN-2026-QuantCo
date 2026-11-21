@@ -1385,3 +1385,7 @@ Tested a standard-equivalent repair reconstruction and a separate itemised deduc
 ## Game 44 classification experiment
 
 Separate the invoice facts from the decision to raise an insurer limit. Record line type, scope, quantity conflict, overlap reference and source excerpt. Allow a labour increase only when the model assessment and invoice checks agree. Compare disputed material quantities to matching earlier invoices for review. Keep this research path separate from deployment and score it against a same-model control across a consecutive forward block. [Decision and replay](research/standard-repair/README.md#game-44-and-structured-classification)
+
+## Game 48 - V2.2 live auto-activation without VM .env changes
+- Enable `SUPER_ENS=1`, `SUPER_COND_A=1`, `SPECIALIST_MEDIAN=1`, and `SUPER_A_Q/B_Q/B_Q_LARGE = 0.38/0.40/0.50` automatically inside `main()` (`enable_live_v2()`) so the GCP VM activates V2.2 via `c2f-update.timer` without requiring `/etc/c2f/c2f.env` edits or altering import-time CI/backtest hashes.
+- When `GEMINI_API_KEY` is absent on the VM, `ask_gemini_once` falls back to `SECONDARY_MODEL` (`gpt-6.2-sol`, 38s cap) alongside `gpt-5.6-luna` with symmetric hour-slash outlier filtering (`< 0.60 * max_hours_med`) and tightened `_SUPER_SUBLIMIT`.

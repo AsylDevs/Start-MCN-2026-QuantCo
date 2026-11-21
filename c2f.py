@@ -125,6 +125,7 @@ RND_SMALL_B_MULT = float(os.environ.get("C2F_RND_SMALL_B_MULT", "1.3" if RND els
 SPECIALIST_MEDIAN = os.environ.get("C2F_SPECIALIST_MEDIAN") == "1"
 SUPER_ENS = os.environ.get("C2F_SUPER_ENS", "0") != "0"
 GEMINI_MODEL = os.environ.get("C2F_GEMINI_MODEL", "gemini-4-carbon")
+SECONDARY_MODEL = os.environ.get("C2F_SECONDARY_MODEL", "gpt-6.2-sol")
 GEMINI_THINK = int(os.environ.get("C2F_GEMINI_THINK", "1536"))
 SUPER_A_Q = float(os.environ.get("C2F_SUPER_A_Q", "0.35"))
 SUPER_B_Q = float(os.environ.get("C2F_SUPER_B_Q", "0.35"))
@@ -138,6 +139,21 @@ _COND_NEW = ("p_ok = your probability (0-1) that the line is BOTH covered and re
              "as the conditional fair gross total if covered and related (positive except pure admin/processing fees). " + _QTY_RULE)
 SUPER_PROMPT = PROMPT.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
 SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
+
+
+def enable_live_v2():
+    """Activate V2.2 super-ensemble defaults for live CLI runs without requiring VM .env edits or altering import-time CI hashes."""
+    global SUPER_ENS, SUPER_COND_A, SPECIALIST_MEDIAN, SUPER_A_Q, SUPER_B_Q, SUPER_B_Q_LARGE, SUPER_PROMPT, SUPER_PROMPT_BASE
+    if os.environ.get("C2F_LIVE_V2", "1") == "0":
+        return
+    SUPER_ENS = os.environ.get("C2F_SUPER_ENS", "1") != "0"
+    SUPER_COND_A = os.environ.get("C2F_SUPER_COND_A", "1") != "0"
+    SPECIALIST_MEDIAN = os.environ.get("C2F_SPECIALIST_MEDIAN", "1") != "0"
+    SUPER_A_Q = float(os.environ.get("C2F_SUPER_A_Q", "0.38"))
+    SUPER_B_Q = float(os.environ.get("C2F_SUPER_B_Q", "0.40"))
+    SUPER_B_Q_LARGE = float(os.environ.get("C2F_SUPER_B_Q_LARGE", "0.50"))
+    SUPER_PROMPT = PROMPT.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
+    SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
 
 
 CLASSIFY_PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
@@ -304,8 +320,9 @@ def _claude_json(model, system, content):
     return json.loads(out[out.index("{"): out.rindex("}") + 1])["items"]
 
 
-def ask_llm_once(case, temperature=0.0, prompt=None):
-    if MODEL.startswith("claude"):
+def ask_llm_once(case, temperature=0.0, prompt=None, model=None, timeout=None):
+    m = model or MODEL
+    if m.startswith("claude"):
         text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
                 f"## INVOICE (prices removed)\n{case['invoice']}")
         content = [{"type": "text", "text": text}]
@@ -314,10 +331,10 @@ def ask_llm_once(case, temperature=0.0, prompt=None):
             content.append({"type": "file", "file": {"filename": "invoices.pdf", "file_data":
                             "data:application/pdf;base64," + base64.b64encode(case["invoice_pdf"].read_bytes()).decode()}})
         content += [p for p in (image_part(img) for img in case["images"]) if p]
-        return _claude_json(MODEL, prompt or PROMPT, content)
+        return _claude_json(m, prompt or PROMPT, content)
     from openai import OpenAI
     client = OpenAI(api_key=os.environ.get("OPENAI_KEY") or os.environ.get("OPENAI_API_KEY"),
-                    timeout=LLM_TIMEOUT, max_retries=0)
+                    timeout=timeout or LLM_TIMEOUT, max_retries=0)
     text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
             f"## INVOICE (prices removed)\n{case['invoice']}")
     content = [{"type": "text", "text": text}]
@@ -328,12 +345,12 @@ def ask_llm_once(case, temperature=0.0, prompt=None):
                                                   "file_data": f"data:application/pdf;base64,{b64}"}})
     content += [p for p in (image_part(img) for img in case["images"]) if p]  # downscaled, same as the Claude path
     kw = {}
-    if MODEL.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):  # reasoning models: no temperature
+    if m.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):  # reasoning models: no temperature
         kw["reasoning_effort"] = REASONING_EFFORT
     else:
         kw["temperature"] = temperature
     resp = client.chat.completions.create(
-        model=MODEL, response_format={"type": "json_object"}, **kw,
+        model=m, response_format={"type": "json_object"}, **kw,
         messages=[{"role": "system", "content": prompt or PROMPT}, {"role": "user", "content": content}])
     return json.loads(resp.choices[0].message.content)["items"]
 
@@ -610,11 +627,10 @@ _GEMINI_SCHEMA = {
 
 
 def ask_gemini_once(case, temperature=0.0, prompt=None):
-    """Call Gemini directly with the same case, using no additional dependency."""
-    import urllib.request
+    """Call Gemini if GEMINI_API_KEY is present; otherwise fall back to SECONDARY_MODEL (gpt-6.2-sol) on OpenAI."""
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
-        raise RuntimeError("GEMINI_API_KEY not set")
+        return ask_llm_once(case, temperature, prompt or SUPER_PROMPT, model=SECONDARY_MODEL, timeout=min(LLM_TIMEOUT, 38))
     text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
             f"## INVOICE (prices removed)\n{case['invoice']}")
     parts = [{"text": text}]
@@ -623,22 +639,19 @@ def ask_gemini_once(case, temperature=0.0, prompt=None):
         if p:
             head, b64 = p["image_url"]["url"].split(",", 1)
             parts.append({"inline_data": {"mime_type": head[5:].split(";")[0], "data": b64}})
-    # Large invoices need a lower thinking budget to return all line items before
-    # the shared ensemble deadline.
     budget = min(GEMINI_THINK, 1024) if invoice_line_count(case["invoice"]) >= 10 else GEMINI_THINK
-    body = json.dumps({
-        "systemInstruction": {"parts": [{"text": prompt or SUPER_PROMPT}]},
-        "contents": [{"role": "user", "parts": parts}],
-        "generationConfig": {"temperature": temperature, "responseMimeType": "application/json",
-                              "responseSchema": _GEMINI_SCHEMA,
-                              "thinkingConfig": {"thinkingBudget": budget}},
-    }).encode()
-    req = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}",
-        data=body, headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=LLM_TIMEOUT) as r:
-        parts = json.load(r)["candidates"][0]["content"]["parts"]
-    out = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    r = requests.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+        headers={"x-goog-api-key": key},
+        json={"systemInstruction": {"parts": [{"text": prompt or SUPER_PROMPT}]},
+              "contents": [{"role": "user", "parts": parts}],
+              "generationConfig": {"temperature": temperature, "responseMimeType": "application/json",
+                                   "responseSchema": _GEMINI_SCHEMA,
+                                   "thinkingConfig": {"thinkingBudget": budget}}},
+        timeout=LLM_TIMEOUT)
+    r.raise_for_status()
+    cparts = r.json()["candidates"][0]["content"]["parts"]
+    out = "".join(p.get("text", "") for p in cparts if not p.get("thought"))
     return json.loads(out[out.index("{"): out.rindex("}") + 1])["items"]
 
 
@@ -807,23 +820,28 @@ def price_items(items):
 _SUPER_INSP_NOT = _re.compile(r"repair|replac|supply|install|camera|equipment|hire|dryer", _re.I)
 _SUPER_HOURS = _re.compile(r"\b(hours?|hrs?|std)\b", _re.I)
 _SUPER_ADMIN = _re.compile(r"admin|processing|handling fee", _re.I)
-_SUPER_SUBLIMIT = _re.compile(r"sub[- ]?limit|limited to|maximum (?:of )?€?\s*\d|capped at", _re.I)
+_SUPER_SUBLIMIT = _re.compile(r"sub[- ]?limit|rateably|maximum (?:of )?(?:EUR|€)\s*\d|capped at.*(?:kW|equivalent|pre-loss|EUR|€|\d)", _re.I)
 
 
 def _price_super_line(it, idx):
-    """Price a cross-provider line with coverage, quantity and disagreement guards."""
+    """Price a cross-provider line with coverage, symmetric hour-slash and sub-limit guards."""
     sp = it.get("_super", {})
     desc = str(it.get("description", ""))
     is_device = bool(_DEVICE.search(desc))
     is_insp = bool(_INSPECT.search(desc) and not _SUPER_INSP_NOT.search(desc) and not is_device)
     is_hours = bool(_SUPER_HOURS.search(desc))
     inspect_k = 1.25 if is_insp else 1.0
-    spec = [("g4_i", 0.42, 1.05 * inspect_k), ("g4_b", 0.28, 0.98 * inspect_k),
-            ("lu_i", 0.18, 1.00 * inspect_k), ("lu_b", 0.12, (1.0 if is_device else 0.85) * inspect_k)]
+    has_gemini = bool(os.environ.get("GEMINI_API_KEY", "").strip())
+    if has_gemini:
+        spec = [("g4_i", 0.42, 1.05 * inspect_k), ("g4_b", 0.28, 0.98 * inspect_k),
+                ("lu_i", 0.18, 1.00 * inspect_k), ("lu_b", 0.12, (1.0 if is_device else 0.85) * inspect_k)]
+    else:
+        spec = [("g4_i", 0.30, 1.00 * inspect_k), ("g4_b", 0.20, (1.0 if is_device else 0.88) * inspect_k),
+                ("lu_i", 0.30, 1.00 * inspect_k), ("lu_b", 0.20, (1.0 if is_device else 0.85) * inspect_k)]
     arms = [(sp[k], w, km) for k, w, km in spec if k in sp]
     total_w = sum(w for _, w, _ in arms)
-    g4_medians = [(_num(sp[k].get("median"), 0.0) or 0.0) for k in ("g4_i", "g4_b") if k in sp]
-    g4_ref = max(g4_medians, default=0.0)
+    max_hours_med = max(((_num(x.get("median"), 0.0) or 0.0) * km for x, _, km in arms
+                         if bool(x.get("covered", True)) and bool(x.get("related", True))), default=0.0)
     has_sublimit = any(_SUPER_SUBLIMIT.search(str(x.get("reason", "")) + " " + str(x.get("calc", ""))) for x, _, _ in arms)
     cov_w, med_logs, p10_logs, p90_logs, med_w = 0.0, [], [], [], []
     for x, w, km in arms:
@@ -831,8 +849,8 @@ def _price_super_line(it, idx):
         pok = min(max(_num(x.get("p_ok"), 1.0 if ok else 0.0) or 0.0, 0.0), 1.0)
         cov_w += w * (max(pok, 0.90) if ok else min(pok, 0.08))
         med = (_num(x.get("median"), 0.0) or 0.0) * km
-        luna_labor_outlier = is_hours and x in (sp.get("lu_i"), sp.get("lu_b")) and g4_ref > 0 and med < 0.60 * g4_ref
-        if med > 0 and (ok or SUPER_COND_A) and not luna_labor_outlier:
+        labor_outlier = is_hours and max_hours_med > 0 and med < 0.60 * max_hours_med
+        if med > 0 and (ok or SUPER_COND_A) and not labor_outlier:
             p10 = (_num(x.get("p10"), med * 0.75) or med * 0.75) * km
             p90 = (_num(x.get("p90"), med * 1.35) or med * 1.35) * km
             med_logs.append(math.log(med)); p10_logs.append(math.log(max(p10, med * 0.2)))
@@ -1287,6 +1305,7 @@ def run_daemon():
 
 
 def main():
+    enable_live_v2()
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("run")

@@ -50,3 +50,25 @@ def test_super_excludes_camera_from_inspection_uplift():
     out = m.price_items([base])[0]
     assert out["charge_price"] > 0
     assert "p_cov=" in out["_note"]
+
+
+def test_enable_live_v2_and_sol_fallback_without_gemini_key(monkeypatch):
+    m = load(C2F_SUPER_ENS="0")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("C2F_SUPER_ENS", raising=False)
+    monkeypatch.delenv("C2F_SUPER_COND_A", raising=False)
+    monkeypatch.delenv("C2F_SPECIALIST_MEDIAN", raising=False)
+    m.enable_live_v2()
+    assert m.SUPER_ENS and m.SUPER_COND_A and m.SPECIALIST_MEDIAN
+    assert "conditional fair gross total" in m.SUPER_PROMPT
+    called = []
+    monkeypatch.setattr(m, "ask_llm_once", lambda case, t, pr, model=None, timeout=None: called.append(model) or [arm(100)])
+    m.ask_gemini_once({"policy": "", "description": "", "invoice": "", "images": []})
+    assert called == ["gpt-6.2-sol"]
+    # Conditional a > 0 while b == 0 on non-admin excluded line when SUPER_COND_A is enabled:
+    excl = {"index": 1, "description": "Replacement AirTag tracker", "_super": {
+        "g4_i": arm(35, False, 0.05, "Replacement AirTag tracker"),
+        "lu_i": arm(35, False, 0.05, "Replacement AirTag tracker"),
+    }}
+    priced = m.price_items([excl])[0]
+    assert priced["charge_price"] > 0 and priced["acceptance_limit"] == 0
