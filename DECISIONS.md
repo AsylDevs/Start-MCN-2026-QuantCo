@@ -903,3 +903,10 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
   - **K_OTHER_BASE 0.7:** -5.6k / -5.0k | -2.7k / -4.7k | +2.1k / -5.1k -> loses (keep 0.85).
   - **K_INSPECT 1.0:** -12.0k / +0 | -8.9k / +0 | -10.0k / +0 -> loses (keep 1.5; the last 4 games have no matching line, so the holdout is flat).
 - Totals (base scenario, games 1-31): current +71.3k (in-sample +60.3k, holdout +11.1k); B_Q_LARGE 0.60 +73.5k; K 0.7 +60.8k; K_INSPECT 1.0 +59.4k. Conclusion: the K_OTHER_BASE 0.85 and K_INSPECT 1.5 merges stand under the holdout; the large-line b candidate stays a candidate (re-check after more games, or test the 1.25x-a floor). Nothing was changed on main or the VM.
+
+## Holdout check - large-line b floor (b >= F x a on lines with median >= 150 EUR) - 2026-11-21 19:48 UTC
+- Experiment only (a `C2F_LARGE_B_FLOOR` knob, default 0 = off, on a local scratch branch; not on main or the VM). Replays of the current config (gpt-5.6-luna, K 0.85, K_INSPECT 1.5, B_Q_LARGE 0.50, calib off), games 2-31, PR #13 evaluator, holdout = games 28-31. Delta vs no floor, in-sample (26 games) / holdout, base | narrow | wide:
+  - **F = 1.15:** +0 / +0 | -1.0k / +0 | +0 / +0 -> loses (the floor is below the b the pipeline already uses).
+  - **F = 1.25:** -1.7k / +2.7k | -4.1k / +2.7k | +0.1k / +2.7k -> holdout only: noisy, re-check.
+  - **F = 1.35:** -4.6k / +5.6k | -6.0k / -1.7k | +0.0k / +5.6k -> loses (holdout turns negative under the narrow scenario).
+- Conclusion: same shape as B_Q_LARGE 0.60: the gain sits in the last four games (game 31 line 3) and does not show in-sample, and 1.35 is not stable. No change. Re-check B_Q_LARGE 0.60 and the 1.25 floor after games 32-35, deploy only on WINS in-sample and holdout in every scenario plus the user's yes.
