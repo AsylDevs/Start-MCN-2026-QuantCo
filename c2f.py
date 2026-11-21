@@ -1000,6 +1000,12 @@ def analyse(root, on_first=None, deadline=47, final_inputs=None):
         stage_specialist(items, subs, case)
     except Exception as e:
         print(f"specialist pricing skipped: {e!r}")
+    if subs:
+        try:
+            from hourly_review import review
+            subs[0]["_hourly_review"] = review(case["invoice"], subs, MAX_LINE_EUR)
+        except Exception as e:
+            print(f"hourly shadow skipped: {e!r}")
     n = invoice_line_count(case["invoice"])
     got = sorted(s["index"] for s in subs)
     if n and got != list(range(1, n + 1)):
@@ -1039,6 +1045,13 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
                 f", calib k_a={CALIB_K[0]:.3f} k_b={CALIB_K[1]:.3f}\n")  # calib.py parses k_a/k_b back: keep the format
         if subs and "_provider_coverage" in subs[0]:
             f.write(f"- provider coverage: {json.dumps(subs[0]['_provider_coverage'])}\n")
+        if subs and "_hourly_review" in subs[0]:
+            from hourly_review import ALLOWED, BILLED
+            records = subs[0]["_hourly_review"]
+            f.write(f"- hourly review: {json.dumps(records)}\n")
+            for version, field in ((ALLOWED, "calculated"), (BILLED, "billed")):
+                limits = {i: row[field] for i, row in records.items() if row[field] != row["reference"]}
+                f.write(f"- shadow limits: {version} {json.dumps(limits)}\n")
         if subs and "_draw_digest" in subs[0]:
             f.write(f"- pricing draw: {subs[0]['_draw_digest']}\n")
         if subs and all("_service_shadow_b" in s for s in subs):
