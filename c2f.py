@@ -45,7 +45,7 @@ LOG_DIR = Path(__file__).parent / "runs"
 LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole call
 
 # --- tunable risk parameters -------------------------------------------------
-B_Q_LARGE = float(os.environ.get("C2F_B_Q_LARGE", "0.60"))  # b quantile for lines with median >= LARGE_EUR (0.40 = off)
+B_Q_LARGE = float(os.environ.get("C2F_B_Q_LARGE", "0.50"))  # b quantile for lines with median >= LARGE_EUR (set equal to B_Q to disable)
 LARGE_EUR = float(os.environ.get("C2F_LARGE_EUR", "150"))
 B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.40"))  # acceptance limit quantile (was 1/3: 11 wrongful rejections in games 1-5)
 A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
@@ -305,7 +305,7 @@ def ask_llm_once(case, temperature=0.0, prompt=None):
         mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
         content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}})
     kw = {}
-    if MODEL.startswith(("gpt-5", "o1", "o3", "o4")):  # reasoning models: no temperature
+    if MODEL.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):  # reasoning models: no temperature
         kw["reasoning_effort"] = REASONING_EFFORT
     else:
         kw["temperature"] = temperature
@@ -637,7 +637,7 @@ _DEVICE = _re.compile(os.environ.get("C2F_DEVICE_RE", r"laptop|notebook"), _re.I
 
 K_DISPOSAL = float(os.environ.get("C2F_K_DISPOSAL", "1.0"))  # extra multiplier on disposal/clearance/haulage lines
 _DISPOSAL = _re.compile(os.environ.get("C2F_DISPOSAL_RE", r"dispos|clearance|clear[- ]?away|haul|waste|debris|rubble|removal of"), _re.I)
-K_OTHER_BASE = float(os.environ.get("C2F_K_OTHER_BASE", "0.7"))  # ensemble: K on base-prompt lines (as deployed)
+K_OTHER_BASE = float(os.environ.get("C2F_K_OTHER_BASE", "1.0" if MODEL.startswith("claude") else "0.7"))  # ensemble: K on base-prompt lines (as deployed)
 
 
 def _bias(it):

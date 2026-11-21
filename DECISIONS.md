@@ -657,3 +657,8 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - line 9 (Diagnostic inspection and surge-failure repor): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.056666666666666664
 - line 10 (Wiring safety check of property distribution ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
 - line 11 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0033333333333333335
+
+## Manual decision - B_Q_LARGE 0.60 -> 0.50, per-model K_OTHER_BASE, gpt-6 temperature fix - 2026-11-21 17:10 UTC
+- Verified with `backtest_ev.py --sens` (alpha's own transactions only; reproduces real net +21,335 for games 1-19), cached samples: luna B_L 0.60 = +38.7k / +44.2k / +34.7k (base / narrow / wide prior); **luna B_L 0.50 = +41.9k / +46.5k / +38.5k** (better on all three priors: +3.2k / +2.3k / +3.8k); opus (K_OTHER_BASE 1.0) B_L 0.50 = +44.1k / +50.8k / +38.0k (better than luna 0.50 on base and narrow, -0.5k on wide). Note: `backtest.py`'s own proxy kept preferring 0.60 because it cannot price fair bills we wrongly rejected; the EV scorer is the one to trust for b.
+- Deployed: model stays `gpt-5.6-luna`, `C2F_B_Q_LARGE` 0.50, `C2F_K_OTHER_BASE` defaults to 1.0 for claude-* models (0.7 stays for luna; the 0.7 was tuned for luna and shrank Claude's base arm, a likely cause of the games 17-18 under-pricing), `gpt-6*` added to the no-temperature list (was HTTP 400). Not done: raising ITEMISE labour/electronics anchors (untested), Gemini, case-memory.
+- Opus + K fix looks better in-sample (+2.2k to +4.3k on two priors, 8-13s vs luna 24s) but was not deployed in this step; switch with `OPENAI_MODEL=claude-opus-5-5`.
