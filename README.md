@@ -28,6 +28,6 @@ Each run logs to `runs/`.
 ## Strategy
 Three parallel LLM samples per case (`C2F_SAMPLES`, merged: majority vote on flags, median of medians, widest p10/p90) from one prompt (policy + description + invoice text + images) returns per line: covered/related, `p_ok`, and p10/median/p90 of the fair gross total. We fit a lognormal (mixed with a point mass at 0 for uncovered/unrelated lines).
 - **b = 1/3-quantile of t.** Accepting costs a; rejecting costs 1.5a if fair, 0 if inflated, so reject iff P(a ≤ t) < 2/3.
-- **a = 0.30-quantile of t** (capped at b): a fair price is never penalised, an inflated one earns 0 if rejected. Tune with `C2F_A_Q`, `C2F_B_Q`.
+- **a = argmax a·P(t ≥ a)** (capped at b and at our median): overshooting t earns nothing from rejecting opponents (e.g. teams that submitted nothing), undershooting costs only the gap, so a sits below the median (about 0.75-0.8x for typical uncertainty, closer when we are certain). `C2F_A_MODE=quantile` falls back to the old fixed 0.30-quantile (`C2F_A_Q`). b is still the `C2F_B_Q` quantile.
 - Uncovered/unrelated → a = b = 0.
 Unverified against real thresholds; calibrate on the leaderboard.
