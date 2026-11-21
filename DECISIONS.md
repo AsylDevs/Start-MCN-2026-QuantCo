@@ -761,3 +761,6 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Note - game 21 and handover to the VM - 2026-11-21 17:32 UTC
 - Game 21 on luna: +185. No settings changed after the game. Main is being updated from navneet-pipeline so the VM runner can pull it; the local daemon stays on until the VM runner is confirmed (one runner at a time, see deploy/README.md).
+
+## Manual decision - local daemon and watchdog stopped, VM is the runner - 2026-11-21 17:38 UTC
+- User confirmed the GCP VM service is running; stopped `watchdog.sh` and the local `c2f.py run` (and its caffeinate) at 17:38 UTC, before game 22 (17:40:00), so exactly one runner submits. The VM writes GAME_LOG.md/DECISIONS.md/KEYS.md in /opt/c2f, so those need to be pulled back to this repo to keep the hard-rule logs complete. To run locally again: `./watchdog.sh &` (nohup) after stopping the VM service.
