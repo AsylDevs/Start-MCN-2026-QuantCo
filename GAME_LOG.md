@@ -847,3 +847,41 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 ## Game 18 - result (alpha-only; first live game on claude-sonnet-5-5, A_Q 0.30, B_Q 0.40, RND ensemble)
 - Net +950 (our income 10,527, paid as insurer 9,577). Phase 1 at 6.1s, final 8.0s, no errors. 7 lines: pipe repair 96.55/111.08, labour 723.71/795.68 (median 1,100), insulation 34.55/44.91, vehicle 34.84/45.29, disposal 20.94/27.22, fee and tile cleaning 0/0.
 - Labour line made the game: income 8,323 (10 of 11 accepted). Insurer-side leak persists: we rejected 9 of 11 incoming bills on the labour line (paid 6,135), 5 of 11 on the pipe line (1,847), 6 of 11 on insulation (790), 7 of 11 on vehicle costs (724).
+
+## Game 19 - 2026-11-21 17:00:18 UTC
+- status: **PHASE-1 fast submit 11 lines (1 sample; overwritten by final)**, elapsed 18.3s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 11, sum a = 434.59, sum b = 570.87
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 210.55 | 294.97 | 280.0 | 0.9 | Speaker system (surge damaged) | Surge damage is covered, but missing surge protection halves equivalent replacement cost; appliance sub-limit applies. |
+| 2 | 224.04 | 275.90 | 262.5 | 0.95 | Premium replacement TV set (larger, higher-end than the dama | Covered only at equivalent ordinary 55-inch standard, about four-year-old TV replacement cost, halved for missing protection. |
+| 3 | 0.00 | 0.00 | 0 | 0.05 | HDMI cables and connectors | No physical damage to cables or connectors was established; listed accessories are not automatically indemnifiable. |
+| 4 | 0.00 | 0.00 | 0 | 0.02 | Wall-mount bracket | No bracket damage was established, and replacement mounting hardware is not caused by surge damage. |
+| 5 | 0.00 | 0.00 | 0 | 0.05 | Remote control | No physical remote damage was established; replacement of an undamaged accessory is excluded. |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Games console (switched off and unplugged at the time) | Console was unplugged and across the room, so the reported surge did not affect it. |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Shipping | Shipping replacement equipment is expressly non-indemnifiable, despite being connected with replacement. |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Installation | Installation, mounting, connecting and commissioning replacement equipment are expressly excluded. |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Diagnostic inspection and surge-failure report for damaged e | Inspection and reporting assess damage but are not physical repair costs or an insured cost head. |
+| 10 | 0.00 | 0.00 | 0 | 0.0 | Wiring safety check of property distribution board | Safety checking the distribution board is inspection or maintenance, not repair of the damaged appliances. |
+| 11 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Attendance costs are excluded because the invoiced underlying inspection and safety check are not indemnifiable. |
+
+## Game 19 - 2026-11-21 17:00:24 UTC
+- status: **submitted 11 lines**, elapsed 24.0s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 11, sum a = 408.75, sum b = 525.10
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 179.56 | 237.50 | 200.0 | 0.97 | Speaker system (surge damaged) | Physical surge damage established; standard replacement covered, but missing surge protection halves indemnity. [n=3, medians=[178.5, 200.0, 250.0]] calc: 1 x €336 net standard equivalent x 1.19 = €400 gross; 50% missing surge protection = €200 [ens base med 244.99999999999997, a/b 186.73/266.84] |
+| 2 | 229.19 | 287.60 | 298.0 | 0.98 | Premium replacement TV set (larger, higher-end than the dama | TV was physically surge-damaged; indemnity limited to ordinary 55-inch equivalent and halved for absent protection. [n=3, medians=[275.0, 298.0, 327.25]] calc: 1 x €462 net standard 55-inch LED equivalent x 1.19 = €550 gross; 50% missing protection = €275 [ens base med 244.99999999999997, a/b 203.06/261.9] |
+| 3 | 0.00 | 0.00 | 0 | 0.03333333333333333 | HDMI cables and connectors | Listed accessories are not shown damaged by the surge. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnifiable physical damage established; no covered replacement value [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 0.00 | 0.00 | 0 | 0.02 | Wall-mount bracket | Bracket was not established as physically damaged. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnifiable physical damage established; no covered replacement value [ens base med 0.0, a/b 0.0/0.0] |
+| 5 | 0.00 | 0.00 | 0 | 0.023333333333333334 | Remote control | Remote was not established as physically damaged. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnifiable physical damage established; no covered replacement value [ens base med 0.0, a/b 0.0/0.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.0033333333333333335 | Games console (switched off and unplugged at the time) | Console was switched off, unplugged, and outside the affected setup. [n=3, medians=[0.0, 0.0, 0.0]] calc: No physical surge damage and no covered replacement value [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Shipping | Shipping replacement equipment is excluded regardless of related covered replacement. [n=3, medians=[0.0, 0.0, 0.0]] calc: Replacement-equipment shipping is expressly non-indemnifiable under clause 7.1.8(b) [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Installation | Installation of replacement equipment is expressly excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: Replacement-equipment installation is expressly non-indemnifiable under clause 7.1.8(c) [ens base med 0.0, a/b 0.0/0.0] |
+| 9 | 0.00 | 0.00 | 0 | 0.056666666666666664 | Diagnostic inspection and surge-failure report for damaged e | Invoice relates to an excluded electronic-equipment service arrangement and order. [n=3, medians=[0.0, 0.0, 0.0]] calc: Inspection/report forms part of excluded service arrangement; no indemnifiable repair work priced [ens base med 0.0, a/b 0.0/0.0] |
+| 10 | 0.00 | 0.00 | 0 | 0.02 | Wiring safety check of property distribution board | Safety inspection is service or maintenance, not a covered physical repair. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 inspection service; no physical repair or reinstatement work priced [ens base med 0.0, a/b 0.0/0.0] |
+| 11 | 0.00 | 0.00 | 0 | 0.0033333333333333335 | Vehicle costs | Vehicle cost cannot be paid where the accompanying work is non-indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] calc: Attendance charge is non-indemnifiable because the underlying building-services work is excluded [ens base med 0.0, a/b 0.0/0.0] |
+- **Result (game 19, alpha-only; luna + RND, A_Q 0.30, B_Q 0.40, B_Q_LARGE 0.60 first game):** net +673 (leaderboard). Still 5th overall, 21,335. 11 lines, 2 priced (speaker 179.56/237.50, TV 229.19/287.60), rest 0. Final submit 24.0s (phase 1 18.3s): slowest run so far, still inside the window.
+  - Income 5,199, paid as insurer 4,526. Wrongful rejects dropped (we rejected 5 of 11 on the speaker and 4 of 11 on the TV, versus 8-9 of 11 on large lines in games 16-18) but the line-2 payout is still 3,277.

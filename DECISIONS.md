@@ -629,3 +629,31 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - New knobs `C2F_B_Q_LARGE` (default 0.60) and `C2F_LARGE_EUR` (150); small lines keep `C2F_B_Q` 0.40. User approved it as a bet to gain positions (we are 5th at 20,661; game 18 leaders scored +5.5k to +10k, we +494).
 - Evidence (alpha's own transactions): game 18 labour line, our b=796 rejected 9 of 11 incoming bills of about 800-970 that were fair, paying 1.5x (6,135). Same pattern games 16-17 (3,252 / 3,126 / 3,347 on the main lines).
 - Backtest (backtest.py, cached luna, games 2-18, 45 lines): B_Q_LARGE 0.40 = low +59.0k / mid +95.3k, wrongful-reject pen 6,192; 0.50 = +61.2k / +97.5k, 4,712; **0.60 = +62.7k / +98.9k, 3,254**; 0.70 = +63.8k / +100.1k, 2,125. fraud-accept stayed 701 in all runs, which the proxy likely underestimates (accepting inflated bills costs min(a,c)), so I took 0.60, not 0.70. Revert with `C2F_B_Q_LARGE=0.40`. Model: back on gpt-5.6-luna (Sonnet was not the cause: game 18 on Sonnet had +950 on our transactions, no errors).
+
+## Game 19 - auto decisions 17:00:18 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: phase-1 fast submit (1 sample)
+- line 1 (Speaker system (surge damaged)): priced a=210.55 b=294.97; model median 280.0, p_ok 0.9
+- line 2 (Premium replacement TV set (larger, higher-en): priced a=224.04 b=275.90; model median 262.5, p_ok 0.95
+- line 3 (HDMI cables and connectors): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.05
+- line 4 (Wall-mount bracket): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+- line 5 (Remote control): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.05
+- line 6 (Games console (switched off and unplugged at ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Shipping): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 8 (Installation): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 9 (Diagnostic inspection and surge-failure repor): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 10 (Wiring safety check of property distribution ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 11 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 19 - auto decisions 17:00:24 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: submitted 11 lines
+- line 1 (Speaker system (surge damaged)): priced a=179.56 b=237.50; model median 200.0, p_ok 0.97
+- line 2 (Premium replacement TV set (larger, higher-en): priced a=229.19 b=287.60; model median 298.0, p_ok 0.98
+- line 3 (HDMI cables and connectors): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03333333333333333
+- line 4 (Wall-mount bracket): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+- line 5 (Remote control): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.023333333333333334
+- line 6 (Games console (switched off and unplugged at ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0033333333333333335
+- line 7 (Shipping): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 8 (Installation): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 9 (Diagnostic inspection and surge-failure repor): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.056666666666666664
+- line 10 (Wiring safety check of property distribution ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+- line 11 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0033333333333333335
