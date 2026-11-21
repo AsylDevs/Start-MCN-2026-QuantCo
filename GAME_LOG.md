@@ -272,3 +272,12 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 1 | 778.27 | 852.96 | 950.0 | 0.9366666666666666 | Internal frost-burst fitting repair including thermal-imagin | Internal frost-fractured fitting and leak location are covered; thermal investigation falls within the EUR 2,500 cap. [n=3, medians=[650.0, 950.0, 950.0]] |
 | 2 | 0.00 | 0.00 | 0 | 0.02666666666666667 | Exterior facade frost damage repair (re-plaster and repaint) | Exterior frost peril is optional and no schedule agreement is supplied; consequential facade work is excluded without it. [n=3, medians=[0.0, 0.0, 0.0]] |
 - **Result (game 7, 14:2x UTC):** net -2,837.69 (overall 2nd, 19,853 vs 404 at 32,739; 404 +2,459 this game). First live game on A_Q 0.30 / B_Q 0.40. Line 1 (frost-burst fitting repair): a=778.27 > t (8 of 11 rejected at 0, so t < 778; our median 950 from samples 650/950/950 was too high), income only 2,335 from the 3 teams that accepted. As reviewer we accepted all nine rival bills (449-732, b=852.96) and paid 5,172; bills near 630-730 may have been inflated. Line 2 (exterior facade) correctly 0/0. Lesson: this was an overshoot with a lenient b, the opposite of the laptop games; medians err both ways.
+
+## Game 7 (dry run) - 2026-11-21 14:26:28 UTC
+- status: **dry run, not submitted**, elapsed 6.0s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.50
+- lines: 2, sum a = 695.55, sum b = 919.64
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 695.55 | 919.64 | 950.0 | 0.95 | Internal frost-burst fitting repair including thermal-imagin | Frost fracture of an internal fitting and necessary leak location are covered; leak-location sublimit applies only to that component. | price: Includes thermal-camera deployment, leak tracing, fitting replacement, materials, travel and plumbing labor. [n=3, medians=[850.0, 950.0, 952.0]] |
+| 2 | 0.00 | 0.00 | 2200.0 | 0.0 | Exterior facade frost damage repair (re-plaster and repaint) | Exterior frost damage requires the optional peril, but the schedule does not show it as agreed. | price: Covers preparation, removal, patch plastering, priming, repainting, access, materials and painter labor. [n=3, medians=[1785.0, 2200.0, 2380.0]] |

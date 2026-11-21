@@ -145,3 +145,8 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Manual decision - merge PR #3 (split pricing pipeline) and deploy - 2026-11-21 14:27 UTC
 - User decision ("take the risk"), against my recommendation: backtest on games 1-7 had the PR split pipeline worse than the deployed config (low +17.5k vs +38.2k, mid +43.4k vs +50.8k). Merged `pr3` into navneet-pipeline locally (conflicts in c2f.py resolved by taking the PR's version, which drops our Claude provider / C2F_MODELS; DECISIONS.md merged by keeping both sides). New defaults: split classify + price calls, A_Q 0.30, B_Q 0.5, MECH_A_SHRINK 0.85, A_GATE 0.15, flock single daemon, restart-proof played-state. Our labour/call-out "ancillary" prompt rule is NOT in the PR's price prompt. Rollback: `git revert -m 1 HEAD` then `switch.py`, or run with `C2F_SPLIT=0 C2F_B_Q=0.40`.
+
+## Game 7 (dry run) - auto decisions 14:26:28 UTC
+- settings: model `gpt-5.6-luna` (split=1, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.50, outcome: dry run, not submitted
+- line 1 (Internal frost-burst fitting repair including): priced a=695.55 b=919.64; model median 950.0, p_ok 0.95
+- line 2 (Exterior facade frost damage repair (re-plast): zeroed (not covered/related or too uncertain); model median 2200.0, p_ok 0.0
