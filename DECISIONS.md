@@ -254,3 +254,27 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Revert default to gpt-5.6-luna (Opus 5.5 kept opt-in) - 2026-11-21 15:11 UTC
 - The watchdog respawned the daemon at 15:09:59 (cause unknown) from the working tree, so it ran Opus 5.5 + K_OTHER 0.7 without going through switch.py. MAIN's backtest (games 1-10, 20 lines, low / mid proxy EUR, penalties): luna 39.6k / 58.4k (1,522); Opus + K 0.7 31.0k / 45.2k (4,024); Opus K 1.0 33.6k / 54.3k (3,349); Opus K 1.0 + B_Q 0.5 34.7k / 55.4k (2,270). Opus under-prices (G3L4 a=82 vs t>=329, G6 a=365 vs t>=744).
 - Restored the last switch.py-deployed config (luna) as default via switch.py before game 11; the Claude provider stays, opt-in with OPENAI_MODEL=claude-opus-5-5. Asking the user whether they still want Opus given the backtest.
+
+## Game 11 - auto decisions 15:13:32 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: phase-1 fast submit (1 sample)
+- line 1 (Made-to-measure replacement glass pane): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 2 (Hole drilling): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Installation of the new glass into the frame): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (Disposal of broken glass): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 5 (Repair of dented solid-wood side table (knock): priced a=199.25 b=221.61; model median 249.89999999999998, p_ok 0.95
+- line 6 (Touch-up of pre-existing scratches on a secon): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Vehicle costs): priced a=31.08 b=35.32; model median 41.65, p_ok 0.85
+- line 8 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 9 (Administrative flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 11 - auto decisions 15:13:37 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: submitted 9 lines
+- line 1 (Made-to-measure replacement glass pane): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.049999999999999996
+- line 2 (Hole drilling): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.049999999999999996
+- line 3 (Installation of the new glass into the frame): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.049999999999999996
+- line 4 (Disposal of broken glass): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.049999999999999996
+- line 5 (Repair of dented solid-wood side table (knock): priced a=203.94 b=224.25; model median 249.89999999999998, p_ok 0.9466666666666667
+- line 6 (Touch-up of pre-existing scratches on a secon): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Vehicle costs): priced a=31.08 b=35.32; model median 41.65, p_ok 0.83
+- line 8 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+- line 9 (Administrative flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0

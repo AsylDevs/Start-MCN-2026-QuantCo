@@ -379,3 +379,35 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 |---|---|---|---|---|---|---|
 | 1 | 226.97 | 261.90 | 315.0 | 0.85 | Disposal of storm debris from the damaged shed and the felle | Shed remains, tree, root mass under 1 m³ all material arising under 5.2.1(a)-(b). [n=3, medians=[450.0, 450.0, 600.0]] |
 | 2 | 0.00 | 0.00 | 0 | 0.043333333333333335 | Disposal of ground material from the churned-up area (excava | Ground material excluded 5.2.1(d); standalone disposal without making good excluded 5.2.2. [n=3, medians=[0.0, 0.0, 0.0]] |
+
+## Game 11 - 2026-11-21 15:13:32 UTC
+- status: **PHASE-1 fast submit 9 lines (1 sample; overwritten by final)**, elapsed 10.7s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40
+- lines: 9, sum a = 230.33, sum b = 256.93
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Made-to-measure replacement glass pane | Glazing is optional and no schedule agreement is provided; pane replacement otherwise directly relates to the incident. |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Hole drilling | Preparatory glazing work follows the excluded pane replacement; no cover without agreed glazing peril. |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Installation of the new glass into the frame | Glass refitting is related but excluded glazing work absent schedule agreement. |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Disposal of broken glass | Disposal follows the excluded glazing replacement and is not separately payable. |
+| 5 | 199.25 | 221.61 | 249.89999999999998 | 0.95 | Repair of dented solid-wood side table (knocked over in the  | Sudden accidental damage to insured household furniture; allowance reflects skilled wood repair and refinishing. |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Touch-up of pre-existing scratches on a second cabinet (pres | Pre-existing scratches are expressly excluded and the second cabinet was not affected by the fall. |
+| 7 | 31.08 | 35.32 | 41.65 | 0.85 | Vehicle costs | One attendance is payable because covered side-table repair was performed; gross German market travel allowance. |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs – return visit | Return attendance is not separately indemnifiable absent prior insurer agreement. |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Administrative flat rate | General administrative handling charge is expressly excluded as business overhead. |
+
+## Game 11 - 2026-11-21 15:13:37 UTC
+- status: **submitted 9 lines**, elapsed 15.7s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40
+- lines: 9, sum a = 235.02, sum b = 259.57
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.049999999999999996 | Made-to-measure replacement glass pane | Glazing is optional and no schedule agreement is provided; pane replacement otherwise directly relates to the incident. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.049999999999999996 | Hole drilling | Preparatory glazing work follows the excluded pane replacement; no cover without agreed glazing peril. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 3 | 0.00 | 0.00 | 0 | 0.049999999999999996 | Installation of the new glass into the frame | Glass refitting is related but excluded glazing work absent schedule agreement. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 4 | 0.00 | 0.00 | 0 | 0.049999999999999996 | Disposal of broken glass | Disposal follows the excluded glazing replacement and is not separately payable. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 5 | 203.94 | 224.25 | 249.89999999999998 | 0.9466666666666667 | Repair of dented solid-wood side table (knocked over in the  | Sudden accidental damage to insured household furniture; allowance reflects skilled wood repair and refinishing. [n=3, medians=[238.0, 357.0, 357.0]] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Touch-up of pre-existing scratches on a second cabinet (pres | Pre-existing scratches are expressly excluded and the second cabinet was not affected by the fall. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 7 | 31.08 | 35.32 | 41.65 | 0.83 | Vehicle costs | One attendance is payable because covered side-table repair was performed; gross German market travel allowance. [n=3, medians=[41.65, 59.5, 71.0]] |
+| 8 | 0.00 | 0.00 | 0 | 0.01 | Vehicle costs – return visit | Return attendance is not separately indemnifiable absent prior insurer agreement. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Administrative flat rate | General administrative handling charge is expressly excluded as business overhead. [n=3, medians=[0.0, 0.0, 0.0]] |
