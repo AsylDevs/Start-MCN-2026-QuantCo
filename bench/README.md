@@ -32,3 +32,59 @@ If you change pricing rules **on purpose**, delete `bench/gate_baseline.json`, r
 ## Next benchmarks we cannot run yet (need an OpenAI key)
 - **Bound-violation scoreboard**: for each decrypted past case, run the pricing model N times and count how often its p10..p90 misses the inferred bounds on t (from game results). Cheapest honest model comparison (about $1).
 - Run-to-run spread of the median per model, latency and cost per round for `C2F_CLASS_MODEL` / `C2F_PRICE_MODEL` candidates.
+
+## Replaying the service-limit experiment
+
+The runner records `service-v1` shadow limits in the final submission log and in
+the existing pre-submit JSON under `runs/`. Only the incumbent charge and limit
+are sent to the game. The candidate raises the insurer limit on a covered,
+single flat-rate service from a Damage Assessment or Leak Detection contractor.
+It tests EUR 240 for a two-hour expert assessment and EUR 400 for an indoor
+leak-location package, deducting EUR 83 per technician hour and EUR 36 for a van
+if separately billed on that invoice. Unknown scopes retain the live limit.
+These are gross-price hypotheses from [the repo's reference prices](../docs/research/price-anchors.md).
+The shadow does not establish that a fee is recoverable under a particular policy.
+
+Use the following commands from the repository root:
+
+```sh
+python docs/research/results_through_game_30.py
+python backtest_service.py --historical --from-game 1 --through 34
+python backtest_service.py --from-game FIRST_RECORDED_GAME --through LAST_SETTLED_GAME
+python backtest_ev.py --sens --through 32 --holdout 4 baseline.json challenger.json
+```
+
+The historical service replay uses the actual final limits, released invoices
+and alpha's settled transactions. Supply `--case-dir DIR` containing extracted
+`case_NNN/` folders, or put the zips in `C2F_CASES_DIR` with keys available in
+the existing logs. Recorded mode needs no cases or model calls. It checks for
+a version marker on the final submission. Both modes flag incomplete ranges.
+
+The interval is the change in net payoff from increasing only the insurer limit.
+A newly accepted fair bill saves its 50% rejection surcharge. A rejected bill
+that paid zero conceals its face value. If it could fall between the two limits
+and above the proven fair range, the worst case allows a payment up to the new
+limit. Issuer receipts cancel. A zero interval means the candidate could not
+have changed the outcome on the observed bills.
+
+For issuer changes, `backtest_ev.py --sens` runs each threshold prior under both
+the legacy flat-acceptance model and a stress scenario. The stress scenario keeps
+actual issuer income at the original charge. For an inflated alternative above
+the observed inflated charge (or the sampled fair threshold when unobserved), it
+reduces acceptance in inverse proportion to the increase. It uses the observed
+payment cap if identified, otherwise the greatest of 4× the sampled fair price,
+the highest observed accepted transfer and an assumed EUR 50 absolute floor.
+These assumptions bound a scenario, not the game's actual cap or a fitted demand
+curve. A WINS verdict requires the full holdout, gains under all six scenarios
+and a positive holdout delta after removing the best game in each scenario.
+
+**Replay through game 34.** Across 34 reconstructed cases the service candidate
+changed game 20 line 2 (EUR 381.13 → 400) and game 34 line 1 (EUR 181.12 → 240).
+Both net intervals were exactly EUR 0. On game 34 line 2, subtracting 2.5 separate
+technician hours and a van left EUR 156.50, below the incumbent EUR 165.22.
+Both affected games were in the same aged-pipe case family. For prospective
+validation, keep v1 fixed for the first eight settled games with shadow records.
+If few independent cases trigger, report the count and extend the observation
+window. The historical result gives no payoff rationale for deployment.
+
+[Issuer and insurer pricing comparison](../research/pricing-benchmark/README.md#comparison-using-pr-17s-evaluator) uses this evaluator to compare the combined line-type challenger, its two sides separately, service-v1 and their combination.
