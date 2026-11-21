@@ -622,3 +622,54 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Line 4 (TV set): a=574.59 <= t, t in [586, 602) (Humble Legends 586.29 <= t, TRINNERS 601.94 > t). 8 of 11 rejected, income 8,619: near-optimal.
   - Line 1 (speaker system): a=572.71 > t, t in [389, 525) (chineseModels 525 > t). Median 750 was ~50% too high (same pattern as the surge case in game 1). Income only 573, and as insurer we paid 2,871 on the line-1 bills.
   - Lines 2, 3, 5, 6, 7 (shipping, installation, liability, service order, vehicle): 0/0, correct exclusions.
+
+## Game 16 - 2026-11-21 16:20:13 UTC
+- status: **PHASE-1 fast submit 16 lines (1 sample; overwritten by final)**, elapsed 12.7s, model `gpt-5.6-luna`, A=q0.20, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 16, sum a = 331.32, sum b = 422.27
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 29.14 | 37.11 | 41.65 | 0.97 | Filling valve (internal frost-burst fitting), 1 pcs | Internal frost-fractured fitting is covered on like-for-like replacement. |
+| 2 | 13.98 | 18.19 | 20.825 | 0.94 | Connection hose, 1 pcs | Connection element renewed with the fractured fitting is covered. |
+| 3 | 156.97 | 184.61 | 199.92000000000002 | 0.96 | Senior installer hours, 3 hrs | Three hours is plausible for fitting replacement and associated plumbing work. |
+| 4 | 14.09 | 20.41 | 24.990000000000002 | 0.86 | Auxiliary and cleaning material, 1 flat rate | Actual consumables are covered; excessive or unitemised business overhead is not. |
+| 5 | 16.98 | 21.81 | 24.990000000000002 | 0.82 | Vehicle costs, 1 flat rate | One attendance is covered, with a reasonable local travel charge. |
+| 6 | 100.16 | 140.14 | 166.6 | 0.94 | Thermal imaging camera (leak detection), 1 flat rate | Thermal imaging is covered leak location after the internal fitting failure. |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Facade water and frost damage, 1 pcs | Facade frost and weathering damage is expressly excluded, regardless of concurrent plumbing loss. |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Loose plaster, 1 pcs | Loose exterior plaster results from excluded frost/weathering damage. |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Base plaster, 1 pcs | Replacing facade base plaster is excluded external-surface restoration. |
+| 10 | 0.00 | 0.00 | 0 | 0.0 | Additional work, 1 pcs | Unspecified facade additional work cannot be allocated to covered pipe damage. |
+| 11 | 0.00 | 0.00 | 0 | 0.0 | Newly plastered substrate, 1 pcs | Substrate reforming beneath excluded exterior-surface damage is expressly excluded. |
+| 12 | 0.00 | 0.00 | 0 | 0.0 | Facade paint (4 coats), 1 pcs | Four-coat facade recoating is excluded and exceeds like-for-like repair. |
+| 13 | 0.00 | 0.00 | 0 | 0.0 | Drying, 1 pcs | Drying relates to excluded facade moisture/frost damage, not the covered fitting. |
+| 14 | 0.00 | 0.00 | 0 | 0.0 | Priming, 1 pcs | Priming is ancillary to excluded facade-surface restoration. |
+| 15 | 0.00 | 0.00 | 0 | 0.0 | Painter hours, 5 hrs | Painter labour addresses excluded exterior plaster and paint damage. |
+| 16 | 0.00 | 0.00 | 0 | 0.0 | Flat rate, 1 pcs | Flat-rate facade charge is excluded; underlying painting work is not indemnifiable. |
+
+## Game 16 - 2026-11-21 16:20:18 UTC
+- status: **submitted 16 lines**, elapsed 17.9s, model `gpt-5.6-luna`, A=q0.20, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 16, sum a = 345.94, sum b = 439.05
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 30.16 | 38.90 | 41.65 | 0.9733333333333333 | Filling valve (internal frost-burst fitting) | Frost-fractured internal fitting is covered on a like-for-like basis. [n=3, medians=[29.75, 41.65, 41.65]] calc: 1 unit x EUR 25 net x 1.19 VAT [ens base med 41.65, a/b 28.93/37.02] |
+| 2 | 14.49 | 19.59 | 21.42 | 0.9266666666666666 | Connection hose | Connection hose renewal is ancillary to the covered failed fitting. [n=3, medians=[21.42, 21.42, 23.8]] calc: 1 unit x EUR 18 net x 1.19 VAT [ens base med 24.5, a/b 14.55/20.45] |
+| 3 | 166.24 | 197.28 | 232.05 | 0.9533333333333333 | Senior installer hours | Three hours is plausible for fitting renewal and associated plumbing work. [n=3, medians=[232.05, 232.05, 232.05]] calc: 3 hours x EUR 65 net/hour x 1.19 VAT [ens base med 199.92000000000002, a/b 152.57/182.15] |
+| 4 | 10.54 | 15.62 | 17.85 | 0.9033333333333333 | Auxiliary and cleaning material | Necessary consumables and cleaning for the covered repair are indemnifiable. [n=3, medians=[17.85, 17.85, 17.85]] calc: 1 flat rate x EUR 15 net consumables x 1.19 VAT [ens base med 21.0, a/b 11.31/16.88] |
+| 5 | 26.18 | 34.98 | 47.6 | 0.91 | Vehicle costs | One attendance is covered for the plumbing work; no duplicate visit assumed. [n=3, medians=[47.6, 47.6, 47.6]] calc: 1 attendance x EUR 40 net vehicle charge x 1.19 VAT [ens base med 31.499999999999996, a/b 19.29/26.5] |
+| 6 | 98.33 | 132.68 | 142.8 | 0.9366666666666666 | Thermal imaging camera (leak detection) | Thermal imaging is covered leak location after a covered internal fitting failure; within EUR 2,500 cap. [n=3, medians=[142.8, 142.8, 261.8]] calc: 1 leak-location service x EUR 120 net x 1.19 VAT [ens base med 168.0, a/b 101.35/141.48] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Facade water and frost damage | Exterior plaster damage from frost/weathering is expressly excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: No payable amount: exterior-surface frost/weathering damage excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Loose plaster | Removal of loose plaster consequential to excluded facade damage is excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: No payable amount: removal of excluded loose exterior surface material [ens base med 0.0, a/b 0.0/0.0] |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Base plaster | Base-plaster renewal falls within the external-surface exclusion. [n=3, medians=[0.0, 0.0, 0.0]] calc: No payable amount: substrate renewal for excluded exterior-surface damage [ens base med 0.0, a/b 0.0/0.0] |
+| 10 | 0.00 | 0.00 | 0 | 0.0 | Additional work | Vague additional work is not shown as a covered repair item. [n=3, medians=[0.0, 0.0, 0.0]] calc: No payable amount: unspecified additional work cannot be allocated to covered damage [ens base med 0.0, a/b 0.0/0.0] |
+| 11 | 0.00 | 0.00 | 0 | 0.0 | Newly plastered substrate | Substrate preparation and re-forming are expressly excluded for weathering damage. [n=3, medians=[0.0, 0.0, 0.0]] calc: No payable amount: re-forming excluded facade substrate [ens base med 0.0, a/b 0.0/0.0] |
+| 12 | 0.00 | 0.00 | 0 | 0.0 | Facade paint (4 coats) | Facade coating is excluded, including all successive coats and uniform appearance work. [n=3, medians=[0.0, 0.0, 0.0]] calc: No payable amount: renewal coating of excluded external surface [ens base med 0.0, a/b 0.0/0.0] |
+| 13 | 0.00 | 0.00 | 0 | 0.0 | Drying | Drying is excluded where the underlying external-surface damage is excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: No payable amount: drying of substrate affected by excluded facade damage [ens base med 0.0, a/b 0.0/0.0] |
+| 14 | 0.00 | 0.00 | 0 | 0.0 | Priming | Priming is expressly excluded as ancillary work to excluded surface renewal. [n=3, medians=[0.0, 0.0, 0.0]] calc: No payable amount: priming for excluded facade coating work [ens base med 0.0, a/b 0.0/0.0] |
+| 15 | 0.00 | 0.00 | 0 | 0.0 | Painter hours | Labour for excluded external-surface work is not indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] calc: No payable amount: painter labour attributable to excluded facade repairs [ens base med 0.0, a/b 0.0/0.0] |
+| 16 | 0.00 | 0.00 | 0 | 0.0 | Flat rate | Ancillary charges follow the excluded facade work and are not covered. [n=3, medians=[0.0, 0.0, 0.0]] calc: No payable amount: ancillary flat rate for excluded facade work [ens base med 0.0, a/b 0.0/0.0] |
+- **Result (game 16, leaderboard; luna + RND, A_Q 0.20 (first game), B_Q 0.40):** net -947. Income 3,056, paid as insurer 3,917. Overall still 2nd, 20,605 vs FDN 19,424; 404 at 57,014 (+1,863 this game). Final submit 17.9s.
+  - 16-line invoice; lines 7-16 (frost/facade exclusions) correctly 0/0.
+  - Line 3 (installer hours): a=166.24 <= t but t >= 274 (CHOOMS 274.18 <= t, rivals 200-255 all fine); we left about 2,000 on the table, and b=197.28 rejected 9 of 11 bills that were at or below t, costing 3,252 in payouts. This is the biggest loss and is a b problem plus a too-low median (232), not an overshoot.
+  - Lines 1, 2, 4, 5: a within or just under t but at the low end of the range (line 1 t in [40.7, 55), our 30.16 accepted by all 11). Lower A_Q 0.20 priced below most rivals everywhere, so income stayed small.
+  - Takeaway: A_Q 0.20 produced no overshoots but also no big hits; game 16 is one game and does not refute the backtest, but the cost of under-pricing showed up clearly. calibrate.py: 40 priced lines, 50% overshot t, rms log error 0.40.

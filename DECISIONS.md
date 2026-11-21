@@ -439,3 +439,44 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Manual decision - A_Q 0.30 -> 0.20 - 2026-11-21 16:16 UTC
 - `C2F_A_Q` default 0.20 (user: "if worth it, do it before the next game"). Backtest (backtest.py, games 2-15, 30 priced lines, cached luna samples): A_Q 0.30 = proxy low +34.2k / mid +70.4k, overshoots 4/30; 0.25 = +47.0k / +74.6k, 3/30; **0.20 = +51.8k / +74.4k, 1/30**; 0.15 = +48.7k / +69.3k, 1/30. 0.20 is best on the low proxy and ties on mid. Wrongful-reject penalty unchanged (about 2.5k).
 - Why: an overshoot loses the whole line while shading by ~10-15% loses only that fraction (games 12, 14, 15 lines overshot 20-200%). Caveats: in-sample, backtest does not replay the RND ensemble, 17 of 30 lines have unknown t. Revert with `C2F_A_Q=0.30`.
+
+## Game 16 - auto decisions 16:20:13 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.20, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: phase-1 fast submit (1 sample)
+- line 1 (Filling valve (internal frost-burst fitting),): priced a=29.14 b=37.11; model median 41.65, p_ok 0.97
+- line 2 (Connection hose, 1 pcs): priced a=13.98 b=18.19; model median 20.825, p_ok 0.94
+- line 3 (Senior installer hours, 3 hrs): priced a=156.97 b=184.61; model median 199.92000000000002, p_ok 0.96
+- line 4 (Auxiliary and cleaning material, 1 flat rate): priced a=14.09 b=20.41; model median 24.990000000000002, p_ok 0.86
+- line 5 (Vehicle costs, 1 flat rate): priced a=16.98 b=21.81; model median 24.990000000000002, p_ok 0.82
+- line 6 (Thermal imaging camera (leak detection), 1 fl): priced a=100.16 b=140.14; model median 166.6, p_ok 0.94
+- line 7 (Facade water and frost damage, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 8 (Loose plaster, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 9 (Base plaster, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 10 (Additional work, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 11 (Newly plastered substrate, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 12 (Facade paint (4 coats), 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 13 (Drying, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 14 (Priming, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 15 (Painter hours, 5 hrs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 16 (Flat rate, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 16 - auto decisions 16:20:18 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.20, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: submitted 16 lines
+- line 1 (Filling valve (internal frost-burst fitting)): priced a=30.16 b=38.90; model median 41.65, p_ok 0.9733333333333333
+- line 2 (Connection hose): priced a=14.49 b=19.59; model median 21.42, p_ok 0.9266666666666666
+- line 3 (Senior installer hours): priced a=166.24 b=197.28; model median 232.05, p_ok 0.9533333333333333
+- line 4 (Auxiliary and cleaning material): priced a=10.54 b=15.62; model median 17.85, p_ok 0.9033333333333333
+- line 5 (Vehicle costs): priced a=26.18 b=34.98; model median 47.6, p_ok 0.91
+- line 6 (Thermal imaging camera (leak detection)): priced a=98.33 b=132.68; model median 142.8, p_ok 0.9366666666666666
+- line 7 (Facade water and frost damage): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 8 (Loose plaster): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 9 (Base plaster): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 10 (Additional work): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 11 (Newly plastered substrate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 12 (Facade paint (4 coats)): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 13 (Drying): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 14 (Priming): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 15 (Painter hours): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 16 (Flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Note - game 16 outcome for the A_Q 0.20 change - 2026-11-21 16:25 UTC
+- Game 16 (first on A_Q 0.20): -947. No overshoots, but a sat at or below the low end on all covered lines, and b=197 rejected 9 of 11 bills <= t on line 3 (cost 3,252). Not reverting on one game; consider raising B_Q for large lines rather than touching A_Q again. Left as is pending user decision.

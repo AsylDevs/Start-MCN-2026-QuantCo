@@ -39,7 +39,50 @@ Bounds on t from alpha's transactions: `lo` = a fair bill seen (t >= lo), `hi` =
 | 9 | 7 | 0 | 0 | 0 | - | zero line | inconclusive |
 | 10 | 1 | 595 | 495.21 | 0 | 495 | OVERSHOT | t < median |
 | 10 | 2 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 11 | 1 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 11 | 2 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 11 | 3 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 11 | 4 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 11 | 5 | 249.9 | 203.94 | 234 | - | ok (a<=t) | inconclusive |
+| 11 | 6 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 11 | 7 | 41.65 | 31.08 | 0 | 31 | OVERSHOT | t < median |
+| 11 | 8 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 11 | 9 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 12 | 1 | 735 | 629.46 | 0 | 629 | OVERSHOT | t < median |
+| 12 | 2 | 735 | 605.2 | 605 | - | ok (a<=t) | inconclusive |
+| 12 | 3 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 13 | 1 | 25 | 52.08 | 84 | - | ok (a<=t) | t > median |
+| 13 | 2 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 13 | 3 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 13 | 4 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 14 | 1 | 31 | 22.29 | 64 | - | ok (a<=t) | t > median |
+| 14 | 2 | 89 | 70.32 | 0 | 70 | OVERSHOT | t < median |
+| 14 | 3 | 142.8 | 106.74 | 0 | 107 | OVERSHOT | t < median |
+| 14 | 4 | 48 | 32.21 | 0 | 32 | OVERSHOT | t < median |
+| 15 | 1 | 750 | 572.71 | 0 | 573 | OVERSHOT | t < median |
+| 15 | 2 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 15 | 3 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 15 | 4 | 655 | 574.59 | 575 | - | ok (a<=t) | inconclusive |
+| 15 | 5 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 15 | 6 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 15 | 7 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 16 | 1 | 41.65 | 30.16 | 48 | - | ok (a<=t) | t > median |
+| 16 | 2 | 21.42 | 14.49 | 27 | - | ok (a<=t) | t > median |
+| 16 | 3 | 232.05 | 166.24 | 274 | - | ok (a<=t) | t > median |
+| 16 | 4 | 17.85 | 10.54 | 0 | 11 | OVERSHOT | t < median |
+| 16 | 5 | 47.6 | 26.18 | 60 | - | ok (a<=t) | t > median |
+| 16 | 6 | 142.8 | 98.33 | 0 | 98 | OVERSHOT | t < median |
+| 16 | 7 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 16 | 8 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 16 | 9 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 16 | 10 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 16 | 11 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 16 | 12 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 16 | 13 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 16 | 14 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 16 | 15 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 16 | 16 | 0 | 0 | 0 | - | zero line | inconclusive |
 
-Priced lines: 23; overshot t: 12 (52%); t above median: 4, below: 12.
-Log-errors where a bound crosses the median (n=16): mean -0.11, rms 0.33
+Priced lines: 40; overshot t: 20 (50%); t above median: 10, below: 20.
+Log-errors where a bound crosses the median (n=30): mean -0.05, rms 0.40
 Use rms as the sigma floor candidate (C2F_SIGMA_FLOOR) and mean as a bias factor once n >= 10.
