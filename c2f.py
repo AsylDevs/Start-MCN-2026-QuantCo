@@ -47,6 +47,8 @@ LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole c
 B_QUANTILE = float(os.environ.get("C2F_B_Q", str(1 / 3)))  # acceptance limit quantile
 A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
+# a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
+A_MODE = os.environ.get("C2F_A_MODE", "optimal")
 
 N = NormalDist()
 
@@ -58,7 +60,7 @@ Judge each invoice line for the claim below. For every line decide:
    WHOLE line (quantity x unit price), INCLUDING 19% German VAT unless the policy says otherwise.
 Give a belief over that fair value: p10, median, p90 (EUR, gross, whole line).
 p_ok = your probability (0-1) that the line is BOTH covered and related (if not, fair value is 0).
-Use German market prices (Handwerker rates, materials, parts, labour hours).
+If the policy has a sub-limit or maximum for the item, the fair value must not exceed it.\nUse German market prices (Handwerker rates, materials, parts, labour hours).
 Respond with JSON only:
 {"items":[{"index":<int as numbered on invoice, 1-based>,"description":"...","covered":bool,"related":bool,
  "p_ok":0.0,"p10":0.0,"median":0.0,"p90":0.0,"reason":"<=20 words"}]}
@@ -140,7 +142,7 @@ def load_case(root):
 
 
 # --- LLM ---------------------------------------------------------------------
-def ask_llm(case):
+def ask_llm_once(case, temperature=0.0):
     from openai import OpenAI
     client = OpenAI(api_key=os.environ.get("OPENAI_KEY") or os.environ.get("OPENAI_API_KEY"),
                     timeout=LLM_TIMEOUT, max_retries=0)
@@ -157,9 +159,55 @@ def ask_llm(case):
         mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
         content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}})
     resp = client.chat.completions.create(
-        model=MODEL, temperature=0, response_format={"type": "json_object"},
+        model=MODEL, temperature=temperature, response_format={"type": "json_object"},
         messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}])
     return json.loads(resp.choices[0].message.content)["items"]
+
+
+N_SAMPLES = int(os.environ.get("C2F_SAMPLES", "3"))
+SAMPLE_TEMP = float(os.environ.get("C2F_TEMP", "0.5"))
+
+
+def aggregate(samples):
+    """Merge several LLM samples per line index: majority vote on flags, median of medians,
+    widest p10/p90 (between-sample disagreement = extra uncertainty), mean p_ok."""
+    from statistics import mean, median
+    by_idx = {}
+    for items in samples:
+        for i, it in enumerate(items, 1):
+            by_idx.setdefault(int(it.get("index", i)), []).append(it)
+    out = []
+    for idx in sorted(by_idx):
+        its = by_idx[idx]
+        yes = lambda k: sum(bool(x.get(k, True)) for x in its) * 2 > len(its)
+        meds = [float(x.get("median", 0)) for x in its]
+        out.append({
+            "index": idx, "description": its[0].get("description", ""),
+            "covered": yes("covered"), "related": yes("related"),
+            "p_ok": mean(float(x.get("p_ok", 1)) for x in its),
+            "median": median(meds),
+            "p10": min(float(x.get("p10", 0)) for x in its if float(x.get("median", 0)) > 0) if any(meds) else 0,
+            "p90": max(float(x.get("p90", 0)) for x in its),
+            "reason": its[0].get("reason", "") + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else ""),
+        })
+    return out
+
+
+def ask_llm(case):
+    """N_SAMPLES parallel calls; use whichever succeed within the timeout."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    temps = [0.0] + [SAMPLE_TEMP] * (N_SAMPLES - 1)
+    samples, last_err = [], None
+    with ThreadPoolExecutor(N_SAMPLES) as ex:
+        futs = [ex.submit(ask_llm_once, case, t) for t in temps]
+        for f in as_completed(futs):
+            try:
+                samples.append(f.result())
+            except Exception as e:
+                last_err = e
+    if not samples:
+        raise RuntimeError(f"all LLM samples failed: {last_err!r}")
+    return aggregate(samples)
 
 
 # --- pricing -----------------------------------------------------------------
@@ -168,6 +216,8 @@ def t_quantile(item, q):
     p_ok = float(item.get("p_ok", 1.0))
     if not item.get("covered", True) or not item.get("related", True):
         p_ok = min(p_ok, 0.05)
+    else:
+        p_ok = max(p_ok, 0.9)  # LLM p_ok is poorly calibrated; trust the covered/related flags
     med, p10, p90 = (float(item.get(k, 0)) for k in ("median", "p10", "p90"))
     if med <= 0:
         return 0.0
@@ -179,12 +229,47 @@ def t_quantile(item, q):
     return med * math.exp(sigma * N.inv_cdf(min(max(qc, 1e-6), 1 - 1e-6)))
 
 
+def _t_params(item):
+    """(p_ok, median, sigma) of the t belief, with the same flooring as t_quantile."""
+    p_ok = float(item.get("p_ok", 1.0))
+    if not item.get("covered", True) or not item.get("related", True):
+        p_ok = min(p_ok, 0.05)
+    else:
+        p_ok = max(p_ok, 0.9)
+    med, p10, p90 = (float(item.get(k, 0)) for k in ("median", "p10", "p90"))
+    if med <= 0:
+        return p_ok, 0.0, 0.05
+    sigma = max(math.log(max(p90, med * 1.01) / max(p10, 1e-9, med * 0.01)) / (2 * 1.2816), 0.05)
+    return p_ok, med, sigma
+
+
+def optimal_a(item):
+    """Charge price maximising expected income per opponent, a * P(t >= a).
+
+    A fair a (a <= t) is paid a, or 1.5a if the insurer wrongly rejects; an inflated a (a > t) pays
+    nothing from rejecting opponents (e.g. teams that submitted nothing). So the loss from overshooting t
+    is far larger than from undershooting, and the best a sits below the median
+    (about 0.75-0.8 x median for lognormal sigma 0.2-0.5; it approaches the median as sigma grows).
+    """
+    p_ok, med, sigma = _t_params(item)
+    if med <= 0 or p_ok <= 0:
+        return 0.0
+    best_a, best_v = 0.0, 0.0
+    for k in range(1, 201):  # grid 0.005 .. 1.0 x median (never charge above our own median)
+        a = med * k * 0.005
+        v = a * p_ok * (1 - N.cdf(math.log(a / med) / sigma))
+        if v > best_v:
+            best_a, best_v = a, v
+    return best_a
+
+
 def price_items(items):
     subs = []
     for i, it in enumerate(items, 1):
         idx = int(it.get("index", i))
         b = t_quantile(it, B_QUANTILE)
-        a = min(t_quantile(it, A_QUANTILE), b)  # never charge above own limit
+        a_raw = optimal_a(it) if A_MODE == "optimal" else t_quantile(it, A_QUANTILE)
+        a = min(a_raw, b)  # never charge above own limit
         subs.append({"index": idx, "charge_price": round(a, 2), "acceptance_limit": round(b, 2),
                      "_note": it.get("reason", ""), "_desc": it.get("description", ""),
                      "_med": it.get("median"), "_p_ok": it.get("p_ok")})
@@ -224,7 +309,7 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
         ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - {ts}\n")
         f.write(f"- status: **{status}**, elapsed {secs:.1f}s, model `{MODEL}`, "
-                f"A_Q={A_QUANTILE:.2f}, B_Q={B_QUANTILE:.2f}\n")
+                f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE}, B_Q={B_QUANTILE:.2f}\n")
         if error:
             f.write(f"- error: `{error}`\n")
         if subs:
@@ -258,7 +343,10 @@ def play(game_id, dry=False):
 
 
 def run_daemon():
-    done = set()
+    # games already submitted (per GAME_LOG.md) are not replayed after a restart
+    import re
+    done = {int(m) for m in re.findall(r"^## Game (\d+) - ", GAME_LOG.read_text(), re.M)} if GAME_LOG.exists() else set()
+    print(f"already played: {sorted(done)}")
     print("daemon started; Ctrl-C to stop")
     while True:
         try:
