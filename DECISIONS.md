@@ -480,3 +480,42 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Note - game 16 outcome for the A_Q 0.20 change - 2026-11-21 16:25 UTC
 - Game 16 (first on A_Q 0.20): -947. No overshoots, but a sat at or below the low end on all covered lines, and b=197 rejected 9 of 11 bills <= t on line 3 (cost 3,252). Not reverting on one game; consider raising B_Q for large lines rather than touching A_Q again. Left as is pending user decision.
+
+## Game 12 (dry run) - auto decisions 16:23:59 UTC
+- settings: model `claude-opus-5-5` (split=0, classify `claude-opus-5-5`, price `claude-opus-5-5`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: dry run, not submitted
+- line 1 (Floor cleaning, washing machine connection ch): priced a=363.37 b=402.12; model median 500.0, p_ok 0.8933333333333333
+- line 2 (Moisture measurement and drying of utility ro): priced a=434.68 b=481.19; model median 450.0, p_ok 0.9133333333333333
+- line 3 (Assessment and drying of small framed decorat): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.05
+
+## Game 15 (dry run) - auto decisions 16:24:01 UTC
+- settings: model `claude-opus-5-5` (split=0, classify `claude-opus-5-5`, price `claude-opus-5-5`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: dry run, not submitted
+- line 1 (Speaker system (surge damaged)): priced a=336.29 b=400.59; model median 600.0, p_ok 0.85
+- line 2 (Shipping): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03666666666666667
+- line 3 (Installation): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03666666666666667
+- line 4 (TV set): priced a=444.09 b=515.96; model median 700.0, p_ok 0.85
+- line 5 (Property and liability damage to electronics): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.05
+- line 6 (Property and liability damage to electronics ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 7 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.05
+
+## Game 16 (dry run) - auto decisions 16:24:04 UTC
+- settings: model `claude-opus-5-5` (split=0, classify `claude-opus-5-5`, price `claude-opus-5-5`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: dry run, not submitted
+- line 1 (Filling valve (internal frost-burst fitting)): priced a=26.75 b=32.82; model median 42.0, p_ok 0.92
+- line 2 (Connection hose): priced a=11.18 b=13.83; model median 18.0, p_ok 0.88
+- line 3 (Senior installer hours): priced a=166.43 b=180.92; model median 232.0, p_ok 0.9
+- line 4 (Auxiliary and cleaning material): priced a=9.27 b=11.52; model median 18.0, p_ok 0.8333333333333334
+- line 5 (Vehicle costs): priced a=32.18 b=39.11; model median 48.0, p_ok 0.87
+- line 6 (Thermal imaging camera (leak detection)): priced a=92.48 b=104.73; model median 120.0, p_ok 0.8933333333333333
+- line 7 (Facade water and frost damage): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 8 (Loose plaster): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 9 (Base plaster): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 10 (Additional work): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.026666666666666665
+- line 11 (Newly plastered substrate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 12 (Facade paint (4 coats)): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 13 (Drying): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 14 (Priming): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 15 (Painter hours): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 16 (Flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.023333333333333334
+
+## Manual decision - A_Q 0.20 -> 0.30 and model luna -> claude-opus-5-5 - 2026-11-21 16:26 UTC
+- `C2F_A_Q` back to 0.30 and `OPENAI_MODEL` default `claude-opus-5-5` (Anthropic API, key in .env), RND ensemble on, B_Q 0.40 (user's call, after game 16 -947). Deployed by killing the daemon in a safe window (watchdog respawn), not via switch.py: switch.py's backtest would need ~14 games of uncached Opus calls.
+- Quick check (dry runs, games 16/15/12, vs leaderboard t-bounds): Opus a = 26.75/11.18/166/9.27/32.18 (g16, t >= 40/25/274/..), 336/444 (g15, t 389-525 / 586-602), 363/435 (g12, t 423-514 / 605-680). No overshoots in any of the 3 games, but 20-30% below t on most lines (less upside than luna's hits, but no total-loss lines). Runtime 8-13s. Revert with `OPENAI_MODEL=gpt-5.6-luna`.

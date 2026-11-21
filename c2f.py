@@ -38,7 +38,7 @@ if _env.exists():
             os.environ.setdefault(_k.strip(), _v.strip())
 
 BASE_URL = os.environ.get("C2F_BASE_URL", "https://c2f.public.quantco.cloud").rstrip("/")
-MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.6-luna")  # claude-* models (e.g. claude-opus-5-5) go through _claude_json
+MODEL = os.environ.get("OPENAI_MODEL", "claude-opus-5-5")  # claude-* models (e.g. claude-opus-5-5) go through _claude_json
 REASONING_EFFORT = os.environ.get("C2F_EFFORT", "low")  # gpt-5*/o* only
 CASES_DIR = Path(os.environ.get("C2F_CASES_DIR", Path(__file__).parent / "cases"))
 LOG_DIR = Path(__file__).parent / "runs"
@@ -46,7 +46,7 @@ LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole c
 
 # --- tunable risk parameters -------------------------------------------------
 B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.40"))  # acceptance limit quantile (was 1/3: 11 wrongful rejections in games 1-5)
-A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.20"))      # charge price quantile
+A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
 # a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
 A_MODE = os.environ.get("C2F_A_MODE", "quantile")

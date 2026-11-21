@@ -673,3 +673,50 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Line 3 (installer hours): a=166.24 <= t but t >= 274 (CHOOMS 274.18 <= t, rivals 200-255 all fine); we left about 2,000 on the table, and b=197.28 rejected 9 of 11 bills that were at or below t, costing 3,252 in payouts. This is the biggest loss and is a b problem plus a too-low median (232), not an overshoot.
   - Lines 1, 2, 4, 5: a within or just under t but at the low end of the range (line 1 t in [40.7, 55), our 30.16 accepted by all 11). Lower A_Q 0.20 priced below most rivals everywhere, so income stayed small.
   - Takeaway: A_Q 0.20 produced no overshoots but also no big hits; game 16 is one game and does not refute the backtest, but the cost of under-pricing showed up clearly. calibrate.py: 40 priced lines, 50% overshot t, rms log error 0.40.
+
+## Game 12 (dry run) - 2026-11-21 16:23:59 UTC
+- status: **dry run, not submitted**, elapsed 7.7s, model `claude-opus-5-5`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 3, sum a = 798.05, sum b = 883.31
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 363.37 | 402.12 | 500.0 | 0.8933333333333333 | Floor cleaning, washing machine connection check, removal an | Escape of water from hose; cleaning, source check and skirting replacement are covered repair costs. [n=3, medians=[480.0, 500.0, 520.0]] calc: Approx. 5 h x 60 = 300 + skirting ~12 m material 80 + call-out 40 = 420 net x1.19 [ens base med 420.0, a/b 324.74/363.35] |
+| 2 | 434.68 | 481.19 | 450.0 | 0.9133333333333333 | Moisture measurement and drying of utility room and hallway  | Drying and moisture measurement covered under 7.1.7(b). [n=3, medians=[450.0, 450.0, 600.0]] calc: Measurement 2 h x 65 = 130 + dryer rental 7 days x 25 = 175 + call-out 45 = 350 net x1.19 [ens base med 665.0, a/b 519.73/579.32] |
+| 3 | 0.00 | 0.00 | 0 | 0.05 | Assessment and drying of small framed decorative print from  | Household contents not insured; furniture-store poster print is not an item of particular value. [n=3, medians=[0.0, 0.0, 0.0]] calc: Contents item, not of particular value; mass-produced print excluded from 5.2.6 [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 15 (dry run) - 2026-11-21 16:24:01 UTC
+- status: **dry run, not submitted**, elapsed 9.7s, model `claude-opus-5-5`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 7, sum a = 780.38, sum b = 916.55
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 336.29 | 400.59 | 600.0 | 0.85 | Speaker system (surge damaged) | Surge-damaged appliance covered under 2.3.3; standard-grade equivalent only (7.1.9). [n=3, medians=[500.0, 600.0, 750.0]] calc: Standard-grade speaker system replacement ~500 net x1.19 ≈ 600; within 5,000 appliance sub-limit [ens base med 420.0, a/b 277.73/332.72] |
+| 2 | 0.00 | 0.00 | 0 | 0.03666666666666667 | Shipping | Delivery of replacement property is not a repair cost. [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded under 7.1.8(b) [ens base med 0.0, a/b 0.0/0.0] |
+| 3 | 0.00 | 0.00 | 0 | 0.03666666666666667 | Installation | Fitting and setup of replacement property is excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded under 7.1.8(c) [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 444.09 | 515.96 | 700.0 | 0.85 | TV set | Surge-damaged TV covered, limited to standard-grade equivalent. [n=3, medians=[650.0, 700.0, 750.0]] calc: Current standard 55in TV ~600 net x1.19 ≈ 700; within sub-limit [ens base med 560.0, a/b 377.51/448.46] |
+| 5 | 0.00 | 0.00 | 0 | 0.05 | Property and liability damage to electronics | Liability-bundled arrangement charge excluded in its entirety. [n=3, medians=[0.0, 0.0, 0.0]] calc: Bundled liability/arrangement charge, not separately itemised; excluded under 3.1.4/3.1.5 [ens base med 0.0, a/b 0.0/0.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.03 | Property and liability damage to electronics - service order | Service order under an arrangement is not indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] calc: Order-placing charge excluded under 7.1.8(f) [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 0.00 | 0.00 | 0 | 0.05 | Vehicle costs | Attendance charge on an invoice with no indemnifiable work. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnifiable work on the invoice, so excluded under 7.1.8(d) [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 16 (dry run) - 2026-11-21 16:24:04 UTC
+- status: **dry run, not submitted**, elapsed 13.4s, model `claude-opus-5-5`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 16, sum a = 338.29, sum b = 382.93
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 26.75 | 32.82 | 42.0 | 0.92 | Filling valve (internal frost-burst fitting) | Frost-fractured internal fitting covered under 2.4.3(b)/7.1.9. [n=3, medians=[38.0, 42.0, 42.0]] calc: Filling valve ~35 EUR net x1.19 [ens base med 31.499999999999996, a/b 22.65/26.22] |
+| 2 | 11.18 | 13.83 | 18.0 | 0.88 | Connection hose | Connection element renewed with fractured fitting. [n=3, medians=[18.0, 18.0, 18.0]] calc: Hose ~15 EUR net x1.19 [ens base med 14.0, a/b 9.63/11.34] |
+| 3 | 166.43 | 180.92 | 232.0 | 0.9 | Senior installer hours | Labour for covered fitting renewal and leak location. [n=3, medians=[232.0, 232.0, 232.0]] calc: 3 h x 65 EUR = 195 net x1.19 [ens base med 175.0, a/b 144.55/157.13] |
+| 4 | 9.27 | 11.52 | 18.0 | 0.8333333333333334 | Auxiliary and cleaning material | Consumables actually used, 7.1.7(e). [n=3, medians=[15.0, 18.0, 18.0]] calc: Consumables ~15 EUR net x1.19 [ens base med 10.5, a/b 7.08/8.41] |
+| 5 | 32.18 | 39.11 | 48.0 | 0.87 | Vehicle costs | One attendance per undertaking indemnified. [n=3, medians=[48.0, 48.0, 48.0]] calc: One attendance 40 EUR net x1.19 [ens base med 35.0, a/b 26.12/29.68] |
+| 6 | 92.48 | 104.73 | 120.0 | 0.8933333333333333 | Thermal imaging camera (leak detection) | Leak location covered under 2.4.5/5.2.2. [n=3, medians=[119.0, 120.0, 143.0]] calc: Camera use ~120 EUR net x1.19, under 2,500 cap [ens base med 125.99999999999999, a/b 90.79/104.76] |
+| 7 | 0.00 | 0.00 | 0 | 0.03 | Facade water and frost damage | External surface frost/weathering excluded 3.1.4, 3.5. [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded freeze-thaw facade damage [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 0.00 | 0.00 | 0 | 0.03 | Loose plaster | Removal of failed render excluded 3.5(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 9 | 0.00 | 0.00 | 0 | 0.03 | Base plaster | Substrate re-forming excluded 3.5(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 10 | 0.00 | 0.00 | 0 | 0.026666666666666665 | Additional work | Further elevation work excluded 3.5(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 11 | 0.00 | 0.00 | 0 | 0.03 | Newly plastered substrate | Facade substrate excluded 3.5. [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 12 | 0.00 | 0.00 | 0 | 0.03 | Facade paint (4 coats) | Coats on excluded facade damage, 3.5(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 13 | 0.00 | 0.00 | 0 | 0.03 | Drying | Substrate drying excluded 3.5(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 14 | 0.00 | 0.00 | 0 | 0.03 | Priming | Priming excluded 3.5(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 15 | 0.00 | 0.00 | 0 | 0.03 | Painter hours | Labour on excluded work, 3.5(c)/7.1.11. [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 16 | 0.00 | 0.00 | 0 | 0.023333333333333334 | Flat rate | Lump sum on excluded work, 3.5(c)/7.1.8(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded [ens base med 0.0, a/b 0.0/0.0] |
