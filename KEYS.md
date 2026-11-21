@@ -4,5 +4,5 @@ One row per game, written automatically by `c2f.py` (and `get_key`). Use `./extr
 
 | game | key | fetched |
 |---|---|---|
-| 0 | `value-from-data` | 2026-11-21 13:07:42 UTC |
-| 1 | `Kqgq-_5Zwii4bWkF7_-g_Yqm62CpY-17hz_Fc4N4Efk` | 2026-11-21 13:07:42 UTC |
+| 0 | `value-from-data` | 2026-11-21 13:12:36 UTC |
+| 1 | `Kqgq-_5Zwii4bWkF7_-g_Yqm62CpY-17hz_Fc4N4Efk` | 2026-11-21 13:12:14 UTC |

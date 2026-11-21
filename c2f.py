@@ -38,7 +38,8 @@ if _env.exists():
             os.environ.setdefault(_k.strip(), _v.strip())
 
 BASE_URL = os.environ.get("C2F_BASE_URL", "https://c2f.public.quantco.cloud").rstrip("/")
-MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o")
+MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.5")
+REASONING_EFFORT = os.environ.get("C2F_EFFORT", "low")  # gpt-5*/o* only
 CASES_DIR = Path(os.environ.get("C2F_CASES_DIR", Path(__file__).parent / "cases"))
 LOG_DIR = Path(__file__).parent / "runs"
 LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole call
@@ -182,8 +183,13 @@ def ask_llm_once(case, temperature=0.0):
         b64 = base64.b64encode(img.read_bytes()).decode()
         mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
         content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}})
+    kw = {}
+    if MODEL.startswith(("gpt-5", "o1", "o3", "o4")):  # reasoning models: no temperature
+        kw["reasoning_effort"] = REASONING_EFFORT
+    else:
+        kw["temperature"] = temperature
     resp = client.chat.completions.create(
-        model=MODEL, temperature=temperature, response_format={"type": "json_object"},
+        model=MODEL, response_format={"type": "json_object"}, **kw,
         messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}])
     return json.loads(resp.choices[0].message.content)["items"]
 

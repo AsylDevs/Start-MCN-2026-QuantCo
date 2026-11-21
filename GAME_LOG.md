@@ -90,3 +90,25 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 - Note: game 1 was already submitted at 13:00:32 (a=2215.16, b=2257.28), which is close to the likely t.
 
 - **Note (13:08 UTC):** added KEYS.md (auto-recorded case keys) and `extract_latest.py` for teammates. Daemon restarted to pick up key recording.
+
+## Game 1 (dry run) - 2026-11-21 13:12:35 UTC
+- status: **dry run, not submitted**, elapsed 21.5s, model `gpt-5.5`, A_Q=0.30, B_Q=0.33
+- lines: 2, sum a = 604.58, sum b = 632.41
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 586.88 | 610.07 | 750.0 | 0.9166666666666666 | Surge-damaged home electronics (speaker system and TV set),  | Overvoltage-damaged appliances covered, but missing surge protection halves indemnity; standard-grade equivalents only. [n=3, medians=[650.0, 750.0, 900.0]] |
+| 2 | 17.70 | 22.34 | 79.0 | 0.4 | Diagnostic surge-failure report and technician call-out, 3 p | Diagnostic/report and safety check are not repair costs; call-out tied to non-indemnifiable work. [n=3, medians=[0.0, 79.0, 140.0]] |
+
+## Game 0 (dry run) - 2026-11-21 13:12:49 UTC
+- status: **dry run, not submitted**, elapsed 13.9s, model `gpt-5.5`, A_Q=0.30, B_Q=0.33
+- lines: 4, sum a = 664.57, sum b = 684.13
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 191.49 | 196.12 | 220.0 | 0.98 | Leak detection and opening of the bathroom wall next to the  | Leak location and opening wall are insured; 2 hours plausible for exposed bathroom pipe. [n=3, medians=[190.0, 220.0, 220.0]] |
+| 2 | 207.30 | 212.60 | 240.0 | 0.98 | Replacement of split copper supply pipe section, 15 mm, incl | Repair of fractured supply pipe is insured and matches reported split copper pipe. [n=3, medians=[180.0, 240.0, 250.0]] |
+| 3 | 265.78 | 275.41 | 330.0 | 0.95 | Closing the wall opening, re-plastering and re-tiling approx | Restoring opened, water-damaged wall and tiles to prior condition is covered; small-job minimum applies. [n=3, medians=[220.0, 330.0, 330.0]] |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Annual service and descaling of the gas boiler in the hallwa | Boiler service/descaling is excluded maintenance and unrelated to bathroom pipe leak. [n=3, medians=[0.0, 0.0, 0.0]] |
+
+- **Note (13:12 UTC): model changed gpt-4o -> gpt-5.5** (`OPENAI_MODEL`, reasoning effort `C2F_EFFORT`=low; temperature is omitted for reasoning models). Dry runs: game 1 took 21.5s, game 0 took 13.9s (4o took 3-4s), inside the 40s LLM timeout. gpt-5.5 applies the 50% missing-surge-protection rule (game 1 line 1 median 750, a=586.88, b=610.07) but prices very differently from 4o: game 0 pipe repair median 240 (4o: 75), re-plaster 330 (4o: 150), leak detection 220 (4o: 150). Game 1 line 2 is now noisy (medians 0/79/140, p_ok 0.4, a=17.70, b=22.34) where 4o said 0. Which model is closer to the true t is unknown; compare against leaderboard results.
