@@ -994,6 +994,8 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 ## Game 20 (dry run) - 2026-11-21 17:50:29 UTC
 - status: **FAILED**, elapsed 1.3s, model `claude-opus-5-5`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 1.00, small-b x1.30), calib k_a=1.000 k_b=1.000
 - error: `RuntimeError('all LLM samples failed: AuthenticationError("Error code: 401 - {\'type\': \'error\', \'error\': {\'type\': \'authentication_error\', \'message\': \'Invalid bearer token\'}, \'request_id\': \'req_011ChGVmRaiFUY8Hovf1NbAV\'}")')`
+- **Result (game 23, run by the VM; alpha-only from our own rows):** net +103 (leaderboard). 5th overall, 16,488 (404 102,151). 13 lines: lines 1-8 zero (all excluded), lines 9-13 priced small (a about 34 / 29 / 9 / 36 / 54). Income 1,644, paid 1,541.
+  - Line 10: our a about 29 was accepted by 10 of 11, but we rejected 10 of 11 incoming rival bills of 43-100 and paid 1,088 (b too low again). Lines 12 and 13 paid 212 and 178. The VM's own game log is not in this repo, so the model, k_a/k_b and a/b per line were not checked.
 
 ## Game 22 - result note added by hand (2026-11-21 17:51 UTC)
 - status: **run on the GCP VM**; its auto entry (a/b per line) lives in /opt/c2f/GAME_LOG.md and still needs to be pulled into the repo (hard rule). This note is reconstructed from alpha's own transactions only.
