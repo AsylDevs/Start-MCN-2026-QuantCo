@@ -1554,3 +1554,22 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 ## Game 36 (dry run) - 2026-11-21 20:54:07 UTC
 - status: **FAILED**, elapsed 0.0s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
 - error: `ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\'c2f.public.quantco.cloud\', port=443): Max retries exceeded with url: /api/games/36/key (Caused by NameResolutionError("HTTPSConnection(host=\'c2f.public.quantco.cloud\', port=443): Failed to resolve \'c2f.public.quantco.cloud\' ([Errno 8] no`
+
+## Game 37 - 2026-11-21 21:00:07 UTC
+- status: **PHASE-1 fast submit 2 lines (1 sample; overwritten by final)**, elapsed 6.4s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- lines: 2, sum a = 0.00, sum b = 0.00
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Clothing and jewellery stolen from the car | Clothing and jewellery are personal property; theft and property away from the insured location are excluded. calc: 1 pcs × €0.00 net × 1.19 = €0.00 gross; personal property and third-party theft excluded. [super p_cov=0.00 -> 0] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | The car is a conveyance, and vehicle acquisition, use, repair, recovery and related costs are excluded. calc: 1 pcs × €0.00 net × 1.19 = €0.00 gross; conveyance-related expenditure is expressly excluded. [super p_cov=0.00 -> 0] |
+
+## Game 37 - 2026-11-21 21:00:10 UTC
+- status: **submitted 2 lines**, elapsed 9.1s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- shadow limits: service-v1 {}
+- lines: 2, sum a = 0.00, sum b = 0.00
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Clothing and jewellery stolen from the car | Buildings policy excludes theft (2.1, 3.1.4), personal belongings (4.3d), and off-site items in vehicles (4.3f, 4.5). calc: Not covered: 0 EUR. [super p_cov=0.00 -> 0] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Conveyances, vehicle repairs, and vehicle-related costs are excluded under 1.3, 3.1.4, 4.3e, and 5.2.5. calc: Not covered: 0 EUR. [super p_cov=0.00 -> 0] |

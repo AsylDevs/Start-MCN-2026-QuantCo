@@ -1174,3 +1174,13 @@ assumptions and the treatment of hidden bills are in bench/README.md.
 
 ## Game 36 (dry run) - auto decisions 20:54:07 UTC
 - settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: FAILED: ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\'c2f.public.quantco.cloud\', port=443): Max retries exceeded wi
+
+## Game 37 - auto decisions 21:00:07 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Clothing and jewellery stolen from the car): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 2 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 37 - auto decisions 21:00:10 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: submitted 2 lines
+- line 1 (Clothing and jewellery stolen from the car): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 2 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
