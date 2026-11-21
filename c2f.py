@@ -641,6 +641,11 @@ _DEVICE = _re.compile(os.environ.get("C2F_DEVICE_RE", r"laptop|notebook"), _re.I
 
 K_DISPOSAL = float(os.environ.get("C2F_K_DISPOSAL", "1.0"))  # extra multiplier on disposal/clearance/haulage lines
 _DISPOSAL = _re.compile(os.environ.get("C2F_DISPOSAL_RE", r"dispos|clearance|clear[- ]?away|haul|waste|debris|rubble|removal of"), _re.I)
+# Type-level floor (alpha-only bounds, pooled across cases, no per-case lookup): inspection / leak detection / assessment
+# / measurement / diagnostic lines came out t >= 1.5-4x our a in games 12, 20, 21, 23, 26. Multiplies on top of K.
+K_INSPECT = float(os.environ.get("C2F_K_INSPECT", "1.5"))
+_INSPECT_NOT = _re.compile(os.environ.get("C2F_INSPECT_NOT_RE", r"repair|replac|supply|install"), _re.I)  # mixed work lines are not inspection lines
+_INSPECT = _re.compile(os.environ.get("C2F_INSPECT_RE", r"inspect|leak detect|detection|assessment|\bmeasurement|diagnos|call-out|pinpoint"), _re.I)
 K_OTHER_BASE = float(os.environ.get("C2F_K_OTHER_BASE", "1.0" if MODEL.startswith("claude") else "0.85"))  # ensemble: K on base-prompt lines (as deployed)
 
 
@@ -650,6 +655,8 @@ def _bias(it):
     k = K_DEVICE if _DEVICE.search(desc) else k_other
     if _DISPOSAL.search(desc) and not _DEVICE.search(desc):
         k = K_DISPOSAL if K_DISPOSAL != 1.0 else k
+    if _INSPECT.search(desc) and not _INSPECT_NOT.search(desc) and not _DEVICE.search(desc):
+        k *= K_INSPECT
     if k == 1.0:
         return it
     it = dict(it)
@@ -821,7 +828,7 @@ def run_cfg():
     return {"model": MODEL, "effort": REASONING_EFFORT, "a_q": A_QUANTILE, "b_q": B_QUANTILE, "split": SPLIT,
             "sigma_floor": SIGMA_FLOOR, "a_mode": A_MODE, "samples": N_SAMPLES, "b_q_large": B_Q_LARGE,
             "large_eur": LARGE_EUR, "rnd": RND, "rnd_mode": RND_MODE, "k_other": K_OTHER, "k_other_base": K_OTHER_BASE,
-            "k_device": K_DEVICE, "rnd_small_b_mult": RND_SMALL_B_MULT, "temp": SAMPLE_TEMP}
+            "k_device": K_DEVICE, "k_inspect": K_INSPECT, "rnd_small_b_mult": RND_SMALL_B_MULT, "temp": SAMPLE_TEMP}
 
 
 def load_calib():
