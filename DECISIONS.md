@@ -310,3 +310,71 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - Fresh-sample check (new LLM calls for both arms): ensemble +47.6k / +49.3k / +44.3k vs fresh deployed +41.2k / +44.5k / +38.9k; 0/19 overshoots; old proxy mid +60.3k vs +46.7k. Latency 20-23 s per game with 6 parallel calls (3 per prompt).
 - Change: `C2F_RND=1` now runs the ensemble by default (`C2F_RND_MODE=itemise` = itemise only). Each prompt is priced as validated (base: K_OTHER_BASE 0.7; itemise: K 1.0 + small-line b guard), then a and b are the geometric mean per line; either prompt excluding a line zeroes it. Still opt-in, not deployed.
 - Caveats: 19 priced lines; the itemise device sentence and K 0.7 were written after seeing these games; the ensemble was picked from 4 hybrids (mild selection). The EV model holds opponents' accept counts fixed and places unknown rival bills at 1.25 x our live b.
+
+## Game 11 (dry run) - auto decisions 15:35:39 UTC
+- settings: model `gpt-6-luna` (split=0, classify `gpt-6-luna`, price `gpt-6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: FAILED: RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not sup
+
+## Game 10 (dry run) - auto decisions 15:35:39 UTC
+- settings: model `gpt-6-luna` (split=0, classify `gpt-6-luna`, price `gpt-6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: FAILED: RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not sup
+
+## Game 11 (dry run) - auto decisions 15:35:41 UTC
+- settings: model `gpt-6-sol` (split=0, classify `gpt-6-sol`, price `gpt-6-sol`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: FAILED: RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not sup
+
+## Game 10 (dry run) - auto decisions 15:35:43 UTC
+- settings: model `gpt-6-sol` (split=0, classify `gpt-6-sol`, price `gpt-6-sol`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: FAILED: RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not sup
+
+## Game 12 (dry run) - auto decisions 15:35:46 UTC
+- settings: model `gpt-6-luna` (split=0, classify `gpt-6-luna`, price `gpt-6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: FAILED: RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not sup
+
+## Game 12 (dry run) - auto decisions 15:35:46 UTC
+- settings: model `gpt-6-sol` (split=0, classify `gpt-6-sol`, price `gpt-6-sol`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: FAILED: RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not sup
+
+## Game 11 (dry run) - auto decisions 15:35:56 UTC
+- settings: model `gpt-5.6-terra` (split=0, classify `gpt-5.6-terra`, price `gpt-5.6-terra`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: dry run, not submitted
+- line 1 (Made-to-measure replacement glass pane): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 2 (Hole drilling): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Installation of the new glass into the frame): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (Disposal of broken glass): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 5 (Repair of dented solid-wood side table (knock): priced a=195.08 b=213.00; model median 264.8, p_ok 0.94
+- line 6 (Touch-up of pre-existing scratches on a secon): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Vehicle costs): priced a=35.82 b=42.70; model median 53.55, p_ok 0.92
+- line 8 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 9 (Administrative flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 10 (dry run) - auto decisions 15:35:57 UTC
+- settings: model `gpt-5.6-terra` (split=0, classify `gpt-5.6-terra`, price `gpt-5.6-terra`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: dry run, not submitted
+- line 1 (Disposal of storm debris from the damaged she): priced a=334.94 b=360.91; model median 339.15, p_ok 0.9466666666666667
+- line 2 (Disposal of ground material from the churned-): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+
+## Game 10 (dry run) - auto decisions 15:35:58 UTC
+- settings: model `gpt-5.6-sol` (split=0, classify `gpt-5.6-sol`, price `gpt-5.6-sol`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: dry run, not submitted
+- line 1 (Disposal of shed debris, tree green waste and): priced a=262.09 b=282.14; model median 220.15, p_ok 0.98
+- line 2 (Disposal of excavated soil, sieved topsoil an): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+
+## Game 12 (dry run) - auto decisions 15:35:59 UTC
+- settings: model `gpt-5.6-sol` (split=0, classify `gpt-5.6-sol`, price `gpt-5.6-sol`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: dry run, not submitted
+- line 1 (Floor cleaning, connection check, and replace): priced a=656.77 b=717.69; model median 750.0, p_ok 0.95
+- line 2 (Moisture measurement and drying of utility-ro): priced a=598.21 b=650.40; model median 559.0, p_ok 0.95
+- line 3 (Assessment and drying of one small framed dec): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.31
+
+## Game 12 (dry run) - auto decisions 15:36:00 UTC
+- settings: model `gpt-5.6-terra` (split=0, classify `gpt-5.6-terra`, price `gpt-5.6-terra`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: dry run, not submitted
+- line 1 (Floor cleaning, washing machine connection ch): priced a=411.50 b=445.67; model median 452.2, p_ok 0.9566666666666667
+- line 2 (Moisture measurement and drying of the utilit): priced a=354.41 b=384.86; model median 339.15, p_ok 0.9533333333333333
+- line 3 (Assessment and drying of a small framed decor): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 11 (dry run) - auto decisions 15:36:05 UTC
+- settings: model `gpt-5.6-sol` (split=0, classify `gpt-5.6-sol`, price `gpt-5.6-sol`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: dry run, not submitted
+- line 1 (Made-to-measure replacement glass pane): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 2 (Hole drilling): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 3 (Installation of the new glass into the frame): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 4 (Disposal of broken glass): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 5 (Repair of dented solid-wood side table): priced a=169.39 b=183.51; model median 178.5, p_ok 0.9633333333333333
+- line 6 (Touch-up of pre-existing scratches on a secon): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Vehicle costs): priced a=35.65 b=42.58; model median 47.6, p_ok 0.9466666666666667
+- line 8 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 9 (Administrative flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Manual decision - merge PR #4, enable RND ensemble, model gpt-5.6-terra - 2026-11-21 15:37 UTC
+- Merged PR #4 (rnd-pricing-crazy) into navneet-pipeline (conflicts in c2f.py/DECISIONS.md/llm_cache resolved: kept Claude provider + disposal knob + RND `prompt` arg and `_src` K logic). `C2F_RND` default now 1 (ensemble of base + itemise prompts, geometric mean). Why: user asked to merge and run it. Earlier note: my 3-game dry check was mixed, so this is a bet, not a proven gain.
+- Model changed gpt-5.6-luna -> gpt-5.6-terra (user asked for terra or sol, whichever is better). Dry runs with RND=1 vs leaderboard t-bounds: terra g12 a=411/354 (t 423-514 / 605-680: safe, underpriced), g10 335 (t 157-218: overshoot), g11 195 (ok); sol g12 657/598 (line 1 overshoot, line 2 near-perfect), g10 262 (overshoot), g11 169; luna g12 493/382, g10 511. Terra overshoots least; sol hotter (more total losses). gpt-6-* models reject `temperature` (400) so were not tested.

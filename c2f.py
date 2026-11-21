@@ -38,7 +38,7 @@ if _env.exists():
             os.environ.setdefault(_k.strip(), _v.strip())
 
 BASE_URL = os.environ.get("C2F_BASE_URL", "https://c2f.public.quantco.cloud").rstrip("/")
-MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.6-luna")  # claude-* models (e.g. claude-opus-5-5) go through _claude_json
+MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.6-terra")  # claude-* models (e.g. claude-opus-5-5) go through _claude_json
 REASONING_EFFORT = os.environ.get("C2F_EFFORT", "low")  # gpt-5*/o* only
 CASES_DIR = Path(os.environ.get("C2F_CASES_DIR", Path(__file__).parent / "cases"))
 LOG_DIR = Path(__file__).parent / "runs"
@@ -86,7 +86,7 @@ Include EVERY invoice line, in order.
 # instead of building it from quantity, scope and an hourly rate. The block forces a build-up before the numbers.
 # Because it removes the bias at the source, RND turns the post-game-8 K_OTHER=0.7 multiplier off by default
 # (otherwise the same bias is corrected twice).
-RND = os.environ.get("C2F_RND", "0") != "0"
+RND = os.environ.get("C2F_RND", "1") != "0"
 ITEMISE_BLOCK = """PRICING METHOD (apply to every covered line before you give numbers):
 1. Scope: price only the operation and material the line names, for the quantity on the invoice ('pcs' = units of that line, 'flat rate' = one job). Do not add work the line does not name. A line naming two operations (e.g. a repair including leak detection) is one visit by one tradesperson: price the combined job, not two standalone jobs each with its own call-out.
 2. Build-up: write it in "calc" BEFORE the numbers: quantity x unit rate, or labour hours x hourly rate + materials, net, then x 1.19. German reference (net): skilled trade labour 55-75 EUR/h; small domestic repairs take 1-3 h; one attendance/vehicle/call-out charge is a flat 30-50 EUR. Disposal is charged by volume or weight at recycling-yard gate fees (tens of EUR per m3 of timber or green waste; a single glass pane costs a few euros to deposit).

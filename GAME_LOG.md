@@ -443,3 +443,97 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 - Game 11: line 5 a=198.75 vs live 203.94, same as live.
 - Game 10: line 1 a=510.59 vs live 495.21; t in [157,218), so still a 2.5x overshoot, no improvement.
 - Verdict: mixed, not clearly better out of sample; ~2x LLM calls; PR is CONFLICTING with main. Not adopted for game 13.
+
+## Game 11 (dry run) - 2026-11-21 15:35:39 UTC
+- status: **FAILED**, elapsed 13.9s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- error: `RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not support 0.0 with this model. Only the default (1) value is supported.")')`
+
+## Game 10 (dry run) - 2026-11-21 15:35:39 UTC
+- status: **FAILED**, elapsed 13.9s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- error: `RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not support 0.5 with this model. Only the default (1) value is supported.")')`
+
+## Game 11 (dry run) - 2026-11-21 15:35:41 UTC
+- status: **FAILED**, elapsed 15.9s, model `gpt-6-sol`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- error: `RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not support 0.0 with this model. Only the default (1) value is supported.")')`
+
+## Game 10 (dry run) - 2026-11-21 15:35:43 UTC
+- status: **FAILED**, elapsed 17.6s, model `gpt-6-sol`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- error: `RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not support 0.0 with this model. Only the default (1) value is supported.")')`
+
+## Game 12 (dry run) - 2026-11-21 15:35:46 UTC
+- status: **FAILED**, elapsed 20.0s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- error: `RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not support 0.5 with this model. Only the default (1) value is supported.")')`
+
+## Game 12 (dry run) - 2026-11-21 15:35:46 UTC
+- status: **FAILED**, elapsed 20.1s, model `gpt-6-sol`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- error: `RuntimeError('all LLM samples failed: BadRequestError("Error code: 400 - Unsupported value: \'temperature\' does not support 0.0 with this model. Only the default (1) value is supported.")')`
+
+## Game 11 (dry run) - 2026-11-21 15:35:56 UTC
+- status: **dry run, not submitted**, elapsed 30.5s, model `gpt-5.6-terra`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 9, sum a = 230.90, sum b = 255.70
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Made-to-measure replacement glass pane | Pane cracked in fall, but glazing needs the optional peril; no agreed option is shown. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: cabinet glazing is excluded from accidental-damage cover without agreed glazing option. [ens base med 0.0, a/b 0.0/0.0] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Hole drilling | Plausibly needed for refitting, but follows the non-covered glazing principal item. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: preparatory drilling is glazing work ancillary to excluded pane replacement. [ens base med 0.0, a/b 0.0/0.0] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Installation of the new glass into the frame | Related installation work, but glass breakage is outside accidental damage without glazing cover. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: fitting and sealing replacement pane is excluded glazing work. [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Disposal of broken glass | Broken glass arose from the incident, but its disposal follows the non-covered glazing item. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: disposal follows excluded broken glazing replacement. [ens base med 0.0, a/b 0.0/0.0] |
+| 5 | 195.08 | 213.00 | 264.8 | 0.94 | Repair of dented solid-wood side table (knocked over in the  | Photo and description support a fall-related dent; local solid-wood dent repair is necessary repair work. [n=3, medians=[229.08, 264.8, 267.8]] calc: 2.5 h × EUR 65 + EUR 30 wood/finish materials = EUR 192.50 net × 1.19. [ens base med 210.0, a/b 169.41/187.19] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Touch-up of pre-existing scratches on a second cabinet (pres | Expressly pre-existing and on a different cabinet; not loss damage. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: admitted pre-existing scratches on an unaffected second cabinet. [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 35.82 | 42.70 | 53.55 | 0.92 | Vehicle costs | One attendance is payable because the contractor performed the covered side-table repair. [n=3, medians=[47.6, 53.55, 53.6]] calc: One covered-work attendance/vehicle charge: EUR 45 net × 1.19. [ens base med 35.0, a/b 28.61/31.27] |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs – return visit | Policy permits one attendance only; no advance approval for a return visit is stated. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: second attendance for same undertaking and event lacks advance insurer approval. [ens base med 0.0, a/b 0.0/0.0] |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Administrative flat rate | Expressly excluded business-operation and administrative charge under 7.1.8(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: administrative/processing flat rate is not a repair or replacement cost. [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 10 (dry run) - 2026-11-21 15:35:57 UTC
+- status: **dry run, not submitted**, elapsed 31.6s, model `gpt-5.6-terra`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 2, sum a = 334.94, sum b = 360.91
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 334.94 | 360.91 | 339.15 | 0.9466666666666667 | Disposal of storm debris from the damaged shed and the felle | Storm debris and sub-1m³ root ball are insured material arising; one shared haulage charge allowed. [n=3, medians=[220.0, 339.15, 958.0]] calc: 4 disposal units × €190 net + one €45 haulage net, ×1.19 [ens base med 454.99999999999994, a/b 388.34/418.34] |
+| 2 | 0.00 | 0.00 | 0 | 0.01 | Disposal of ground material from the churned-up area (excava | Ground material is excluded unless ancillary to reinstatement with the ground made good in the same work. [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded standalone ground-material disposal; no reinstatement or making-good work described. [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 10 (dry run) - 2026-11-21 15:35:58 UTC
+- status: **dry run, not submitted**, elapsed 32.7s, model `gpt-5.6-sol`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 2, sum a = 262.09, sum b = 282.14
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 262.09 | 282.14 | 220.15 | 0.98 | Disposal of shed debris, tree green waste and root ball unde | Storm-created shed and vegetal debris, including root mass under 1 m³, is indemnifiable. [n=3, medians=[214.2, 220.15, 273.7]] calc: 4 disposal units × €35 net + one €45 net haulage = €185 net × 1.19 [ens base med 420.0, a/b 359.46/388.32] |
+| 2 | 0.00 | 0.00 | 0 | 0.01 | Disposal of excavated soil, sieved topsoil and displaced pav | Ground-material disposal alone is excluded without necessary reinstatement and making good under 5.2.2. [n=3, medians=[0.0, 0.0, 0.0]] calc: Standalone disposal of ground material excluded; no insured reinstatement or associated making-good stated. [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 12 (dry run) - 2026-11-21 15:35:59 UTC
+- status: **dry run, not submitted**, elapsed 33.6s, model `gpt-5.6-sol`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 3, sum a = 1254.98, sum b = 1368.09
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 656.77 | 717.69 | 750.0 | 0.95 | Floor cleaning, connection check, and replacement of damaged | Affected-surface cleaning, source investigation and replacement of damaged building components are insured repair work. [n=3, medians=[630.7, 750.0, 773.5]] calc: 7 h × €70 + €100 skirting/consumables + €40 call-out = €630 net × 1.19 [ens base med 840.0, a/b 689.55/756.13] |
+| 2 | 598.21 | 650.40 | 559.0 | 0.95 | Moisture measurement and drying of utility-room and hallway  | Measurement and drying of both water-affected rooms are necessary insured preparatory measures. [n=3, medians=[511.7, 559.0, 565.25]] calc: 4 h × €70 + €150 drying-unit hire + €40 call-out = €470 net × 1.19 [ens base med 909.9999999999999, a/b 753.18/824.88] |
+| 3 | 0.00 | 0.00 | 0 | 0.31 | Assessment and drying of one small framed decorative hallway | Moisture-related, but ordinary decorative contents do not qualify for the special conservation-cost extension. [n=3, medians=[0.0, 0.0, 190.4]] calc: €0; ordinary furniture-store poster and frame are uninsured household contents, not an individual item of particular val [ens base med 133.0, a/b 103.63/115.56] |
+
+## Game 12 (dry run) - 2026-11-21 15:36:00 UTC
+- status: **dry run, not submitted**, elapsed 34.5s, model `gpt-5.6-terra`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 3, sum a = 765.91, sum b = 830.53
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 411.50 | 445.67 | 452.2 | 0.9566666666666667 | Floor cleaning, washing machine connection check, and remova | Escape from washing-machine hose; affected floors and skirting shown/described. One call-out; connection check is necessary source investigation. [n=3, medians=[402.0, 452.2, 452.2]] calc: 4 h × €65 + €80 skirting/materials + €40 call-out = €380 net × 1.19 [ens base med 525.0, a/b 437.02/476.34] |
+| 2 | 354.41 | 384.86 | 339.15 | 0.9533333333333333 | Moisture measurement and drying of the utility room and hall | Necessary moisture measurement and drying of the two water-affected rooms; drying equipment and skilled labour are expressly covered ancillary work. [n=3, medians=[321.0, 339.15, 410.55]] calc: 2 h × €65 + €40 call-out + drying unit €115 = €285 net × 1.19 [ens base med 525.0, a/b 433.07/474.3] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Assessment and drying of a small framed decorative print fro | Moisture exposure is plausible, but the print is movable household contents, not insured building property or a qualifying particular-value item. [n=3, medians=[0.0, 0.0, 0.0]] calc: Uninsured household decorative print; policy payout €0. [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 11 (dry run) - 2026-11-21 15:36:05 UTC
+- status: **dry run, not submitted**, elapsed 39.7s, model `gpt-5.6-sol`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 9, sum a = 205.04, sum b = 226.09
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Made-to-measure replacement glass pane | Cracked pane is related, but optional glazing cover is not evidenced in the schedule. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 pane; glazing peril not shown as agreed, so payable fair value €0. [ens base med 0.0, a/b 0.0/0.0] |
+| 2 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Hole drilling | Related preparatory glazing work, expressly excluded when optional glazing peril is not agreed. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 drilling operation; ancillary glazing work follows excluded replacement pane, payable €0. [ens base med 0.0, a/b 0.0/0.0] |
+| 3 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Installation of the new glass into the frame | Installation is related but excluded with the cabinet pane under sections 3.5 and 7.1.11. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 installation; fitting is ancillary glazing work and follows the non-covered pane, payable €0. [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Disposal of broken glass | Broken-glass disposal is related but expressly follows the excluded glazing work. [n=3, medians=[0.0, 0.0, 0.0]] calc: 1 pane disposal; disposal follows the non-covered glazing principal item, payable €0. [ens base med 0.0, a/b 0.0/0.0] |
+| 5 | 169.39 | 183.51 | 178.5 | 0.9633333333333333 | Repair of dented solid-wood side table | The fall suddenly dented insured household furniture; localized joinery repair is reasonable. [n=3, medians=[172.55, 178.5, 217.18]] calc: 2 h × €65 + €20 materials = €150 net; ×1.19 = €178.50 gross. [ens base med 224.0, a/b 186.88/204.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Touch-up of pre-existing scratches on a second cabinet | Scratches pre-dated the incident and treatment is expressly excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: Pre-existing scratch treatment is excluded; payable fair value €0. [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 35.65 | 42.58 | 47.6 | 0.9466666666666667 | Vehicle costs | One attendance is payable because covered table repair occurred during the contractor’s visit. [n=3, medians=[47.6, 47.6, 47.6]] calc: One permitted attendance at €40 net ×1.19 = €47.60 gross. [ens base med 38.5, a/b 31.34/34.4] |
+| 8 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Vehicle costs – return visit | Return attendance is not indemnified without advance insurer agreement. [n=3, medians=[0.0, 0.0, 0.0]] calc: Second attendance by same contractor; no prior insurer approval stated, payable €0. [ens base med 0.0, a/b 0.0/0.0] |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Administrative flat rate | General administrative and processing charges are not repair or replacement costs. [n=3, medians=[0.0, 0.0, 0.0]] calc: Administrative surcharge is expressly non-indemnifiable under 7.1.8(b); payable €0. [ens base med 0.0, a/b 0.0/0.0] |

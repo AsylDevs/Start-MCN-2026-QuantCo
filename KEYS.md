@@ -4,8 +4,6 @@ One row per game, written automatically by `c2f.py` (and `get_key`). Use `./extr
 
 | game | key | fetched |
 |---|---|---|
-| 0 | `value-from-data` | 2026-11-21 15:08:56 UTC |
-| 1 | `Kqgq-_5Zwii4bWkF7_-g_Yqm62CpY-17hz_Fc4N4Efk` | 2026-11-21 13:23:25 UTC |
 | 2 | `_ldrc_XYPmdTykwUWKRMGU_QV8HB6RVJHcDl7OO6A30` | 2026-11-21 13:13:21 UTC |
 | 3 | `U7JaoM05e6CB_URXQF_Wqlz7Qt6ohcUcFZPxTQmSekg` | 2026-11-21 13:37:27 UTC |
 | 4 | `9q9hLd6nFv6CW_AewD7WIWEXWJsjc4PupDNGZNqlZsc` | 2026-11-21 13:45:35 UTC |
@@ -14,6 +12,6 @@ One row per game, written automatically by `c2f.py` (and `get_key`). Use `./extr
 | 7 | `Sz0IcBs2j09F937o9kPWYYluBqf77Zc1uk58NbIKzz4` | 2026-11-21 14:26:23 UTC |
 | 8 | `Eq2qrKRMVPerjkDhKDpjA6X7MqkWZbgtv0d5NdOMWjM` | 2026-11-21 14:33:22 UTC |
 | 9 | `LBlioEw5v1Ynp11avpJpZg4u36W1otbFRXoOGe89pxk` | 2026-11-21 14:46:41 UTC |
-| 10 | `wc6rfSSflKPh2Th9GMNK2xCs_gghKlLhBhylES-ZTGY` | 2026-11-21 15:09:24 UTC |
-| 11 | `C8oHIvIcDaLVrRqi5HWywH0Fj7h-ZMHmlogJQfJTjYU` | 2026-11-21 15:13:21 UTC |
-| 12 | `gGlnGByVvbCAaQ8iKI-BCMspB9TjLDtVUy4A1yeD2YQ` | 2026-11-21 15:26:40 UTC |
+| 10 | `wc6rfSSflKPh2Th9GMNK2xCs_gghKlLhBhylES-ZTGY` | 2026-11-21 15:35:26 UTC |
+| 11 | `C8oHIvIcDaLVrRqi5HWywH0Fj7h-ZMHmlogJQfJTjYU` | 2026-11-21 15:35:26 UTC |
+| 12 | `gGlnGByVvbCAaQ8iKI-BCMspB9TjLDtVUy4A1yeD2YQ` | 2026-11-21 15:35:26 UTC |
