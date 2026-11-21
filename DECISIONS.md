@@ -110,3 +110,7 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Sonnet 5.5 test - 2026-11-21 14:16 UTC
 - Added `C2F_MODELS` (per-sample model list, e.g. `gpt-5.6-luna,gpt-5.6-luna,claude-sonnet-5-5`) and a Claude provider in c2f.py (plain HTTP, ANTHROPIC_API_KEY in gitignored .env; photos > 3 MB are downscaled because the API caps images at 10 MB). Backtest on games 1-6 (mid proxy EUR vs deployed luna x3 at 0.30/0.40): Sonnet x3 -12,507 (low end 21.3k vs 38.2k; penalties 3,562 vs 1,149), luna x2 + Sonnet x1 -6,718 (penalties 4,102). Not deployed. An earlier "worth switching" mixed result was an artefact (Sonnet calls failed on a >10 MB image, so it was luna x2 with fresh samples).
+
+## Infra decisions - 2026-11-21 (logged late, found in rules audit 14:20 UTC)
+- 14:10 UTC `switch.py` was run once before the quantile edit had applied (macOS sed failed), so the daemon was restarted twice (14:10:03 and 14:10:23) with watchdog respawns within 3s; no game window was open. Second restart carried the 0.30/0.40 config. `switch.py` now polls up to 20s for the respawn.
+- 14:14 `ANTHROPIC_API_KEY` stored in gitignored `.env`; `pillow` installed in `.venv` (downscales photos > 3 MB for the Claude API). Watchdog (`watchdog.sh`) supervises the daemon.
