@@ -750,8 +750,11 @@ def analyse(root, on_first=None, deadline=47):
     case = load_case(root)
     cb = (lambda items: on_first(price_items(items))) if on_first else None
     subs = price_items(ask_llm(case, cb, deadline))
-    from service_shadow import annotate
-    annotate(subs, case["invoice"])
+    try:  # shadow logging must never be able to break a live submission
+        from service_shadow import annotate
+        annotate(subs, case["invoice"])
+    except Exception as e:
+        print(f"service_shadow skipped: {e!r}")
     n = invoice_line_count(case["invoice"])
     got = sorted(s["index"] for s in subs)
     if n and got != list(range(1, n + 1)):
