@@ -815,3 +815,35 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 13 | 0.00 | 0.00 | 0 | 0.06666666666666667 | Wiring safety check of distribution board | Unaffected building part; not repair cost. [n=3, medians=[0.0, 0.0, 0.0]] calc: general check of unaffected component [ens base med 62.99999999999999, a/b 0.0/0.0] |
 | 14 | 0.00 | 0.00 | 0 | 0.006666666666666667 | Administrative and claim-processing fee | Admin/handling excluded under 7.1.8(e)/(f). [n=3, medians=[0.0, 0.0, 0.0]] calc: admin charge excluded [ens base med 0.0, a/b 0.0/0.0] |
 | 15 | 0.00 | 0.00 | 0 | 0.24333333333333332 | Vehicle costs | Underlying invoice work not indemnifiable, so attendance not payable. [n=3, medians=[0.0, 0.0, 24.0]] calc: one call-out ~40 x 1.19 = 48 if underlying work indemnifiable [ens base med 31.499999999999996, a/b 22.26/25.91] |
+
+## Game 18 - 2026-11-21 16:46:46 UTC
+- status: **PHASE-1 fast submit 7 lines (1 sample; overwritten by final)**, elapsed 6.1s, model `claude-sonnet-5-5`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 7, sum a = 770.45, sum b = 864.57
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 109.19 | 126.88 | 154.0 | 0.85 | Copper pipe repair – fittings, pipe section, consumables (fl | Failed heating pipe joint; fracture damage covered, materials for 1 m pipe and fittings are repair costs. |
+| 2 | 585.52 | 646.65 | 735.0 | 0.85 | Labour – service technician and helper (flat) | About 1.5 days technician plus partial helper; customary hourly rates incl. VAT. |
+| 3 | 26.30 | 32.27 | 42.0 | 0.8 | Pipe re-insulation rock wool, 6 pcs | Re-insulating the repaired section is part of reinstatement; 6 pieces seems plausible for 1 m. |
+| 4 | 29.33 | 34.31 | 42.0 | 0.85 | Vehicle costs | One call-out charge per contractor is indemnified under 7.1.7(f). |
+| 5 | 20.11 | 24.46 | 31.499999999999996 | 0.8 | Construction waste disposal | Disposal of removed old pipe and insulation is covered (7.1.7(a)). |
+| 6 | 0.00 | 0.00 | 0 | 0.03 | Processing flat fee | General administrative or handling charge is excluded under 7.1.8(b). |
+| 7 | 0.00 | 0.00 | 0 | 0.12 | Tile cleaning, disinfection and coating, 5 hrs | Cleaning, disinfection and coating are general upkeep or improvement. Tiles were not physically damaged (7.1.8(a)). |
+
+## Game 18 - 2026-11-21 16:46:48 UTC
+- status: **submitted 7 lines**, elapsed 8.0s, model `claude-sonnet-5-5`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 7, sum a = 910.59, sum b = 1024.18
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 96.55 | 111.08 | 115.0 | 0.9 | Copper pipe repair – fittings, pipe section and consumables | Fracture of heating pipe inside the building; the repair material is covered under escape of water. [n=3, medians=[110.0, 115.0, 140.0]] calc: 1 m copper pipe ~15 + fittings ~60 + consumables ~25 = 100 net x1.19 [ens base med 154.0, a/b 109.19/126.88] |
+| 2 | 723.71 | 795.68 | 1100.0 | 0.8666666666666667 | Labour – service technician and helper | 1.5 days on site is generous for a 1 m pipe repair, but part of it also covers drying and cleanup. Labour is covered. [n=3, medians=[1000.0, 1100.0, 1150.0]] calc: 12 h plumber x 65 = 780 + helper 5 h x 45 = 225; net 1005 x1.19 [ens base med 735.0, a/b 585.52/646.65] |
+| 3 | 34.55 | 44.91 | 65.0 | 0.85 | Pipe re-insulation (rock wool) | Insulation of the repaired section is a covered pre-loss component. [n=3, medians=[60.0, 65.0, 85.0]] calc: 6 pcs x ~9 net x1.19 (insulation for about 1 m of pipe) [ens base med 42.0, a/b 27.77/33.27] |
+| 4 | 34.84 | 45.29 | 48.0 | 0.9166666666666666 | Vehicle costs | One call-out charge per invoice is indemnified. [n=3, medians=[48.0, 48.0, 48.0]] calc: one call-out 40 net x1.19 [ens base med 42.0, a/b 30.71/35.21] |
+| 5 | 20.94 | 27.22 | 30.0 | 0.85 | Construction waste disposal | Disposal of the removed pipe and insulation is covered; the volume is small. [n=3, medians=[30.0, 30.0, 30.0]] calc: one small bag of old pipe and insulation; ~25 net x1.19 [ens base med 35.0, a/b 23.14/27.73] |
+| 6 | 0.00 | 0.00 | 0 | 0.03 | Processing flat fee | General administrative or processing charges are excluded under 7.1.8(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: administrative charge, not a repair cost; 0 [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 0.00 | 0.00 | 0 | 0.10666666666666667 | Tile cleaning, disinfection and coating | Cleaning, disinfection and coating are general upkeep (7.1.8(a)); the tiles were not damaged, only wet. [n=3, medians=[0.0, 0.0, 0.0]] calc: cleaning and disinfection are not repair; 5 h x 55 x1.19 if covered [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 18 - result (alpha-only; first live game on claude-sonnet-5-5, A_Q 0.30, B_Q 0.40, RND ensemble)
+- Net +950 (our income 10,527, paid as insurer 9,577). Phase 1 at 6.1s, final 8.0s, no errors. 7 lines: pipe repair 96.55/111.08, labour 723.71/795.68 (median 1,100), insulation 34.55/44.91, vehicle 34.84/45.29, disposal 20.94/27.22, fee and tile cleaning 0/0.
+- Labour line made the game: income 8,323 (10 of 11 accepted). Insurer-side leak persists: we rejected 9 of 11 incoming bills on the labour line (paid 6,135), 5 of 11 on the pipe line (1,847), 6 of 11 on insulation (790), 7 of 11 on vehicle costs (724).

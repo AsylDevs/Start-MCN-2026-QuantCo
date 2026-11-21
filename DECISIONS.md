@@ -601,3 +601,26 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Manual decision - model claude-opus-5-5 -> claude-sonnet-5-5 - 2026-11-21 16:45 UTC
 - Default model now `claude-sonnet-5-5` (user's call), daemon restarted 16:45:09 UTC before game 18. Dry runs games 16/17: Sonnet prices about like Opus (g16 line 3 a/b 172/186 vs 166/181; g17 TV 281/319 vs 260/286) and a bit higher on b in game 17; ~10s per game. Rest unchanged: RND on, A_Q 0.30, B_Q 0.40.
 - B_Q check (backtest.py, cached luna, games 2-17, 40 lines): 0.40 = low +56.8k / mid +74.8k, wrongful-reject pen 6.3k, fraud-accept 133; 0.50 = +57.6k / +76.0k, pen 5.4k, fraud-accept 611. Gain too small and mixed (game 14 at 0.50 was -486), so B_Q left at 0.40. 0.60 run did not finish before game 18.
+
+## Game 18 - auto decisions 16:46:46 UTC
+- settings: model `claude-sonnet-5-5` (split=0, classify `claude-sonnet-5-5`, price `claude-sonnet-5-5`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: phase-1 fast submit (1 sample)
+- line 1 (Copper pipe repair – fittings, pipe section, ): priced a=109.19 b=126.88; model median 154.0, p_ok 0.85
+- line 2 (Labour – service technician and helper (flat)): priced a=585.52 b=646.65; model median 735.0, p_ok 0.85
+- line 3 (Pipe re-insulation rock wool, 6 pcs): priced a=26.30 b=32.27; model median 42.0, p_ok 0.8
+- line 4 (Vehicle costs): priced a=29.33 b=34.31; model median 42.0, p_ok 0.85
+- line 5 (Construction waste disposal): priced a=20.11 b=24.46; model median 31.499999999999996, p_ok 0.8
+- line 6 (Processing flat fee): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 7 (Tile cleaning, disinfection and coating, 5 hr): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.12
+
+## Game 18 - auto decisions 16:46:48 UTC
+- settings: model `claude-sonnet-5-5` (split=0, classify `claude-sonnet-5-5`, price `claude-sonnet-5-5`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: submitted 7 lines
+- line 1 (Copper pipe repair – fittings, pipe section a): priced a=96.55 b=111.08; model median 115.0, p_ok 0.9
+- line 2 (Labour – service technician and helper): priced a=723.71 b=795.68; model median 1100.0, p_ok 0.8666666666666667
+- line 3 (Pipe re-insulation (rock wool)): priced a=34.55 b=44.91; model median 65.0, p_ok 0.85
+- line 4 (Vehicle costs): priced a=34.84 b=45.29; model median 48.0, p_ok 0.9166666666666666
+- line 5 (Construction waste disposal): priced a=20.94 b=27.22; model median 30.0, p_ok 0.85
+- line 6 (Processing flat fee): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.03
+- line 7 (Tile cleaning, disinfection and coating): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.10666666666666667
+
+## Manual decision - model claude-sonnet-5-5 -> gpt-5.6-luna (back) - 2026-11-21 16:50 UTC
+- Default model back to `gpt-5.6-luna` (user's call) after game 18 on Sonnet (+950, no errors, 8.0s). Settings otherwise unchanged: RND on, A_Q 0.30, B_Q 0.40. No pricing fix applied: the recurring insurer-side leak (9 of 11 incoming bills rejected on the labour line, paying 6,135) is not yet backtested, and an untested b change was not made.
