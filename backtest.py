@@ -75,33 +75,34 @@ def coverage_warning(live, done):
     return missing
 
 
-def live_submissions():
-    """{game: {idx: (a, b, median)}} from the last real final submission in GAME_LOG.md (+ the VM log branch)."""
-    out = {}
-    for blk in re.split(r"\n(?=## Game )", game_log_text()):
+def final_log_blocks(log_text):
+    """Yield successful final submission sections in log precedence order."""
+    for blk in re.split(r"\n(?=## Game )", log_text):
         m = re.match(r"## Game (\d+) - ", blk)
-        lines = blk.split("\n")
-        if not m or len(lines) < 2 or "dry run" in lines[0] or "PHASE-1" in lines[1] or "status: **submitted" not in lines[1]:
-            continue
+        lines = blk.splitlines()
+        if m and len(lines) >= 2 and "status: **submitted" in lines[1]:
+            yield int(m[1]), lines
+
+
+def live_submissions(log_text=None):
+    """{game: {idx: (a, b, median)}} from the last final submission (+ manual overrides)."""
+    out = {}
+    for game, lines in final_log_blocks(game_log_text() if log_text is None else log_text):
         rows = {}
         for l in lines:
             if re.match(r"\| \d+ \|", l):
                 c = [x.strip() for x in l.strip("|").split("|")]
                 rows[int(c[0])] = (float(c[1]), float(c[2]), float(c[3]))
-        out[int(m.group(1))] = rows
+        out[game] = rows
     for g, d in OVERRIDE.items():
         out[g] = d
     return out
 
 
-def truth(g, live):
-    items, p = [], 1
-    while True:
-        d = get(f"/transactions?game_id={g}&team={TEAM}&page={p}")
-        items += d["items"]
-        if p >= d["total_pages"]:
-            break
-        p += 1
+def truth(g, live, items=None):
+    if items is None:
+        import calib
+        items = calib.transactions(g)
     res = {}
     for L, (a, b, med) in live.get(g, {}).items():
         lo, hi, bills = 0.0, math.inf, []

@@ -64,3 +64,18 @@ def test_vm_log_entry_overrides_repo_entry(monkeypatch, tmp_path):
 def test_coverage_warning_lists_missing_games(capsys):
     assert bt.coverage_warning({1: {}, 3: {}}, {0, 1, 2, 3, 4}) == [2, 4]
     assert "WARNING" in capsys.readouterr().out
+
+
+def test_stress_keeps_real_issuer_receipts_and_caps_higher_quotes():
+    d = dict(live_a=100, live_income=270, over_acc=3, zone="over", observed_cap=90, cap_min=90)
+    assert ev.issuer_income(100, 15, d, True) == 270
+    assert ev.issuer_income(200, 15, d, True) == 135  # 1.5 acceptors x capped EUR 90
+    assert ev.issuer_income(200, 15, d, False) == 600
+    d.update(observed_cap=None, cap_min=110)
+    assert ev.issuer_income(200, 15, d, True) == 165
+
+
+def test_holdout_needs_full_coverage_and_survives_removal_of_best_game():
+    assert ev.holdout_verdict([5], [[5, 0]], 3) == "INCOMPLETE HOLDOUT"
+    assert ev.holdout_verdict([5], [[8, -3, 1]], 3).startswith("FRAGILE")
+    assert ev.holdout_verdict([5], [[8, 3, -1]], 3) == "WINS"

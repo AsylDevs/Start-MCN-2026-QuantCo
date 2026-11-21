@@ -1095,6 +1095,14 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - line 7 (Upgrade surcharge – premium multilayer compos): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
 - line 8 (Vehicle costs): priced a=50.62 b=65.81; model median 53.6, p_ok 0.96
 
+## Post-game 34 research PR — evaluator and shadow service pricing
+
+Keep the reverted live configuration as the benchmark. Record a v1 insurer-only
+shadow for specialist building assessments and leak location. On games 1–34
+it raised two limits and changed payoff by EUR 0. Treat these as development
+cases. Use the next eight recorded games for the prospective check. Commands,
+assumptions and the treatment of hidden bills are in bench/README.md.
+
 ## Candidates after game 34 (R&D diagnosis; nothing changed before game 35, 20:33:20 UTC) - 2026-11-21 20:24 UTC
 - (A) Specialist service lines (inspection | leak detect | detection | assessment | measurement technician | installer, minus device words: device | tablet | phone | laptop | camera | hire) take the BASE prompt's a/b instead of the ensemble mean (small code change in the ensemble combine). (B) K_INSPECT 1.5 with that device / camera exclusion, for comparison. (C) Later, needs LLM spend: rewrite ITEMISE_BLOCK step 2 so specialist services are priced at specialist rates (no 55-75 EUR/h cap); requires a full re-sample replay.
 - A and B are cached replays (no LLM spend): run after game 35 in the PR #13 evaluator (holdout = last 4 games) plus `bench/eval_gate.py`; deploy only on WINS in-sample and holdout, the gate passing, and the user's yes. Related history: game 20 and game 34 are the same leak-detection family (-3.9k and -9.7k).

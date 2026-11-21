@@ -750,6 +750,8 @@ def analyse(root, on_first=None, deadline=47):
     case = load_case(root)
     cb = (lambda items: on_first(price_items(items))) if on_first else None
     subs = price_items(ask_llm(case, cb, deadline))
+    from service_shadow import annotate
+    annotate(subs, case["invoice"])
     n = invoice_line_count(case["invoice"])
     got = sorted(s["index"] for s in subs)
     if n and got != list(range(1, n + 1)):
@@ -786,6 +788,11 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
                 f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE}, B_Q={B_QUANTILE:.2f}"
                 f"{', RND %s (K_OTHER %.2f, base K %.2f, small-b x%.2f)' % (RND_MODE, K_OTHER, K_OTHER_BASE, RND_SMALL_B_MULT) if RND else ''}"
                 f", calib k_a={CALIB_K[0]:.3f} k_b={CALIB_K[1]:.3f}\n")  # calib.py parses k_a/k_b back: keep the format
+        if subs and all("_service_shadow_b" in s for s in subs):
+            from service_shadow import VERSION
+            changes = {s["index"]: s["_service_shadow_b"] for s in subs
+                       if s["_service_shadow_b"] != s["acceptance_limit"]}
+            f.write(f"- shadow limits: {VERSION} {json.dumps(changes)}\n")
         if error:
             f.write(f"- error: `{error}`\n")
         if subs:

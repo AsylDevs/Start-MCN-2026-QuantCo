@@ -10,7 +10,7 @@ instead draws t from the interval our own transactions allow and computes the mo
             the zone that a was proven in, else the mean observed count of that zone over the RATE_WINDOW games
             before this one (no lookahead; FAIR_ACC / OVER_ACC only while fewer than RATE_MIN lines exist).
             Opponents adapt (games 1-9: 4.4 fair / 2.4 over accepted; games 19-27: about 7 / 6), so the
-            constants alone overstate the cost of overcharging. Counts do not react to a within a zone.
+            constants alone overstate the cost of overcharging. The legacy scenario holds counts fixed within a zone. --sens also stresses higher inflated charges.
   reviewer: every rival bill we received on the line (amounts from our own transactions): x <= b -> pay x;
             x > b -> pay 1.5x if x <= t, else 0. A bill we rejected at 0 has an unknown amount above our live b;
             it is above t (that is what a rejection at 0 proves), placed at UNK x live b (a scenario parameter).
@@ -24,10 +24,10 @@ Only alpha's own transactions are used (team rule). Never submits, never calls t
 
   python backtest_ev.py                    # live actual vs backtest/deployed.json vs backtest/last.json
   python backtest_ev.py A.json B.json ...  # compare any backtest.py outputs (their 'lines' field)
-  add --sens for scenario sensitivity, --by-type for a per-line-type breakdown, --holdout N (default 4, 0 = off),
+  add --sens for all priors with flat and falling overcharge acceptance, --by-type for a per-line-type breakdown, --holdout N (default 4, 0 = off),
   --strict to exit 1 when completed games are missing from the logs
 """
-import json, math, random, sys
+import argparse, json, math, random, sys
 from pathlib import Path
 import backtest as bt
 
@@ -41,20 +41,12 @@ UNK_BILL = 1.25
 PRIORS = {"base": (2.0, 0.5, UNK_BILL), "narrow": (1.5, 0.7, 1.1), "wide": (3.0, 0.35, 2.0)}
 
 
-def tx(g):
-    items, p = [], 1
-    while True:
-        d = bt.get(f"/transactions?game_id={g}&team={bt.TEAM}&page={p}")
-        items += d["items"]
-        if p >= d["total_pages"]:
-            return items
-        p += 1
-
-
 def line_data(g, live):
     """{L: {lo, hi, bills_known: [x], n_unknown, live_b}} for game g (own transactions only)."""
-    items, out = tx(g), {}
-    tr = bt.truth(g, live)
+    import calib
+    items = calib.transactions(g)
+    out = {}
+    tr = bt.truth(g, live, items)
     for L, t in tr.items():
         known, unk = [], 0
         for r in items:
@@ -70,7 +62,12 @@ def line_data(g, live):
         la = live[g][L][0]
         # observed opponent behaviour at our live a, used for the zone that a was proven to be in
         zone = "fair" if la > 0 and la <= t["lo"] else "over" if la > 0 and la >= t["hi"] else None
-        out[L] = {"lo": t["lo"], "hi": t["hi"], "known": known, "unk": unk, "live_b": live[g][L][1],
+        line_rows = [r for r in items if r["line_item_index"] == L]
+        received = [r["amount"] for r in line_rows if r["issuer"] == bt.TEAM and r["accepted"]]
+        out[L] = {"live_a": la, "live_income": sum(r["amount"] for r in line_rows if r["issuer"] == bt.TEAM),
+                  "cap_min": max((r["amount"] for r in line_rows if r["accepted"]), default=0.0),
+                  "observed_cap": min((x for x in received if x < la), default=None),
+                  "lo": t["lo"], "hi": t["hi"], "known": known, "unk": unk, "live_b": live[g][L][1],
                   "zone": zone, "acc": acc, "fair_acc": acc if zone == "fair" else FAIR_ACC,
                   "over_acc": acc if zone == "over" else OVER_ACC}
     return out
@@ -109,12 +106,31 @@ def draw_t(d, r_up, r_dn, rng):
     return math.exp(rng.uniform(math.log(L), math.log(H)))
 
 
-def line_ev(a, b, d, prior, n=400, seed=0):
-    inc, cost = line_ev_parts(a, b, d, prior, n, seed)
+def line_ev(a, b, d, prior, n=400, seed=0, stress=False):
+    inc, cost = line_ev_parts(a, b, d, prior, n, seed, stress)
     return inc - cost
 
 
-def line_ev_parts(a, b, d, prior, n=400, seed=0):
+def issuer_income(a, t, d, stress):
+    if stress and a == d["live_a"]:
+        return d["live_income"]
+    if a <= t:
+        return a * (d["fair_acc"] + 1.5 * (N_OPP - d["fair_acc"]))
+    if not stress:
+        return a * d["over_acc"]
+    # Anchor at the observed inflated charge if available; otherwise start at t.
+    # Stress only the upside of charging more. A lower quote gets no speculative
+    # increase in acceptances. The absolute cap floor is unknown, so retain at
+    # least every observed accepted payment on this line.
+    anchor = d["live_a"] if d["zone"] == "over" else t
+    accepted = d["over_acc"] * min(1.0, anchor / a)
+    cap = d["observed_cap"]
+    if cap is None:
+        cap = max(4 * t, d["cap_min"], 50.0)  # same assumed absolute floor as bench/payoff_sim.py
+    return accepted * min(a, cap)
+
+
+def line_ev_parts(a, b, d, prior, n=400, seed=0, stress=False):
     """(expected issuer income, expected reviewer cost) for one line."""
     rng = random.Random(seed)
     r_up, r_dn, unk_mult = PRIORS[prior]
@@ -122,9 +138,9 @@ def line_ev_parts(a, b, d, prior, n=400, seed=0):
     tot_inc = tot_cost = 0.0
     for _ in range(n):
         t = draw_t(d, r_up, r_dn, rng)
-        inc = 0.0
-        if a > 0:
-            inc = a * (d["fair_acc"] + 1.5 * (N_OPP - d["fair_acc"])) if a <= t else a * d["over_acc"]
+        if stress and d["observed_cap"] is not None:
+            t = min(t, d["observed_cap"] / 4)  # a known cap also bounds the fair threshold
+        inc = issuer_income(a, t, d, stress) if a > 0 else 0.0
         cost = 0.0
         for x in d["known"]:
             cost += x if x <= b else (1.5 * x if x <= t else 0.0)
@@ -189,7 +205,7 @@ def by_type(lines_by_game, data, desc, prior="base"):
     return res
 
 
-def evaluate(lines_by_game, data, prior="base"):
+def evaluate(lines_by_game, data, prior="base", stress=False):
     """lines_by_game {g: {L: (a, b)}} -> (total EV, {g: EV})."""
     per = {}
     for g, dd in data.items():
@@ -197,31 +213,53 @@ def evaluate(lines_by_game, data, prior="base"):
         s = 0.0
         for L, d in dd.items():
             ab = lg.get(L) or lg.get(str(L)) or (0.0, 0.0)
-            s += line_ev(float(ab[0]), float(ab[1]), d, prior)
+            s += line_ev(float(ab[0]), float(ab[1]), d, prior, stress=stress)
         per[g] = s
     return sum(per.values()), per
 
 
-def _arg(name, default):
-    if name in sys.argv:
-        return type(default)(sys.argv[sys.argv.index(name) + 1])
-    return default
+def holdout_verdict(training, holdout, expected):
+    """Compare per-scenario training totals and per-game holdout deltas."""
+    if any(len(deltas) != expected or not deltas for deltas in holdout):
+        return "INCOMPLETE HOLDOUT"
+    wins_training = all(delta > 0 for delta in training)
+    wins_holdout = all(sum(deltas) > 0 for deltas in holdout)
+    if wins_training and wins_holdout:
+        if any(sum(deltas) - max(deltas) < 0.01 for deltas in holdout):
+            return "FRAGILE: best holdout game decides"
+        return "WINS"
+    if wins_training:
+        return "in-sample only: likely overfit"
+    return "holdout only: noisy, re-check" if wins_holdout else "loses"
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Evaluate candidate replay files against alpha's settled games.")
+    parser.add_argument("files", nargs="*")
+    parser.add_argument("--sens", action="store_true")
+    parser.add_argument("--by-type", action="store_true")
+    parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--holdout", type=int, default=4)
+    parser.add_argument("--through", type=int, help="freeze the sample at this completed game")
+    args = parser.parse_args()
     live = bt.live_submissions()
     done = {x["id"] for x in bt.get("/games?completed_only=true&page_size=1000")["items"]}
+    if args.through is not None:
+        done = {g for g in done if g <= args.through}
     missing = bt.coverage_warning(live, done)
-    if missing and "--strict" in sys.argv:
+    if missing and args.strict:
         sys.exit(1)
     games = sorted(g for g in live if g in done and g != 0)
+    if not games:
+        parser.exit(message="No settled games with final submissions in this range.\n")
     data = {g: line_data(g, live) for g in games}
     rates = fill_rates(data)
-    hold_n = _arg("--holdout", 4)
-    hold = games[-hold_n:] if hold_n > 0 else []
+    hold_n = args.holdout
+    settled = sorted(g for g in done if g != 0)
+    hold = settled[-hold_n:] if hold_n > 0 else []
     ins = [g for g in games if g not in hold]
     cands = {"live actual": {g: {L: (v[0], v[1]) for L, v in live[g].items()} for g in games}}
-    files = [a for a in sys.argv[1:] if not a.startswith("--") and not a.isdigit()] or [
+    files = args.files or [
         str(bt.BT / "deployed.json"), str(bt.BT / "last.json")]
     for f in files:
         cands[Path(f).stem] = json.loads(Path(f).read_text())["lines"]
@@ -230,7 +268,7 @@ def main():
         lack = [g for g in hold if g not in cg]
         if lack:
             print(f"WARNING: {n} has no replay for holdout games {lack} (stale artifact?): its holdout total is partial")
-    priors = list(PRIORS) if "--sens" in sys.argv else ["base"]
+    priors = list(PRIORS) if args.sens else ["base"]
     m = {x["team_name"]: x["cells"] for x in bt.get("/matrix?page=1&game_limit=1000")["items"]}.get(bt.TEAM, [])
     fr = rates[games[-1]] if games else (FAIR_ACC, OVER_ACC)
     print(f"EV backtest, games {games}; real leaderboard net for these games: "
@@ -238,12 +276,14 @@ def main():
     print(f"opponent acceptance (window {RATE_WINDOW} games before game {games[-1] if games else '-'}): "
           f"fair {fr[0]:.1f}/{N_OPP}, over {fr[1]:.1f}/{N_OPP}; holdout = last {len(hold)} games {hold}")
     res = {}
-    for p in priors:
-        print(f"-- scenario {p} (r_up, r_dn, unk = {PRIORS[p]})")
+    scenarios = {prior + (" / stress" if stress else ""): (prior, stress)
+                 for prior in priors for stress in ([False, True] if args.sens else [False])}
+    for p, (prior, stress) in scenarios.items():
+        print(f"-- scenario {p} (r_up, r_dn, unk = {PRIORS[prior]})")
         for name, lines in cands.items():
-            tot, per = evaluate(lines, data, p)
+            tot, per = evaluate(lines, data, prior, stress)
             res[(p, name)] = per
-            sl = lambda gs: sum(per[g] for g in gs)
+            sl = lambda gs: sum(per[g] for g in gs if g in per)
             print(f"{name:>28}: {tot:+9.0f}  [in-sample {sl(ins):+8.0f} | holdout {sl(hold):+7.0f}]  | "
                   + " ".join(f"g{g}:{per[g]:+.0f}" for g in games))
         if p == priors[0]:
@@ -255,14 +295,14 @@ def main():
         for n in names[1:]:
             common = sorted(covered[n] & covered[base] & set(games))
             ci, ch = [g for g in common if g in ins], [g for g in common if g in hold]
-            d = {p: (sum(res[(p, n)][g] - res[(p, base)][g] for g in ci), sum(res[(p, n)][g] - res[(p, base)][g] for g in ch))
-                 for p in priors}
-            win_in, win_ho = all(v[0] > 0 for v in d.values()), all(v[1] > 0 for v in d.values())
-            verdict = ("NO HOLDOUT COVERAGE" if not ch else "WINS" if win_in and win_ho else
-                       "in-sample only: likely overfit" if win_in else "holdout only: noisy, re-check" if win_ho else "loses")
-            print(f"  {n:>26}: " + " | ".join(f"{p} {v[0]:+.0f} / {v[1]:+.0f}" for p, v in d.items())
+            training = {p: sum(res[p, n][g] - res[p, base][g] for g in ci) for p in scenarios}
+            held = {p: [res[p, n][g] - res[p, base][g] for g in ch] for p in scenarios}
+            verdict = holdout_verdict(training.values(), held.values(), hold_n)
+            if verdict == "WINS" and not args.sens:
+                verdict = "base scenario only: run --sens"
+            print(f"  {n:>26}: " + " | ".join(f"{p} {training[p]:+.0f} / {sum(held[p]):+.0f}" for p in scenarios)
                   + f"  -> {verdict} (in-sample / holdout delta, {len(ci)} / {len(ch)} games)")
-    if "--by-type" in sys.argv:
+    if args.by_type:
         desc = descriptions()
         print("-- by line type (base scenario): n lines | EV | issuer income | reviewer cost | a >= proven max | a < proven min/1.15")
         for name, lines in cands.items():
