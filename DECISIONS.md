@@ -152,10 +152,7 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - line 2 (Exterior facade frost damage repair (re-plast): zeroed (not covered/related or too uncertain); model median 2200.0, p_ok 0.0
 
 ## Post-game-7 check of the deployed PR #3 config - 2026-11-21 14:30 UTC
-- No change. Re-scored live (A_Q 0.30 / B_Q 0.40, combined prompt) vs deployed PR #3 (split, B_Q 0.5) using t-intervals from ALL teams' public transactions (backtest.py only uses alpha's and counts fraud accepted as 0, so it cannot price b).
-- Insurer side on the real rival bills, games 1-7: live b cost 28,857, new b 25,586 (about 3.3k cheaper; b x0.8 would cost 31,581). Supports B_Q 0.5.
-- Issuer side: roughly flat to slightly worse excluding game 1 (new a overshoots G3L5 at 290 vs t < 188 and keeps under-pricing labour lines, G4L3 36 vs t >= 129). Net: keep PR #3 deployed; the earlier "-21k low proxy" was an artefact of unknown lines.
-- Follow-ups proposed to the user: all-team truth in backtest.py, re-add the labour/sundries rule to the policy-free price prompt with travel/vehicle at a flat rate, push commits so teammates get KEYS.md, confirm asyl-bot is not running.
+- [Removed 21 Nov: this check was scored on other teams' transactions, which we do not use (fair play). No config change came from it.]
 
 ## Game 8 - auto decisions 14:33:30 UTC
 - settings: model `gpt-5.6-luna` (split=1, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.50, outcome: phase-1 fast submit (1 sample)
@@ -278,3 +275,12 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - line 7 (Vehicle costs): priced a=31.08 b=35.32; model median 41.65, p_ok 0.83
 - line 8 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
 - line 9 (Administrative flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Own-data backtests of b and a scaling - 2026-11-21 ~15:15 UTC (Asyl's session)
+- Added `backtest_b.py` and `backtest_a.py`: both use ONLY alpha's own transactions (via calibrate.py helpers). No config change.
+- b x k (games 1-10): a blanket stricter limit does not pay. k=0.9: saves 1,873 of known inflated bills but costs 3,141 extra on known fair bills (net -1.2k); k=0.7: net -6.1k .. +4.6k depending on unresolved bills. Do not add a global b shrink.
+- a x k (games 1-10): actual income 58.1k; k=0.8 gives 38.9k .. 99.7k. Own data cannot settle it because we do not see how reviewers who rejected us would treat a lower bill.
+- Games 8-10: we paid 0 penalties (we never rejected a fair bill) but our bills were rejected at 0 in 37/77, 11/77 and 9/22 cases. The loss is the estimate itself (median above t), not the a/b quantiles. Best lever: better medians (model, effort, per-trade bias), tested with backtest.py on the LLM cache.
+- Game 10 (net -764) is not in GAME_LOG.md on navneet-pipeline yet: check the VM pushes its logs.
+- Split by line type (own data, games 1-9 logged): laptop lines: any stricter b only costs (k=0.9: +2.6k paid on fair bills, 0 saved). Non-laptop lines: stricter b pays (k=0.9: saves 1.9k, costs 0.6k; k=0.7: saves 2.1k, costs 1.1k, plus 7.1k of bills we cannot classify). The live K_OTHER 0.7 already gives roughly k=0.7 on non-laptop lines, so this supports the current config; going further is unproven.
+- Game 10 (net -764): one priced line, our bill 495 rejected at 0 by 9 of 11 (t < 495), we accepted all 8 rival bills (125-442, cost 1,754). Even after K_OTHER 0.7 our estimate overshot. Game 10 key and log entry are not pushed to navneet-pipeline, so calibrate.py cannot use it yet.
