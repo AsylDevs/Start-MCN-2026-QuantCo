@@ -17,6 +17,7 @@ Only alpha's own transactions are used (team rule). Never submits, never calls t
 
   python backtest_ev.py                    # live actual vs backtest/deployed.json vs backtest/last.json
   python backtest_ev.py A.json B.json ...  # compare any backtest.py outputs (their 'lines' field)
+  add --sens for prior sensitivity, --by-type for a per-line-type breakdown
 """
 import json, math, random, sys
 from pathlib import Path
@@ -76,10 +77,16 @@ def draw_t(d, r_up, r_dn, rng):
 
 
 def line_ev(a, b, d, prior, n=400, seed=0):
+    inc, cost = line_ev_parts(a, b, d, prior, n, seed)
+    return inc - cost
+
+
+def line_ev_parts(a, b, d, prior, n=400, seed=0):
+    """(expected issuer income, expected reviewer cost) for one line."""
     rng = random.Random(seed)
     r_up, r_dn = PRIORS[prior]
     unk_x = UNK_BILL * d["live_b"] if d["live_b"] > 0 else None
-    tot = 0.0
+    tot_inc = tot_cost = 0.0
     for _ in range(n):
         t = draw_t(d, r_up, r_dn, rng)
         inc = 0.0
@@ -90,8 +97,63 @@ def line_ev(a, b, d, prior, n=400, seed=0):
             cost += x if x <= b else (1.5 * x if x <= t else 0.0)
         if unk_x:  # rejected at 0 by us => proven above t: costs x only if a higher b would now accept it
             cost += d["unk"] * (unk_x if unk_x <= b else 0.0)
-        tot += inc - cost
-    return tot / n
+        tot_inc += inc
+        tot_cost += cost
+    return tot_inc / n, tot_cost / n
+
+
+LINE_TYPES = [  # first match wins; keyword lists are lower-case substrings of the invoice line text
+    ("travel", ("vehicle", "travel", "call-out", "callout", "attendance", "return visit", "anfahrt")),
+    ("disposal", ("disposal", "haul", "skip", "waste")),
+    ("diagnostics", ("diagnos", "inspection", "report", "fault", "thermal", "leak detection", "leak location", "check")),
+    ("labour", ("hour", "labour", "labor", "installer", "fitter", "sundries")),
+    ("device", ("laptop", "notebook", "tv", "speaker", "receiver", "amplifier", "router", "phone", "console", "monitor",
+                "printer", "camera", "electronics", "appliance", "dvd")),
+    ("materials", ("material", "hose", "valve", "plug", "cable", "lead", "consumable", "fitting", "glass", "pane")),
+]
+
+
+def line_type(text):
+    t = (text or "").lower()
+    for name, keys in LINE_TYPES:
+        if any(k in t for k in keys):
+            return name
+    return "repair/other"
+
+
+def descriptions():
+    """{game: {line: invoice text}} from the last real submission per game in GAME_LOG.md."""
+    import re
+    out = {}
+    for blk in re.split(r"\n(?=## Game )", (bt.ROOT / "GAME_LOG.md").read_text()):
+        m = re.match(r"## Game (\d+) - ", blk)
+        ls = blk.split("\n")
+        if not m or len(ls) < 2 or "status: **submitted" not in ls[1]:
+            continue
+        rows = {}
+        for l in ls:
+            if re.match(r"\| \d+ \|", l):
+                c = [x.strip() for x in l.strip("|").split("|")]
+                rows[int(c[0])] = c[5] if len(c) > 5 else ""
+        out[int(m.group(1))] = rows
+    return out
+
+
+def by_type(lines_by_game, data, desc, prior="base"):
+    """{type: dict(n, ev, inc, cost, over, under)} over priced lines (t proven > 0 somewhere or a > 0)."""
+    res = {}
+    for g, dd in data.items():
+        lg = lines_by_game.get(g) or lines_by_game.get(str(g)) or {}
+        for L, d in dd.items():
+            a, b = (float(x) for x in (lg.get(L) or lg.get(str(L)) or (0.0, 0.0))[:2])
+            if d["lo"] <= 0 and d["hi"] == math.inf and a == 0:
+                continue  # never shown to be worth anything and we did not charge: no signal
+            inc, cost = line_ev_parts(a, b, d, prior)
+            r = res.setdefault(line_type(desc.get(g, {}).get(L, "")), dict(n=0, ev=0.0, inc=0.0, cost=0.0, over=0, under=0))
+            r["n"] += 1; r["ev"] += inc - cost; r["inc"] += inc; r["cost"] += cost
+            r["over"] += a > 0 and a >= d["hi"]
+            r["under"] += 0 < a < d["lo"] / 1.15 or (a == 0 and d["lo"] > 0)
+    return res
 
 
 def evaluate(lines_by_game, data, prior="base"):
@@ -127,6 +189,13 @@ def main():
             print(f"{name:>28}: {tot:+9.0f}  | " + " ".join(f"g{g}:{per[g]:+.0f}" for g in games))
         if p == "base":
             print(f"{'real leaderboard':>28}: {sum(m[g - 1] for g in games):+9.0f}  | " + " ".join(f"g{g}:{m[g - 1]:+.0f}" for g in games))
+    if "--by-type" in sys.argv:
+        desc = descriptions()
+        print("-- by line type (base prior): n lines | EV | issuer income | reviewer cost | a >= proven max | a < proven min/1.15")
+        for name, lines in cands.items():
+            print(f"  {name}")
+            for t, r in sorted(by_type(lines, data, desc).items(), key=lambda kv: kv[1]["ev"]):
+                print(f"    {t:13} n={r['n']:3} EV {r['ev']:+8.0f} | inc {r['inc']:8.0f} | cost {r['cost']:8.0f} | over {r['over']:2} | under {r['under']:2}")
 
 
 if __name__ == "__main__":
