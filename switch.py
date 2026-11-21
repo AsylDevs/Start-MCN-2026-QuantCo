@@ -7,7 +7,8 @@ from pathlib import Path
 os.chdir(Path(__file__).parent)
 import c2f
 # usage: switch.py [model]  - the model the RUNNER uses (the VM's OPENAI_MODEL), so backtest/deployed-<model>.json is the
-# reference calib.py will look for; defaults to this machine's OPENAI_MODEL / c2f default
+# reference calib.py will look for; defaults to this machine's OPENAI_MODEL / c2f default. The runner's other env knobs
+# (C2F_K_OTHER_BASE, C2F_K_INSPECT, ...) must be the same here too, or the replay's cfg will not equal run_cfg() there.
 if len(sys.argv) > 1:
     os.environ["OPENAI_MODEL"] = sys.argv[1]
 subprocess.run([".venv/bin/python", "backtest.py", "--save-deployed"], check=True)
