@@ -107,3 +107,14 @@ def test_ensemble_falls_back_to_base_when_itemise_failed():
     items = m.merge_ensemble([], [item(300, 400, 550, description="Repair")])
     assert items[0]["_src"] == "base" and "_base" not in items[0]
     assert m.price_items(items)[0]["charge_price"] > 0
+
+
+def test_inspect_type_floor():
+    m = load(OPENAI_MODEL="gpt-5.6-luna", C2F_K_INSPECT="1.5")
+    it = {"description": "Leak detection call-out", "median": 100.0, "p10": 80.0, "p90": 120.0, "_src": "base"}
+    out = m._bias(it)
+    assert abs(out["median"] - 100.0 * m.K_OTHER_BASE * 1.5) < 1e-9
+    rep = dict(it, description="Repair of the confirmed leak incl. leak detection")
+    assert abs(m._bias(rep)["median"] - 100.0 * m.K_OTHER_BASE) < 1e-9  # mixed repair line: no floor
+    off = load(OPENAI_MODEL="gpt-5.6-luna", C2F_K_INSPECT="1.0")
+    assert abs(off._bias(it)["median"] - 100.0 * off.K_OTHER_BASE) < 1e-9
