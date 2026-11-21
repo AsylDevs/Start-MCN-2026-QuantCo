@@ -1072,3 +1072,29 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## main brought in line with the revert - 2026-11-21 20:12 UTC
 - main fast-forwarded to navneet-pipeline 924fbcd (A_Q 0.30, K_INSPECT 1.0, K_OTHER_BASE 0.85, gpt-5.6-luna, plus the refreshed backtest baseline from switch.py), so a teammate or a restarted VM does not pick up the reverted A_Q 0.40 / K_INSPECT 1.5 defaults. The VM is stopped; the laptop daemon (pid 78493, since 20:11:13 UTC) is the only runner.
+
+## Game 34 - auto decisions 20:20:11 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Damage assessment and inspection): priced a=250.17 b=298.48; model median 303.45, p_ok 0.96
+- line 2 (Indoor leak detection): priced a=209.73 b=250.75; model median 252.875, p_ok 0.98
+- line 3 (Measurement technician, 2.5 hrs): priced a=263.41 b=301.52; model median 303.45, p_ok 0.98
+- line 4 (Vehicle costs, leak-detection contractor): priced a=61.46 b=65.93; model median 70.80499999999999, p_ok 0.98
+- line 5 (Repair of actively leaking copper joints, sea): priced a=564.17 b=652.94; model median 657.475, p_ok 0.98
+- line 6 (Precautionary replacement of remaining non-le): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+- line 7 (Upgrade surcharge for premium multilayer comp): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+- line 8 (Vehicle costs, plumbing contractor): priced a=58.48 b=63.58; model median 70.80499999999999, p_ok 0.9
+
+## Game 34 - auto decisions 20:20:17 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: submitted 8 lines
+- line 1 (Damage assessment and inspection): priced a=158.03 b=181.12; model median 119.0, p_ok 0.9733333333333333
+- line 2 (Indoor leak detection): priced a=144.68 b=165.22; model median 119.0, p_ok 0.9833333333333333
+- line 3 (Measurement technician): priced a=210.48 b=240.84; model median 193.4, p_ok 0.9866666666666667
+- line 4 (Vehicle costs): priced a=52.07 b=67.69; model median 53.6, p_ok 0.9766666666666667
+- line 5 (Repair of the copper joints verified as activ): priced a=323.15 b=375.97; model median 202.3, p_ok 0.9833333333333333
+- line 6 (Precautionary replacement of the remaining or): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.006666666666666667
+- line 7 (Upgrade surcharge – premium multilayer compos): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 8 (Vehicle costs): priced a=50.62 b=65.81; model median 53.6, p_ok 0.96
+
+## Candidates after game 34 (R&D diagnosis; nothing changed before game 35, 20:33:20 UTC) - 2026-11-21 20:24 UTC
+- (A) Specialist service lines (inspection | leak detect | detection | assessment | measurement technician | installer, minus device words: device | tablet | phone | laptop | camera | hire) take the BASE prompt's a/b instead of the ensemble mean (small code change in the ensemble combine). (B) K_INSPECT 1.5 with that device / camera exclusion, for comparison. (C) Later, needs LLM spend: rewrite ITEMISE_BLOCK step 2 so specialist services are priced at specialist rates (no 55-75 EUR/h cap); requires a full re-sample replay.
+- A and B are cached replays (no LLM spend): run after game 35 in the PR #13 evaluator (holdout = last 4 games) plus `bench/eval_gate.py`; deploy only on WINS in-sample and holdout, the gate passing, and the user's yes. Related history: game 20 and game 34 are the same leak-detection family (-3.9k and -9.7k).
