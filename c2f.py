@@ -66,10 +66,15 @@ MECH_A_SHRINK = float(os.environ.get("C2F_MECH_A_SHRINK", "0.85"))
 MAX_LINE_EUR = float(os.environ.get("C2F_MAX_LINE_EUR", "250000"))
 A_GATE = float(os.environ.get("C2F_A_GATE", "0.15"))
 A_GATE_SHRINK = float(os.environ.get("C2F_A_GATE_SHRINK", "0.6"))
-# Final charge multiplier, applied to every priced line after the ensemble combine and capped at our own b.
-# backtest_ev.py --a-mult on games 1-21 (alpha-only): x1.15 is positive on all three t priors (+5.9k / +10.6k /
-# +12.4k narrow / base / wide) and in every game 16-21; our a sat below the proven t on most lines. 1.0 disables.
-A_FINAL_MULT = float(os.environ.get("C2F_A_FINAL_MULT", "1.15"))
+# Closed-loop price-level calibration (calib.py): a and b are scaled by k_a / k_b fitted on our own outcomes of past
+# games (calib.json, refreshed by the daemon after every game). Loaded at the start of play(); backtest.py never loads
+# it, so replays stay at k = 1 (the reference calib.py fits against). C2F_CALIB=0 disables.
+CALIB = os.environ.get("C2F_CALIB", "1") != "0"
+CALIB_K = (1.0, 1.0)
+# Static charge multiplier after the ensemble combine (and before calibration), capped at our own b. Off by default:
+# calib.py's walk-forward k_a already lifts a (k_a 1.28 on luna at game 22) and stacking both double counts.
+# backtest_ev.py --a-mult measured x1.15 on k = 1 replays (games 1-21). 1.0 disables.
+A_FINAL_MULT = float(os.environ.get("C2F_A_FINAL_MULT", "1.0"))
 N = NormalDist()
 
 PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
@@ -675,6 +680,12 @@ def price_items(items):
         if A_FINAL_MULT != 1.0 and s["charge_price"] > 0:
             b = s["acceptance_limit"]
             s["charge_price"] = round(min(s["charge_price"] * A_FINAL_MULT, b) if b > 0 else s["charge_price"] * A_FINAL_MULT, 2)
+        if CALIB_K != (1.0, 1.0) and s["acceptance_limit"] + s["charge_price"] > 0:
+            import calib
+            a1, b1 = s["charge_price"], s["acceptance_limit"]
+            a, b = calib.apply(a1, b1, *CALIB_K)
+            s["charge_price"], s["acceptance_limit"] = min(a, MAX_LINE_EUR), min(b, MAX_LINE_EUR)
+            s["_note"] = f"{s['_note']} [calib k_a {CALIB_K[0]:.3f} k_b {CALIB_K[1]:.3f}: a/b {a1}/{b1} -> {a}/{b}]"
         subs.append(s)
     return subs
 
@@ -773,7 +784,8 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - {ts}\n")
         f.write(f"- status: **{status}**, elapsed {secs:.1f}s, model `{MODEL}`, "
                 f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE} x{A_FINAL_MULT:.2f}, B_Q={B_QUANTILE:.2f}"
-                f"{', RND %s (K_OTHER %.2f, base K %.2f, small-b x%.2f)' % (RND_MODE, K_OTHER, K_OTHER_BASE, RND_SMALL_B_MULT) if RND else ''}\n")
+                f"{', RND %s (K_OTHER %.2f, base K %.2f, small-b x%.2f)' % (RND_MODE, K_OTHER, K_OTHER_BASE, RND_SMALL_B_MULT) if RND else ''}"
+                f", calib k_a={CALIB_K[0]:.3f} k_b={CALIB_K[1]:.3f}\n")  # calib.py parses k_a/k_b back: keep the format
         if error:
             f.write(f"- error: `{error}`\n")
         if subs:
@@ -801,7 +813,8 @@ def append_decisions(game_id, status, subs, dry=False):
         f.write(f"- settings: model `{MODEL}` (split={int(SPLIT)}, classify `{CLASS_MODEL}`, price `{PRICE_MODEL}`, "
                 f"mech_a_shrink {MECH_A_SHRINK}), effort `{REASONING_EFFORT}`, samples {N_SAMPLES}, "
                 f"temp {SAMPLE_TEMP}, a=q{A_QUANTILE:.2f} x{A_FINAL_MULT:.2f}, b=q{B_QUANTILE:.2f}, a_mode {A_MODE}, K_OTHER {K_OTHER}, "
-                f"rnd={int(RND)}, outcome: {status}\n")
+                f"rnd={int(RND)}, calib k_a {CALIB_K[0]:.3f} k_b {CALIB_K[1]:.3f}"
+                f"{'' if CALIB else ' (C2F_CALIB=0)'}, outcome: {status}\n")
         for s in subs or []:
             kind = ("zeroed (not covered/related or too uncertain)" if s["acceptance_limit"] == 0
                     else f"priced a={s['charge_price']:.2f} b={s['acceptance_limit']:.2f}")
@@ -809,8 +822,44 @@ def append_decisions(game_id, status, subs, dry=False):
                     f"p_ok {s.get('_p_ok')}\n")
 
 
+def run_cfg():
+    """Settings that change what the pipeline submits at k = 1. backtest.py stores it with every replay; calib.py only
+    uses a replay as its reference when this matches exactly (a stale deployed.json must not bias the fit)."""
+    return {"model": MODEL, "effort": REASONING_EFFORT, "a_q": A_QUANTILE, "b_q": B_QUANTILE, "split": SPLIT,
+            "sigma_floor": SIGMA_FLOOR, "a_mode": A_MODE, "samples": N_SAMPLES, "b_q_large": B_Q_LARGE,
+            "large_eur": LARGE_EUR, "rnd": RND, "rnd_mode": RND_MODE, "k_other": K_OTHER, "k_other_base": K_OTHER_BASE,
+            "k_device": K_DEVICE, "rnd_small_b_mult": RND_SMALL_B_MULT, "temp": SAMPLE_TEMP}
+
+
+def load_calib():
+    """Set CALIB_K from calib.json for the current model; any problem means k = 1 (never blocks a game)."""
+    global CALIB_K
+    CALIB_K = (1.0, 1.0)
+    if not CALIB:
+        return
+    try:
+        import calib
+        k_a, k_b, st = calib.load(MODEL)
+        CALIB_K = (k_a, k_b)
+        if st:
+            print(f"calib: k_a {k_a:.3f} k_b {k_b:.3f} (n {st.get('n_a')}, games {st.get('games')}, {st.get('updated')})")
+    except Exception as e:
+        print(f"!! calib load failed, using k = 1: {e!r}")
+
+
+def refresh_calib():
+    """Refit calib.json from our own transactions (runs in a background thread between games)."""
+    try:
+        import calib
+        st = calib.update(MODEL, run_cfg())
+        print(f"calib refreshed: k_a {st['k_a']} k_b {st['k_b']} (n_a {st['n_a']}, through game {st['through_game']})")
+    except Exception as e:
+        print(f"!! calib refresh failed (previous calib.json kept): {e!r}")
+
+
 def play(game_id, dry=False, start=None):
     t0 = time.time()
+    load_calib()
     # anchor the LLM deadline to the game start (the minute began at start_time, not when we got here)
     age = (dt.datetime.now(dt.timezone.utc) - start).total_seconds() if start else 0.0
     deadline = max(12.0, min(47.0, 54.0 - max(age, 0.0)))
@@ -866,16 +915,38 @@ def acquire_daemon_lock():
     return f
 
 
+def maybe_refresh_calib(games, done, now, st):
+    """After a game we played has finished, refit calib.json in a background thread. Never inside a game window
+    (start-30s .. start+75s), at most once a minute, only when calib.json is behind the newest finished game."""
+    import threading
+    ages = {g["id"]: (now - dt.datetime.fromisoformat(g["start_time"].replace("Z", "+00:00"))).total_seconds()
+            for g in games if g["id"] != 0}
+    if any(-30 <= a < 75 for a in ages.values()):
+        return
+    finished = [gid for gid, a in ages.items() if a >= 75 and gid in done]
+    if not finished or time.time() - st["t"] < 60 or (st["thread"] is not None and st["thread"].is_alive()):
+        return
+    import calib
+    state = calib.load(MODEL)[2] or {}
+    if max(finished) <= state.get("through_game", -1):
+        return
+    st["t"] = time.time()
+    st["thread"] = threading.Thread(target=refresh_calib, daemon=True)
+    st["thread"].start()
+
+
 def run_daemon():
     # games already submitted (per GAME_LOG.md) are not replayed after a restart
     lock = acquire_daemon_lock()  # noqa: F841 (kept alive for the process lifetime)
     done = played_games(GAME_LOG.read_text() if GAME_LOG.exists() else "")
     print(f"already played: {sorted(done)}")
     print("daemon started; Ctrl-C to stop")
+    calib_try = {"t": 0.0, "thread": None}
     while True:
         try:
             now = dt.datetime.now(dt.timezone.utc)
-            for g in list_games():
+            games = list_games()
+            for g in games:
                 gid = g["id"]
                 start = dt.datetime.fromisoformat(g["start_time"].replace("Z", "+00:00"))
                 age = (now - start).total_seconds()
@@ -888,6 +959,8 @@ def run_daemon():
                         print(f"!! game {gid} failed: {e!r}")
                         if (dt.datetime.now(dt.timezone.utc) - start).total_seconds() >= 50:
                             done.add(gid)
+            if CALIB:
+                maybe_refresh_calib(games, done, now, calib_try)
         except Exception as e:
             print(f"!! poll error: {e!r}")
         time.sleep(1)

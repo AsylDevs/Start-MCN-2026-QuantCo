@@ -6,3 +6,5 @@ __pycache__/
 .env
 daemon.log
 cases/extracted/
+calib.json
+calib.tmp

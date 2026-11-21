@@ -989,6 +989,11 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Income 20,759, paid as insurer 20,574. Largest line 17 (replacement kitchen table, a 381.63 / b 436.22): income 4,961 but 3,836 paid (we rejected 6 of 11 incoming bills). Lines 5 and 12 earned 0 (a>t, all 11 accepted at a mispriced level or excluded lines mis-set); lines 1-3 and 5 paid 1.2k, 3.8k, 0.9k, 0.5k.
   - Same story as games 16-20: income roughly equals payouts, the b side still rejects 4-9 of 11 incoming bills on most lines. Opus (backtest +50.6k vs luna +38.3k) was not used this game.
 - **Data note:** earlier per-game notes for games 16-20 used the first page of transactions only (100 rows); those games had at most 100 rows for alpha, so their totals match the leaderboard.
+- **Result (game 22, run by the VM; alpha-only from our own rows, the VM's own log is not in this repo):** net -1,244 (leaderboard), 2 lines. 5th overall, 16,385. Line 1: our a about 72 was above t (accepted by 1 of 11, income 72) while we paid 523 on 11 rival bills of 26-68 that we accepted. Line 2: a about 594 was at or below t (3 of 11 accepted, 8 rejected at 1.5x, income 1,781) but we paid 2,574 on rival bills of 313-560, rejecting 3 of 11 of them. Total income 1,853, paid 3,097.
+
+## Game 20 (dry run) - 2026-11-21 17:50:29 UTC
+- status: **FAILED**, elapsed 1.3s, model `claude-opus-5-5`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 1.00, small-b x1.30), calib k_a=1.000 k_b=1.000
+- error: `RuntimeError('all LLM samples failed: AuthenticationError("Error code: 401 - {\'type\': \'error\', \'error\': {\'type\': \'authentication_error\', \'message\': \'Invalid bearer token\'}, \'request_id\': \'req_011ChGVmRaiFUY8Hovf1NbAV\'}")')`
 
 ## Game 22 - result note added by hand (2026-11-21 17:51 UTC)
 - status: **run on the GCP VM**; its auto entry (a/b per line) lives in /opt/c2f/GAME_LOG.md and still needs to be pulled into the repo (hard rule). This note is reconstructed from alpha's own transactions only.
@@ -996,3 +1001,4 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Line 1: our charge 72.4 was rejected at 0 by 10 of 11 (t < 72.4); we accepted all 11 incoming bills (25.9-68.4).
   - Line 2: our charge 593.5 was rejected at 0 by 8 of 11 (t < 593.5); we accepted 8 incoming bills (313-560) and rejected 3 at 0.
   - Both charges were above t: an estimate miss on a 2-line case, not a pricing-rule issue. A 15% higher charge would have changed this game by at most +0.3k (only the few accepters pay more).
+- **Correction (game 22, from alpha's own rows, 2026-11-21 17:59 UTC):** on line 2 our 8 rejected bills paid **0**, not 1.5x, so our a 593.5 was **above** t (t < 593.5). Income 1,853 = 72.4 + 3 x 593.5 from the accepting teams only. Both of our charges overshot in game 22.

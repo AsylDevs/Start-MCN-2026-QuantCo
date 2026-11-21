@@ -6,8 +6,8 @@ def _price(m, it):
     return m.price_items([it])[0]
 
 
-def test_default_raises_a_by_15_percent_but_never_above_b():
-    base, new = load(C2F_RND="0", C2F_A_FINAL_MULT="1.0"), load(C2F_RND="0", C2F_A_FINAL_MULT="1.15")
+def test_x115_raises_a_by_15_percent_but_never_above_b():
+    base, new = load(C2F_RND="0", C2F_CALIB="0", C2F_A_FINAL_MULT="1.0"), load(C2F_RND="0", C2F_CALIB="0", C2F_A_FINAL_MULT="1.15")
     assert new.A_FINAL_MULT == 1.15
     it = item(200, 300, 450)
     s0, s1 = _price(base, it), _price(new, it)
@@ -42,4 +42,4 @@ def test_default_value_without_env():
     spec = importlib.util.spec_from_file_location("c2f_default_mult", Path(__file__).parent.parent / "c2f.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    assert mod.A_FINAL_MULT == 1.15
+    assert mod.A_FINAL_MULT == 1.0  # off by default: calib.py k_a does this job live
