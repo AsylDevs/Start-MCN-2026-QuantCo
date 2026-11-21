@@ -41,3 +41,4 @@ One row per game, written automatically by `c2f.py` (and `get_key`). Use `./extr
 | 36 | `rf3s2DNs8E01s8Qpi4OWyKW24L-td42CT0RCJl77ZJ4` | 2026-11-21 20:46:40 UTC |
 | 37 | `pkIUZP1FDUTIT1S5KJ9_fRRTLXba8LYGJoh7cbJHHFw` | 2026-11-21 21:00:02 UTC |
 | 38 | `I1Q_ky6buJ4cWd6DfhQc6vxJwHjRKSjq58v_xuQQ4S0` | 2026-11-21 21:13:20 UTC |
+| 39 | `u8FelgQvWLJpbRgX46xbK4wrRpoyut18vdpeaVOgFDE` | 2026-11-21 21:26:40 UTC |

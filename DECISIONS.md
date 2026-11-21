@@ -1210,3 +1210,44 @@ The specialist base-prompt insurer limit has priority for prospective testing. O
 ## Game 38 - scored result
 - Public leaderboard result: **+6,158.23 EUR net** for alpha; cumulative net **15,211.80 EUR**, rank **6** after 38 completed games.
 - Decision: keep the current Gemini/Luna super-ensemble configuration unchanged for the next game. The new path produced a strong positive round and needs more prospective observations before retuning quantiles.
+
+## Game 39 - auto decisions 21:26:56 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.40 b=q0.40/0.50 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Painting the disturbed wall area and closing ): priced a=180.83 b=196.35; model median 196.35, p_ok 0.98
+- line 2 (Vehicle costs): priced a=45.02 b=56.27; model median 47.6, p_ok 0.95
+- line 3 (Sealing material): priced a=21.35 b=26.69; model median 23.8, p_ok 0.9
+- line 4 (Stainless steel pipe): priced a=19.57 b=24.46; model median 21.42, p_ok 0.97
+- line 5 (Rock wool pipe insulation): priced a=12.68 b=15.85; model median 14.28, p_ok 0.9
+- line 6 (Installer hours): priced a=72.69 b=90.86; model median 77.35, p_ok 0.9
+- line 7 (Measuring device): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 8 (Service technician hours): priced a=224.19 b=249.90; model median 249.9, p_ok 0.9
+- line 9 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 10 (Construction dryer flat-rate charge): priced a=50.00 b=62.51; model median 53.55, p_ok 0.95
+- line 11 (Short saw blade): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 12 (Gunmetal, 2 pcs): priced a=17.39 b=21.74; model median 19.04, p_ok 0.9
+- line 13 (Stainless steel pipe): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 14 (Pipe insulation shell, 100 cm long): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 15 (Service technician hours): priced a=145.27 b=166.60; model median 166.6, p_ok 0.9
+
+## Game 39 - auto decisions 21:27:22 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.40 b=q0.40/0.50 (C2F_CALIB=0), outcome: submitted 15 lines
+- line 1 (Painting the disturbed wall area and closing ): priced a=243.06 b=259.81; model median 259.81, p_ok 0.967
+- line 2 (Vehicle costs): priced a=51.10 b=63.87; model median 55.53, p_ok 0.934
+- line 3 (Sealing material): priced a=15.22 b=19.02; model median 17.41, p_ok 0.902
+- line 4 (Stainless steel pipe): priced a=22.73 b=28.42; model median 25.32, p_ok 0.929
+- line 5 (Rock wool pipe insulation): priced a=13.43 b=16.79; model median 15.21, p_ok 0.9
+- line 6 (Installer hours): priced a=72.84 b=91.05; model median 77.34, p_ok 0.9
+- line 7 (Measuring device): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+- line 8 (Service technician hours): priced a=298.95 b=344.62; model median 344.62, p_ok 0.9
+- line 9 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.032
+- line 10 (Construction dryer flat-rate charge): priced a=87.79 b=109.74; model median 98.51, p_ok 0.943
+- line 11 (Short saw blade): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.065
+- line 12 (Gunmetal, 2 pcs): priced a=21.96 b=27.45; model median 24.4, p_ok 0.9
+- line 13 (Stainless steel pipe): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.036
+- line 14 (Pipe insulation shell, 100 cm long): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.034
+- line 15 (Service technician hours): priced a=144.21 b=179.39; model median 199.32, p_ok 0.593
+
+## Game 39 - scored result
+- Public leaderboard result: **-7,076.73 EUR net** for alpha; cumulative net **8,135.07 EUR**, rank **7** after 39 completed games.
+- The runner used the requested super-ensemble settings (`gemini-4-carbon`, think 4096, super A/B quantiles 0.40/0.40, large B 0.50, calibration off) and submitted 15 lines in 42.3s.
+- Immediate decision: preserve the successful runtime and investigate game-39 line-level settlements before changing the pricing configuration.

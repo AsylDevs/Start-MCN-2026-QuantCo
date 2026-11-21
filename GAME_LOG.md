@@ -1606,3 +1606,52 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 6 | 64.92 | 81.15 | 76.04 | 0.9 | Freight shipping | Shared freight apportioned under 7.1.11 to covered items only (~55-60% share of two-unit pallet shipment). calc: Two-unit freight ~110 EUR net x ~57% covered share = 63 EUR net x 1.19 VAT [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=76.0 sig=0.41 p_cov=0.90] |
 
 - **Result (game 38, public leaderboard):** alpha net **+6,158.23 EUR**. Cumulative alpha net **15,211.80 EUR**, rank **6** after 38 completed games. The super-ensemble submission was positive; no configuration change recommended before the next game.
+
+## Game 39 - 2026-11-21 21:26:56 UTC
+- status: **PHASE-1 fast submit 15 lines (1 sample; overwritten by final)**, elapsed 16.1s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- lines: 15, sum a = 788.99, sum b = 911.23
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 180.83 | 196.35 | 196.35 | 0.98 | Painting the disturbed wall area and closing the wall openin | Necessary reinstatement of the opened, affected wall; standard-grade patching and repainting only. calc: 2 hours x €65 + €35 materials, net €165 x 1.19 [super arms=['lu_i'] med=196.4 sig=0.32 p_cov=0.98] |
+| 2 | 45.02 | 56.27 | 47.6 | 0.95 | Vehicle costs | One travel charge is payable for the repair contractor; shared once across the invoice. calc: One contractor attendance charge €40 net x 1.19 [super arms=['lu_i'] med=47.6 sig=0.22 p_cov=0.95] |
+| 3 | 21.35 | 26.69 | 23.8 | 0.9 | Sealing material | Reasonable consumable for repairing the leaking cold-water connection. calc: 1 lot sealing consumables €20 net x 1.19 [super arms=['lu_i'] med=23.8 sig=0.43 p_cov=0.90] |
+| 4 | 19.57 | 24.46 | 21.42 | 0.97 | Stainless steel pipe | One metre replacement pipe matches the described failed cold-water line. calc: 1 m x €18 net x 1.19 [super arms=['lu_i'] med=21.4 sig=0.36 p_cov=0.97] |
+| 5 | 12.68 | 15.85 | 14.28 | 0.9 | Rock wool pipe insulation | Insulation is a plausible reinstatement material for the opened wall installation. calc: 1 m x €12 net x 1.19 [super arms=['lu_i'] med=14.3 sig=0.47 p_cov=0.90] |
+| 6 | 72.69 | 90.86 | 77.35 | 0.9 | Installer hours | Necessary skilled labour, but the invoice's overall labour allocation appears excessive. calc: 1 hour x €65 net x 1.19 [super arms=['lu_i'] med=77.3 sig=0.25 p_cov=0.90] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Measuring device | Own diagnostic and measuring equipment is expressly excluded as contractor business overhead. calc: No indemnifiable amount: contractor diagnostic equipment is non-repair business equipment [super p_cov=0.00 -> 0] |
+| 8 | 224.19 | 249.90 | 249.9 | 0.9 | Service technician hours | Repair and drying-related visits are plausible, but nine hours on this localized loss is not reasonable. calc: 3 hours x €70 net x 1.19 [super arms=['lu_i'] med=249.9 sig=0.43 p_cov=0.90] |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Policy allows only the first travel, mileage, or call-out charge per contractor invoice. calc: €0: duplicate vehicle charge; one contractor travel charge already allowed [super p_cov=0.00 -> 0] |
+| 10 | 50.00 | 62.51 | 53.55 | 0.95 | Construction dryer flat-rate charge | Drying the opened wall before closure is supported by the description and image. calc: One drying-operation deployment €45 net x 1.19 [super arms=['lu_i'] med=53.6 sig=0.27 p_cov=0.95] |
+| 11 | 0.00 | 0.00 | 0 | 0.0 | Short saw blade | Tools and comparable contractor business equipment are not repair costs under the policy. calc: No indemnifiable amount: reusable or contractor tool consumable [super p_cov=0.00 -> 0] |
+| 12 | 17.39 | 21.74 | 19.04 | 0.9 | Gunmetal, 2 pcs | Two standard fittings are plausible for reconnecting the repaired supply pipe. calc: 2 pcs x €8 net x 1.19 [super arms=['lu_i'] med=19.0 sig=0.36 p_cov=0.90] |
+| 13 | 0.00 | 0.00 | 0 | 0.0 | Stainless steel pipe | The description supports one one-metre replacement, making this duplicate material non-indemnifiable. calc: €0: duplicate one-metre pipe charge for the same localized repair [super p_cov=0.00 -> 0] |
+| 14 | 0.00 | 0.00 | 0 | 0.0 | Pipe insulation shell, 100 cm long | One metre of insulation is already listed and matches the stated immediate wall area. calc: €0: duplicate one-metre insulation charge for the same repaired section [super p_cov=0.00 -> 0] |
+| 15 | 145.27 | 166.60 | 166.6 | 0.9 | Service technician hours | Some additional attendance is plausible, but the invoiced nine hours substantially exceeds the localized scope. calc: 2 hours x €70 net x 1.19 [super arms=['lu_i'] med=166.6 sig=0.54 p_cov=0.90] |
+
+## Game 39 - 2026-11-21 21:27:22 UTC
+- status: **submitted 15 lines**, elapsed 42.3s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- shadow limits: service-v1 {}
+- shadow limits: service-base-v1 {}
+- role shadow: role-v1 cdb296c50a4438dad0405e1293cc611c3a1d911fb4294ab9871b9a08b09dbcb6 {"1": [237.59, 237.59], "2": [65.15, 65.15], "3": [10.36, 10.36], "4": [19.93, 19.93], "5": [11.63, 11.63], "6": [73.47, 80.1], "7": [0.0, 0.0], "8": [253.81, 253.81], "9": [0.0, 0.0], "10": [72.45, 72.45], "11": [0.0, 0.0], "12": [21.57, 21.57], "13": [0.0, 0.0], "14": [0.0, 0.0], "15": [210.69, 210.69]}
+- lines: 15, sum a = 971.29, sum b = 1140.16
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 243.06 | 259.81 | 259.81 | 0.967 | Painting the disturbed wall area and closing the wall openin | Necessary reinstatement of the opened, affected wall; standard-grade patching and repainting only. [n=2, medians=[196.35, 297.5]] calc: 2 hours x €65 + €35 materials, net €165 x 1.19 [super arms=['lu_i', 'lu_b'] med=259.8 sig=0.26 p_cov=0.97] |
+| 2 | 51.10 | 63.87 | 55.53 | 0.934 | Vehicle costs | One travel charge is payable for the repair contractor; shared once across the invoice. [n=2, medians=[47.6, 47.6]] calc: One contractor attendance charge €40 net x 1.19 [super arms=['lu_i', 'lu_b'] med=55.5 sig=0.33 p_cov=0.93] |
+| 3 | 15.22 | 19.02 | 17.41 | 0.902 | Sealing material | Reasonable consumable for repairing the leaking cold-water connection. [n=2, medians=[17.85, 23.8]] calc: 1 lot sealing consumables €20 net x 1.19 [super arms=['lu_i', 'lu_b'] med=17.4 sig=0.53 p_cov=0.90] |
+| 4 | 22.73 | 28.42 | 25.32 | 0.929 | Stainless steel pipe | One metre replacement pipe matches the described failed cold-water line. [n=2, medians=[21.42, 21.42]] calc: 1 m x €18 net x 1.19 [super arms=['lu_i', 'lu_b'] med=25.3 sig=0.43 p_cov=0.93] |
+| 5 | 13.43 | 16.79 | 15.21 | 0.9 | Rock wool pipe insulation | Insulation is a plausible reinstatement material for the opened wall installation. [n=2, medians=[11.9, 14.28]] calc: 1 m x €12 net x 1.19 [super arms=['lu_i', 'lu_b'] med=15.2 sig=0.49 p_cov=0.90] |
+| 6 | 72.84 | 91.05 | 77.34 | 0.9 | Installer hours | Necessary skilled labour, but the invoice's overall labour allocation appears excessive. [n=2, medians=[77.35, 77.35]] calc: 1 hour x €65 net x 1.19 [super arms=['lu_i', 'lu_b'] med=77.3 sig=0.24 p_cov=0.90] |
+| 7 | 0.00 | 0.00 | 0 | 0.01 | Measuring device | Own diagnostic and measuring equipment is expressly excluded as contractor business overhead. [n=2, medians=[0.0, 0.0]] calc: No indemnifiable amount: contractor diagnostic equipment is non-repair business equipment [super p_cov=0.01 -> 0] |
+| 8 | 298.95 | 344.62 | 344.62 | 0.9 | Service technician hours | Repair and drying-related visits are plausible, but nine hours on this localized loss is not reasonable. [n=2, medians=[232.05, 249.9]] calc: 3 hours x €70 net x 1.19 [super arms=['lu_i', 'lu_b'] med=344.6 sig=0.56 p_cov=0.90] |
+| 9 | 0.00 | 0.00 | 0 | 0.032 | Vehicle costs | Policy allows only the first travel, mileage, or call-out charge per contractor invoice. [n=2, medians=[0.0, 0.0]] calc: €0: duplicate vehicle charge; one contractor travel charge already allowed [super p_cov=0.03 -> 0] |
+| 10 | 87.79 | 109.74 | 98.51 | 0.943 | Construction dryer flat-rate charge | Drying the opened wall before closure is supported by the description and image. [n=2, medians=[53.55, 101.15]] calc: One drying-operation deployment €45 net x 1.19 [super arms=['lu_i', 'lu_b'] med=98.5 sig=0.45 p_cov=0.94] |
+| 11 | 0.00 | 0.00 | 0 | 0.065 | Short saw blade | Tools and comparable contractor business equipment are not repair costs under the policy. [n=2, medians=[0.0, 7.14]] calc: No indemnifiable amount: reusable or contractor tool consumable [super p_cov=0.07 -> 0] |
+| 12 | 21.96 | 27.45 | 24.4 | 0.9 | Gunmetal, 2 pcs | Two standard fittings are plausible for reconnecting the repaired supply pipe. [n=2, medians=[19.04, 28.56]] calc: 2 pcs x €8 net x 1.19 [super arms=['lu_i', 'lu_b'] med=24.4 sig=0.42 p_cov=0.90] |
+| 13 | 0.00 | 0.00 | 0 | 0.036 | Stainless steel pipe | The description supports one one-metre replacement, making this duplicate material non-indemnifiable. [n=2, medians=[0.0, 0.0]] calc: €0: duplicate one-metre pipe charge for the same localized repair [super p_cov=0.04 -> 0] |
+| 14 | 0.00 | 0.00 | 0 | 0.034 | Pipe insulation shell, 100 cm long | One metre of insulation is already listed and matches the stated immediate wall area. [n=2, medians=[0.0, 0.0]] calc: €0: duplicate one-metre insulation charge for the same repaired section [super p_cov=0.03 -> 0] |
+| 15 | 144.21 | 179.39 | 199.32 | 0.593 | Service technician hours | Some additional attendance is plausible, but the invoiced nine hours substantially exceeds the localized scope. [n=2, medians=[166.6, 232.05]] calc: 2 hours x €70 net x 1.19 [super arms=['lu_i', 'lu_b'] med=199.3 sig=0.40 p_cov=0.59] |
+
+- **Result (game 39, public leaderboard):** alpha net **-7,076.73 EUR**. Cumulative alpha net **8,135.07 EUR**, rank **7** after 39 completed games. The live Gemini/Luna configuration submitted successfully in 42.3s; no key or configuration change was made in this log update.
