@@ -1309,3 +1309,49 @@ Record provider response counts for every successful mixed-provider final, inclu
 Test a reviewer-only alternative in shadow on explicit hourly invoices. Record billed hours, model-allowed hours, the stated reason for any reduction, gross hourly rate and a second limit using billed hours. Score the accepted final against own settlements, including admitted inflated bills and zero-change games. Track two distinct failures: unsupported reductions in billed hours (game 39) and disagreement between the written gross total and final limit despite full provider coverage (game 40). Preserve the issuer price during this experiment. The previously tested specialist rule had zero eligible work in games 39 and 40. [Hourly sensitivity and game 21 downside](GAME_LOG.md#hourly-reviewer-limit-replay)
 
 The proposed implementation records the two hourly limits in shadow and preserves the submitted charge and limit. The 40-game replay includes €2,431.39 of savings in game 40 and up to €4,331.60 of additional cost in game 21. Collect new marked finals before enabling any pricing change. [Replay commands](bench/README.md#hourly-labor-review)
+
+## Game 41 - auto decisions 21:53:40 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Bicycle frame replacement): priced a=129.89 b=129.89; model median 142.0, p_ok 0.9
+- line 2 (Bicycle brake replacement): priced a=45.05 b=56.32; model median 50.0, p_ok 0.95
+- line 3 (Replacement AirTag tracker): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+- line 4 (Service second household bicycle (not stolen)): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 5 (New helmet and lights): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 6 (Shipping): priced a=9.74 b=12.18; model median 12.0, p_ok 0.9
+- line 7 (Vehicle costs): priced a=18.98 b=23.73; model median 22.0, p_ok 0.9
+- line 8 (Assembly costs): priced a=18.02 b=22.53; model median 20.0, p_ok 0.9
+- line 9 (Miscellaneous items): priced a=4.71 b=5.89; model median 6.0, p_ok 0.9
+- line 10 (Apprentice hours): priced a=18.65 b=23.31; model median 22.0, p_ok 0.9
+- line 11 (Skilled worker hours): priced a=36.75 b=45.94; model median 41.0, p_ok 0.9
+- line 12 (Locksmith call-out to recovery site): priced a=28.66 b=35.83; model median 31.25, p_ok 0.96
+- line 13 (Cut and remove seized lock to release bicycle): priced a=33.34 b=41.67; model median 37.0, p_ok 0.94
+- line 14 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.08
+- line 15 (Impound release / storage fee paid to recover): priced a=56.96 b=71.20; model median 62.0, p_ok 0.98
+- line 16 (Administrative and claim-processing fee): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 17 (Apprentice hours): priced a=9.74 b=12.17; model median 11.0, p_ok 0.9
+- line 18 (Skilled worker hours): priced a=31.16 b=38.95; model median 34.0, p_ok 0.9
+
+## Game 41 - auto decisions 21:53:49 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: submitted 18 lines
+- line 1 (Bicycle frame replacement): priced a=162.50 b=174.07; model median 181.96, p_ok 0.934
+- line 2 (Bicycle brake replacement): priced a=36.44 b=45.55; model median 41.1, p_ok 0.949
+- line 3 (Replacement AirTag tracker): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.038
+- line 4 (Service second household bicycle (not stolen)): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 5 (New helmet and lights): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.008
+- line 6 (Shipping): priced a=8.81 b=11.01; model median 10.52, p_ok 0.9
+- line 7 (Vehicle costs): priced a=15.44 b=19.30; model median 17.97, p_ok 0.9
+- line 8 (Assembly costs): priced a=26.82 b=33.52; model median 30.92, p_ok 0.901
+- line 9 (Miscellaneous items): priced a=5.56 b=6.95; model median 6.83, p_ok 0.9
+- line 10 (Apprentice hours): priced a=15.27 b=19.08; model median 17.46, p_ok 0.9
+- line 11 (Skilled worker hours): priced a=30.17 b=37.71; model median 33.62, p_ok 0.9
+- line 12 (Locksmith call-out to recovery site): priced a=26.47 b=33.09; model median 29.53, p_ok 0.951
+- line 13 (Cut and remove seized lock to release bicycle): priced a=26.73 b=33.42; model median 30.32, p_ok 0.952
+- line 14 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.08
+- line 15 (Impound release / storage fee paid to recover): priced a=49.66 b=62.07; model median 54.05, p_ok 0.97
+- line 16 (Administrative and claim-processing fee): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 17 (Apprentice hours): priced a=13.52 b=16.90; model median 15.49, p_ok 0.9
+- line 18 (Skilled worker hours): priced a=28.02 b=35.02; model median 31.31, p_ok 0.904
+
+## Game 41 - scored result
+- Public leaderboard result: **+1,767.47 EUR net** for alpha; cumulative net **5,444.09 EUR**, rank **8** after 41 completed games.
+- PR 20 coverage was complete (18/18 Gemini, 18/18 primary, 18/18 both). PR 21's hourly-labor candidates were logged in shadow mode; neither altered a submitted limit.
