@@ -81,3 +81,11 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - a: lines shaped by policy mechanics (`_mech`) get a x `C2F_MECH_A_SHRINK` (0.85). Global a rule unchanged (quantile 0.30), because games 1-2 showed our medians below t on plain covered lines.
 - b: `C2F_B_Q` default 1/3 -> 0.5 (b about at the median). Why: 11 wrongful rejections (1.5x each) over games 1-5. Judgment call, not yet validated; revisit with more results.
 - Not validated against the LLM or the API (offline tests only): dry-run games 0-4 and compare a/b before relying on it.
+
+## Manual decision - reliability fixes + offline benchmarks (PR #3, pipeline-review findings) - 2026-11-21
+- `aggregate` now ignores null/NaN/negative/non-numeric numbers and items with index < 1 (a single bad sample used to crash the round or put NaN in the PUT); `clean()` guarantees finite, non-negative, unique positive indices; lines are capped at `C2F_MAX_LINE_EUR` (250000) against unit typos.
+- Daemon: games count as played only if the log section has `**submitted` (failed, dry-run and phase-1-only entries are retried after a restart); one daemon per machine via flock (`runs/daemon.lock`). Still run exactly ONE machine (laptop XOR VM).
+- LLM deadline is anchored to the game start (`54 s - age`, min 12 s) instead of the time play() was entered; photos are downscaled to 1024 px JPEG (Pillow) and sent only in the classification call; a line-count mismatch vs the invoice parser is logged as a warning.
+- a-gate: lines flagged not covered but with P(covered) in [0.15, 2/3) get a > 0 (x0.6) with b = 0. Why: simulator shows zeroing a truly covered line costs about 928/line vs about 88 for pricing an excluded one. Contradictory output (flag false, p_ok >= 2/3) stays zero.
+- `bench/` + `.github/workflows/gate.yml`: offline gate (fuzz, invariants, simulator regression, line counts) and the payoff simulator. Findings: median accuracy dominates (a 35% bias is worth ~100% of net, rule choices 1-5%); b=median is a small average win; a rule choice is within 1-5% when calibrated.
+- Not validated with a real LLM or API call.

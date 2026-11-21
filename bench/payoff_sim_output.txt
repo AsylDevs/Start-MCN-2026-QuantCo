@@ -1,0 +1,139 @@
+# payoff_sim output (EUR at our median = 100; per line, summed over 11 opponents; net = income - cost)
+s_rep=0.28 sigma_true=0.28; code path: c2f.t_quantile/optimal_a (p_ok floored 0.9 as shipped)
+
+## mix: G1-4 observed (42% defaulters) | bias t_med/M=1.00
+a-rule | a | income (11 opp)
+q0.30       84.8    892.1
+q0.40       91.9    852.9
+q0.50       98.9    791.4
+optimal     75.0    897.8
+x0.80       80.0    902.0
+x1.00      100.0    780.9
+b-rule | b | cost (11 opp)
+q0.20      77.0    487.8
+q0.33      87.2    472.8
+q0.50      98.9    460.0
+q0.65     110.5    454.8
+q0.80     125.8    459.7
+
+## mix: G5-like (25% defaulters) | bias t_med/M=1.00
+a-rule | a | income (11 opp)
+q0.30       84.8    859.6
+q0.40       91.9    831.8
+q0.50       98.9    783.1
+optimal     75.0    854.2
+x0.80       80.0    863.6
+x1.00      100.0    774.6
+b-rule | b | cost (11 opp)
+q0.20      77.0    630.0
+q0.33      87.2    611.1
+q0.50      98.9    594.6
+q0.65     110.5    587.9
+q0.80     125.8    594.7
+
+## mix: No defaulters | bias t_med/M=1.00
+a-rule | a | income (11 opp)
+q0.30       84.8    813.5
+q0.40       91.9    802.2
+q0.50       98.9    772.5
+optimal     75.0    791.0
+x0.80       80.0    807.9
+x1.00      100.0    766.8
+b-rule | b | cost (11 opp)
+q0.20      77.0    845.1
+q0.33      87.2    819.7
+q0.50      98.9    797.4
+q0.65     110.5    787.9
+q0.80     125.8    796.7
+
+## mix: Sharp field (all noisy s=.3) | bias t_med/M=1.00
+a-rule | a | income (11 opp)
+q0.30       84.8    833.3
+q0.40       91.9    805.2
+q0.50       98.9    751.8
+optimal     75.0    820.9
+x0.80       80.0    834.6
+x1.00      100.0    742.2
+b-rule | b | cost (11 opp)
+q0.20      77.0    801.4
+q0.33      87.2    777.9
+q0.50      98.9    769.8
+q0.65     110.5    780.8
+q0.80     125.8    814.5
+
+## mix: Honest field (a=t,b=t) | bias t_med/M=1.00
+a-rule | a | income (11 opp)
+q0.30       84.8    673.9
+q0.40       91.9    625.9
+q0.50       98.9    560.4
+optimal     75.0    699.8
+x0.80       80.0    692.8
+x1.00      100.0    549.6
+b-rule | b | cost (11 opp)
+q0.20      77.0   1651.5
+q0.33      87.2   1589.4
+q0.50      98.9   1500.9
+q0.65     110.5   1411.8
+q0.80     125.8   1312.3
+
+## NET per line vs bias (t_med/M), mix: G1-4 observed (42% defaulters)
+rule                       0.65    0.77    0.90    1.00    1.15    1.30    1.43   mean   worst
+CURRENT q0.30/b=q.333        -3     168     335     418     465     442     392     317     -3
+argmax/b=q.333               96     271     390     424     406     343     273     315     96
+q0.30/b=median              -20     163     342     430     482     459     407     323    -20
+q0.30/b=q.65                -42     149     339     436     495     477     425     325    -42
+q0.40/b=q.50                -76      86     275     392     491     509     478     308    -76
+q0.50/b=q.50               -117      15     199     332     473     533     532     281   -117
+x1.00/b=q.80               -175     -35     169     322     491     570     578     274   -175
+optimal/b=q.65               57     252     394     442     436     377     306     324     57
+
+## NET per line vs bias (t_med/M), mix: G5-like (25% defaulters)
+rule                       0.65    0.77    0.90    1.00    1.15    1.30    1.43   mean   worst
+CURRENT q0.30/b=q.333       -65      75     199     248     249     189     110     143    -65
+argmax/b=q.333               20     160     238     242     185      90      -5     133     -5
+q0.30/b=median              -87      67     207     264     271     211     130     152    -87
+q0.30/b=q.65               -115      49     203     271     288     233     152     154   -115
+q0.40/b=q.50               -135       2     153     237     287     262     201     144   -135
+q0.50/b=q.50               -170     -58      89     190     279     292     256     125   -170
+x1.00/b=q.80               -244    -120      56     181     305     340     314     119   -244
+optimal/b=q.65              -30     135     242     265     225     134      37     144    -30
+
+## NET per line vs bias (t_med/M), mix: No defaulters
+rule                       0.65    0.77    0.90    1.00    1.15    1.30    1.43   mean   worst
+CURRENT q0.30/b=q.333      -156     -65      -6      -7     -74    -191    -312    -116   -312
+argmax/b=q.333              -92      -6      10     -30    -144    -289    -422    -139   -422
+q0.30/b=median             -185     -74       5      14     -44    -162    -286    -104   -286
+q0.30/b=q.65               -222     -98       1      24     -21    -132    -256    -101   -256
+q0.40/b=q.50               -221    -122     -30       4     -18    -106    -216    -101   -221
+q0.50/b=q.50               -248    -168     -74     -25     -12     -68    -157    -108   -248
+x1.00/b=q.80               -343    -243    -112     -29      26      -4     -82    -113   -343
+optimal/b=q.65             -158     -39      17       2     -91    -230    -366    -124   -366
+
+## NET per line vs bias (t_med/M), mix: Sharp field (all noisy s=.3)
+rule                       0.65    0.77    0.90    1.00    1.15    1.30    1.43   mean   worst
+CURRENT q0.30/b=q.333      -276    -114      17      52       9    -111    -243     -95   -276
+argmax/b=q.333             -168     -16      57      40     -66    -219    -365    -105   -365
+q0.30/b=median             -308    -142       8      61      37     -73    -204     -89   -308
+q0.30/b=q.65               -334    -174     -16      50      49     -44    -167     -91   -334
+q0.40/b=q.50               -373    -222     -52      34      60     -13    -126     -99   -373
+q0.50/b=q.50               -425    -299    -126     -18      55      24     -63    -122   -425
+x1.00/b=q.80               -483    -380    -204     -72      54      73      17    -142   -483
+optimal/b=q.65             -226     -75      24      38     -25    -152    -288    -101   -288
+
+## NET per line vs defaulter share (other opps: G5-like proportions renormalised), bias=1.0 | 0.77 | 1.30
+CURRENT q0.30/b=q.333     d=0,.2,.4,.6 ->     -6/  198/  401/  605  |    -71/   46/  162/  279  |   -185/  115/  413/  713
+argmax/b=q.333            d=0,.2,.4,.6 ->    -26/  189/  404/  619  |     -9/  126/  260/  396  |   -283/   16/  313/  612
+q0.30/b=median            d=0,.2,.4,.6 ->     16/  215/  414/  613  |    -81/   38/  156/  275  |   -155/  138/  431/  725
+q0.30/b=q.65              d=0,.2,.4,.6 ->     25/  222/  419/  617  |   -105/   19/  142/  265  |   -126/  161/  449/  736
+
+## CURRENT rule net/line, mix G5-like, bias 1.0: s_rep (rows) vs sigma_true (cols)
+s_rep      0.15    0.28    0.40    0.55
+0.05        423     246     135      16
+0.15        423     246     135      16
+0.25        423     246     135      16
+0.35        414     247     131       8
+0.50        346     225     114     -12
+
+## Coverage errors, mix G5-like (EUR per line, 11 opps)
+Truly excluded, we price a=85 b=87: income ~0 (a>t=0, opponents with b>=a pay, others reject), cost accepted-fraud = 87.7  (vs 0 if b=0)
+Truly covered but zeroed (a=b=0): net -680 vs 248 priced -> miss costs 928/line

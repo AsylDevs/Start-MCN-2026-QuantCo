@@ -60,6 +60,10 @@ PRICE_MODEL = os.environ.get("C2F_PRICE_MODEL", "") or MODEL
 # a is pulled down on lines whose t depends on policy mechanics (sub-limit scaling / payout reduction): those
 # were the lines where we overshot t (game 1 line 1). 1.0 disables.
 MECH_A_SHRINK = float(os.environ.get("C2F_MECH_A_SHRINK", "0.85"))
+# a-gate: lines the LLM flags not covered but with P(covered) >= A_GATE still get a > 0 (b stays 0).
+MAX_LINE_EUR = float(os.environ.get("C2F_MAX_LINE_EUR", "250000"))
+A_GATE = float(os.environ.get("C2F_A_GATE", "0.15"))
+A_GATE_SHRINK = float(os.environ.get("C2F_A_GATE_SHRINK", "0.6"))
 N = NormalDist()
 
 PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
@@ -253,15 +257,33 @@ def _chat_json(model, system, content, temperature=0.0):
     return json.loads(resp.choices[0].message.content)["items"]
 
 
+def image_part(img, max_px=1024):
+    """Downscaled JPEG data-URL part (full-size photos are up to 30 MB and were sent 3x per round)."""
+    try:
+        from PIL import Image
+        import io
+        im = Image.open(img).convert("RGB")
+        im.thumbnail((max_px, max_px))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=70)
+        b64, mime = base64.b64encode(buf.getvalue()).decode(), "image/jpeg"
+    except Exception:
+        if img.stat().st_size > 1_500_000:  # no Pillow and too big: skip rather than blow the time budget
+            return None
+        b64 = base64.b64encode(img.read_bytes()).decode()
+        mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
+    return {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}}
+
+
 def classify_once(case):
     """Policy-aware call: covered / related / p_ok / limits. No prices."""
     text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
             f"## INVOICE (prices removed)\n{case['invoice']}")
     content = [{"type": "text", "text": text}]
     for img in case["images"]:
-        b64 = base64.b64encode(img.read_bytes()).decode()
-        mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
-        content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}})
+        part = image_part(img)
+        if part:
+            content.append(part)
     return _chat_json(CLASS_MODEL, CLASSIFY_PROMPT, content)
 
 
@@ -372,25 +394,30 @@ SAMPLE_TEMP = float(os.environ.get("C2F_TEMP", "0.5"))
 
 def aggregate(samples):
     """Merge several LLM samples per line index: majority vote on flags, median of medians,
-    median p10/p90, mean p_ok."""
+    median p10/p90, mean p_ok. Robust to junk: null/NaN/negative/non-numeric numbers count as 0 (a sample cannot
+    crash the round), and items with a non-positive or non-integer index are dropped (e.g. a 0-based sample)."""
     from statistics import mean, median
     by_idx = {}
     for items in samples:
         for i, it in enumerate(items, 1):
-            by_idx.setdefault(int(it.get("index", i)), []).append(it)
+            idx = _num(it.get("index", i))
+            if idx is None or int(idx) != idx or idx < 1:
+                continue
+            by_idx.setdefault(int(idx), []).append(it)
+    pos = lambda x, k: max(_num(x.get(k), 0.0) or 0.0, 0.0)
     out = []
     for idx in sorted(by_idx):
         its = by_idx[idx]
         yes = lambda k: sum(bool(x.get(k, True)) for x in its) * 2 > len(its)
-        meds = [float(x.get("median", 0)) for x in its]
+        meds = [pos(x, "median") for x in its]
         out.append({
             "index": idx, "description": its[0].get("description", ""),
             "covered": yes("covered"), "related": yes("related"),
-            "p_ok": mean(float(x.get("p_ok", 1)) for x in its),
+            "p_ok": mean(min(max(_num(x.get("p_ok"), 1.0), 0.0), 1.0) for x in its),
             "median": median(meds),
-            "p10": median([float(x.get("p10", 0)) for x in its if float(x.get("median", 0)) > 0] or [0]),
-            "p90": median([float(x.get("p90", 0)) for x in its]),
-            "reason": its[0].get("reason", "") + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else ""),
+            "p10": median([pos(x, "p10") for x in its if pos(x, "median") > 0] or [0]),
+            "p90": median([pos(x, "p90") for x in its]),
+            "reason": str(its[0].get("reason", "")) + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else ""),
         })
     return out
 
@@ -490,6 +517,15 @@ def price_items(items):
         a = min(a_raw, b)  # never charge above own limit
         if it.get("_mech"):
             a *= MECH_A_SHRINK  # t depends on policy mechanics we only approximate: stay further below it
+        a_gate = it.get("p_ok") is not None and not (it.get("covered", True) and it.get("related", True))
+        if a_gate and b == 0 and A_GATE <= _num(it.get("p_ok"), 0) < 2 / 3 and _num(it.get("median"), 0) > 0:
+            # unsure whether the line is covered: b stays 0 (reject), but charging is a free option with
+            # break-even P(covered) ~ 0.1, so price a as if covered, shrunk (see bench/ results)
+            a = t_quantile({**it, "covered": True, "related": True, "p_ok": 1.0}, A_QUANTILE) * A_GATE_SHRINK
+        a = a if math.isfinite(a) and a > 0 else 0.0
+        b = b if math.isfinite(b) and b > 0 else 0.0
+        a, b = min(a, MAX_LINE_EUR), min(b, MAX_LINE_EUR)  # a unit typo (1e9) must not become a submission
+        a = min(a, b) if b > 0 else a
         subs.append({"index": idx, "charge_price": round(a, 2), "acceptance_limit": round(b, 2),
                      "_note": it.get("reason", ""), "_desc": it.get("description", ""),
                      "_med": it.get("median"), "_p_ok": it.get("p_ok")})
@@ -497,13 +533,41 @@ def price_items(items):
 
 
 def clean(subs):
-    return [{k: v for k, v in s.items() if not k.startswith("_")} for s in subs]
+    """Drop private keys; guarantee finite, non-negative numbers and unique positive indices (API returns 422 otherwise)."""
+    out, seen = [], set()
+    for s in subs:
+        idx = int(s["index"])
+        if idx < 1 or idx in seen:
+            continue
+        seen.add(idx)
+        a, b = (_num(s.get(k), 0.0) or 0.0 for k in ("charge_price", "acceptance_limit"))
+        out.append({"index": idx, "charge_price": max(a, 0.0), "acceptance_limit": max(b, 0.0)})
+    return out
 
 
 # --- orchestration -----------------------------------------------------------
-def analyse(root, on_first=None):
+def invoice_line_count(inv_text):
+    """Count invoice rows: lines starting with the next expected index followed by a capitalised word
+    (quantity cells like '2 pcs' / '0.2 m2' are skipped). Verified on cases 0-4 only; used as a warning."""
+    import re
+    k = 0
+    for line in inv_text.split("ITEMS", 1)[-1].splitlines():
+        if re.match(rf"^{k + 1} (?=[A-Z])", line):
+            k += 1
+    return k
+
+
+def analyse(root, on_first=None, deadline=47):
+    case = load_case(root)
     cb = (lambda items: on_first(price_items(items))) if on_first else None
-    return price_items(ask_llm(load_case(root), cb))
+    subs = price_items(ask_llm(case, cb, deadline))
+    n = invoice_line_count(case["invoice"])
+    got = sorted(s["index"] for s in subs)
+    if n and got != list(range(1, n + 1)):
+        print(f"!! line mismatch: invoice parser sees {n} lines, LLM returned indices {got}")
+        for s in subs:
+            s["_note"] = f"{s.get('_note', '')} [LINE-COUNT MISMATCH: parser {n}]"
+    return subs
 
 
 def log_run(game_id, subs, extra=""):
@@ -565,8 +629,11 @@ def append_decisions(game_id, status, subs, dry=False):
                     f"p_ok {s.get('_p_ok')}\n")
 
 
-def play(game_id, dry=False):
+def play(game_id, dry=False, start=None):
     t0 = time.time()
+    # anchor the LLM deadline to the game start (the minute began at start_time, not when we got here)
+    age = (dt.datetime.now(dt.timezone.utc) - start).total_seconds() if start else 0.0
+    deadline = max(12.0, min(47.0, 54.0 - max(age, 0.0)))
     subs = None
     try:
         key = get_key(game_id)
@@ -578,7 +645,7 @@ def play(game_id, dry=False):
                 r = submit(game_id, clean(sb))
                 append_game_log(game_id, f"PHASE-1 fast submit {len(r)} lines (1 sample; overwritten by final)", time.time() - t0, sb)
                 append_decisions(game_id, "phase-1 fast submit (1 sample)", sb)
-            subs = analyse(root, fast)
+            subs = analyse(root, fast, deadline)
         log_run(game_id, subs)
         if dry:
             print(f"[dry] {time.time() - t0:.1f}s, not submitted")
@@ -595,10 +662,34 @@ def play(game_id, dry=False):
         raise
 
 
+def played_games(log_text):
+    """Games whose FINAL submission succeeded: a '## Game N - ' section containing '**submitted'. Failed attempts,
+    dry runs and phase-1-only entries do not count, so a restart retries them while the window is open."""
+    import re
+    done = set()
+    for m in re.finditer(r"^## Game (\d+) - .*?(?=^## Game |\Z)", log_text, re.M | re.S):
+        if "**submitted" in m.group(0):
+            done.add(int(m.group(1)))
+    return done
+
+
+def acquire_daemon_lock():
+    """One daemon per machine (flock). Across machines (laptop + VM) you must still run only one: later
+    submissions overwrite earlier ones, but two runners double the cost and can fight over a game."""
+    import fcntl
+    LOG_DIR.mkdir(exist_ok=True)
+    f = open(LOG_DIR / "daemon.lock", "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit("another c2f daemon is already running on this machine")
+    return f
+
+
 def run_daemon():
     # games already submitted (per GAME_LOG.md) are not replayed after a restart
-    import re
-    done = {int(m) for m in re.findall(r"^## Game (\d+) - ", GAME_LOG.read_text(), re.M)} if GAME_LOG.exists() else set()
+    lock = acquire_daemon_lock()  # noqa: F841 (kept alive for the process lifetime)
+    done = played_games(GAME_LOG.read_text() if GAME_LOG.exists() else "")
     print(f"already played: {sorted(done)}")
     print("daemon started; Ctrl-C to stop")
     while True:
@@ -611,7 +702,7 @@ def run_daemon():
                 if gid not in done and gid != 0 and 0 <= age < 55:
                     print(f"\n=== game {gid} (started {age:.0f}s ago) ===")
                     try:
-                        play(gid)
+                        play(gid, start=start)
                         done.add(gid)
                     except Exception as e:  # keep the daemon alive; retry while the window is open
                         print(f"!! game {gid} failed: {e!r}")

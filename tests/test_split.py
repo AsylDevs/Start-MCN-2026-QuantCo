@@ -7,8 +7,10 @@ c2f = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(c2f)
 
 
-def cls(idx, covered=True, related=True, limit=None, group=None, factor=1.0):
-    return {"index": idx, "description": f"line {idx}", "covered": covered, "related": related, "p_ok": 0.95,
+def cls(idx, covered=True, related=True, limit=None, group=None, factor=1.0, p_ok=None):
+    if p_ok is None:
+        p_ok = 0.95 if (covered and related) else 0.02
+    return {"index": idx, "description": f"line {idx}", "covered": covered, "related": related, "p_ok": p_ok,
             "limit_eur": limit, "limit_group": group, "payout_factor": factor, "reason": "c"}
 
 
@@ -40,6 +42,31 @@ def test_mech_line_gets_lower_a_than_plain_line():
 def test_excluded_line_is_zero_even_with_a_market_price():
     s = c2f.price_items(c2f.merge_stages([cls(1, covered=False)], [[price(1, 90, 100, 130)]]))[0]
     assert s["charge_price"] == 0 and s["acceptance_limit"] == 0
+
+
+def test_unsure_coverage_gets_a_but_zero_b():
+    s = c2f.price_items(c2f.merge_stages([cls(1, covered=False, p_ok=0.3)], [[price(1, 90, 100, 130)]]))[0]
+    assert s["acceptance_limit"] == 0 and 0 < s["charge_price"] < 100
+
+
+def test_contradictory_flag_with_high_p_ok_stays_zero():
+    s = c2f.price_items(c2f.merge_stages([cls(1, covered=False, p_ok=0.95)], [[price(1, 90, 100, 130)]]))[0]
+    assert s["charge_price"] == 0 and s["acceptance_limit"] == 0
+
+
+def test_garbage_samples_never_crash_or_emit_nan():
+    junk = [{"index": 1, "median": None, "p10": None, "p90": None}, {"index": 0, "median": 50},
+            {"index": 2, "median": float("nan"), "p10": "x", "p90": float("inf")}, {"index": 1, "median": -5}]
+    items = c2f.merge_stages([cls(1), cls(2)], [[price(1, 90, 100, 130), price(2, 40, 50, 70)], junk])
+    out = c2f.clean(c2f.price_items(items))
+    import math
+    assert all(math.isfinite(o["charge_price"]) and o["charge_price"] >= 0 and o["index"] >= 1 for o in out)
+
+
+def test_restart_retries_failed_and_phase1_only_games():
+    log = ("## Game 7 - t\n- status: **FAILED**\n## Game 8 (dry run) - t\n- status: **dry run**\n"
+           "## Game 9 - t\n- status: **PHASE-1 fast submit 3 lines**\n## Game 10 - t\n- status: **submitted 3 lines**\n")
+    assert c2f.played_games(log) == {10}
 
 
 def test_missing_price_line_is_flagged_not_crashing():
