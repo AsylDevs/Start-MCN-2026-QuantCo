@@ -63,3 +63,28 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 3 | 118.81 | 123.86 | 150.0 | 1.0 | Closing the wall opening, re-plastering and re-tiling approx | Covered under restoring plaster and tiles. [n=3, medians=[120.0, 150.0, 200.0]] |
 | 4 | 0.00 | 0.00 | 0 | 0.0 | Annual service and descaling of the gas boiler in the hallwa | Excluded as maintenance/descaling. [n=3, medians=[0.0, 0.0, 0.0]] |
 - **Note (change, 13:0x UTC):** added sample averaging before game 2: 3 parallel LLM calls (temps 0, 0.5, 0.5), majority vote on covered/related, median of medians, widest p10/p90 across samples, mean p_ok; prompt now says fair value must not exceed a policy sub-limit. Dry runs on games 1 and 0 took 2.8s and 4.2s. Game 1 line 1 sample medians were 1000/3000/3000 (still very uncertain); game 0 line 3 was 120/150/200.
+
+## Game 1 (dry run) - 2026-11-21 13:04:30 UTC
+- status: **dry run, not submitted**, elapsed 4.1s, model `gpt-4o`, A_Q=0.30, B_Q=0.33
+- lines: 2, sum a = 652.00, sum b = 826.94
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 652.00 | 826.94 | 3000.0 | 0.7666666666666667 | Surge-damaged home electronics (speaker system and TV set) | Covered under overvoltage; sub-limit applies. [n=3, medians=[2500.0, 3000.0, 5000.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Diagnostic surge-failure report and technician call-out | Service arrangement exclusion applies. [n=3, medians=[0.0, 0.0, 0.0]] |
+
+## Game 1 (dry run) - 2026-11-21 13:04:43 UTC
+- status: **dry run, not submitted**, elapsed 2.6s, model `gpt-4o`, A_Q=0.30, B_Q=0.33
+- lines: 2, sum a = 2282.44, sum b = 2381.70
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 2282.44 | 2381.70 | 3000.0 | 0.9 | Surge-damaged home electronics (speaker system and TV set) | Covered under overvoltage; sub-limit applies. [n=3, medians=[3000.0, 3000.0, 3000.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Diagnostic surge-failure report and technician call-out | Service arrangement not covered. [n=3, medians=[0.0, 0.0, 0.0]] |
+
+### Case 1 deep-dive (manual read of policy.txt and photo.jpg, 13:0x UTC)
+- Line 1 (electronics): covered via 2.3.3 ("lightning or other atmospheric electricity"), appliance sub-limit **EUR 5,000 incl. VAT** per event across ALL appliances and invoices. The description says nothing was on a surge-protected strip, and 2.3.3 / 9.1.5 then **halve** the indemnity for the appliance (no other consequence). So the likely fair ceiling is **min(value, 5000) x 0.5 = at most 2,500**. Also 7.1.9: standard-grade equivalent only.
+- Line 2 (diagnostic report + technician call-out): not indemnifiable. 7.1.8(d): attendance charge is only covered when on the same invoice as indemnifiable work, and 7.1.8(e)/7.1.10 exclude diagnostic/documentation charges. Prediction t = 0, so a = b = 0 is right.
+- Photo: AI-style collage, scorched power strip, cracked TV with smoke, technician, "surge tested" fuse box, diagnostic reports citing high-voltage surge. Supports damage; the strip in the photo looks like a plain/burnt power strip, consistent with no real protective device. No contradiction with the story.
+- Model weakness: samples did not apply the 50% reduction reliably (medians 2500/3000/5000). Changes made: prompt now lists payout mechanics (shared sub-limits, percentage reductions, no-improvement, call-out rules); aggregation now uses the median p10/p90 instead of the widest, because the widest range dragged line 1 to a=652. Dry run on game 1 after changes: line 1 a=2282.44, b=2381.70 (all 3 medians 3000; still above the 2,500 ceiling), line 2 = 0/0.
+- Note: game 1 was already submitted at 13:00:32 (a=2215.16, b=2257.28), which is close to the likely t.

@@ -58,7 +58,7 @@ Judge each invoice line for the claim below. For every line decide:
    WHOLE line (quantity x unit price), INCLUDING 19% German VAT unless the policy says otherwise.
 Give a belief over that fair value: p10, median, p90 (EUR, gross, whole line).
 p_ok = your probability (0-1) that the line is BOTH covered and related (if not, fair value is 0).
-If the policy has a sub-limit or maximum for the item, the fair value must not exceed it.\nUse German market prices (Handwerker rates, materials, parts, labour hours).
+Apply the policy's payout mechanics to the fair value: sub-limits (shared across ALL lines of the same class of property, incl. VAT), percentage reductions (e.g. halved when a required protective device is missing and the case says so), no-improvement clauses (standard-grade equivalent only), and rules making attendance/call-out charges non-indemnifiable when the underlying work is not. Read the clauses the case actually triggers; do not assume.\nUse German market prices (Handwerker rates, materials, parts, labour hours).
 Respond with JSON only:
 {"items":[{"index":<int as numbered on invoice, 1-based>,"description":"...","covered":bool,"related":bool,
  "p_ok":0.0,"p10":0.0,"median":0.0,"p90":0.0,"reason":"<=20 words"}]}
@@ -168,7 +168,7 @@ SAMPLE_TEMP = float(os.environ.get("C2F_TEMP", "0.5"))
 
 def aggregate(samples):
     """Merge several LLM samples per line index: majority vote on flags, median of medians,
-    widest p10/p90 (between-sample disagreement = extra uncertainty), mean p_ok."""
+    median p10/p90, mean p_ok."""
     from statistics import mean, median
     by_idx = {}
     for items in samples:
@@ -184,8 +184,8 @@ def aggregate(samples):
             "covered": yes("covered"), "related": yes("related"),
             "p_ok": mean(float(x.get("p_ok", 1)) for x in its),
             "median": median(meds),
-            "p10": min(float(x.get("p10", 0)) for x in its if float(x.get("median", 0)) > 0) if any(meds) else 0,
-            "p90": max(float(x.get("p90", 0)) for x in its),
+            "p10": median([float(x.get("p10", 0)) for x in its if float(x.get("median", 0)) > 0] or [0]),
+            "p90": median([float(x.get("p90", 0)) for x in its]),
             "reason": its[0].get("reason", "") + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else ""),
         })
     return out
