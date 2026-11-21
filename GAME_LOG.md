@@ -311,3 +311,32 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 6 | 0.00 | 0.00 | 142.8 | 0.02 | Disposal of paving grit displaced around the shed | Displaced paving grit is excluded ground material, with no qualifying reinstatement described. | price: Mineral grit requires separate weighing, transport allocation and aggregate recycling or disposal. [n=3, medians=[130.0, 142.8, 178.5]] |
 | 7 | 0.00 | 0.00 | 297.5 | 0.02 | Disposal of excavated soil from the churned-up ground | Excavated soil is excluded ground material; disturbance alone does not trigger ground-works cover. | price: Excavated soil disposal varies with contamination classification, loading effort and landfill or recycling fees. [n=3, medians=[180.0, 297.5, 416.5]] |
 - **Result (game 8, 14:3x UTC):** net -2,920.86 (overall 2nd, 16,932 vs 404 at 34,394). First live game on the merged PR #3 split pipeline (B_Q 0.5). All four covered disposal lines overshot t (a=162, 52.6, 217, 175; 8-10 of 11 rejected at 0, income 984 in total) while the three ground-material lines were correctly zeroed. We paid 3,906 as reviewer: rival bills accepted were much lower than our medians (line 1: 68-181 vs our 214; line 2: 19-68 vs 71; line 3: 41-278 vs 298; line 4: 51-129 vs 238). t/median is below about 0.75 on all four lines. Over 17 priced lines so far, 9 overshot.
+
+## Game 9 - 2026-11-21 14:46:50 UTC
+- status: **PHASE-1 fast submit 7 lines (1 sample; overwritten by final)**, elapsed 10.1s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40
+- lines: 7, sum a = 1470.02, sum b = 1636.50
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 599.07 | 664.61 | 750.0 | 0.94 | Speaker system | Surge-damaged appliance; standard-grade replacement is covered within the EUR 5,000 appliance sub-limit. |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Shipping | Delivery of replacement equipment is expressly excluded as non-repair ancillary outlay. |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Installation | Installing and commissioning replacement equipment are expressly excluded, regardless of necessity. |
+| 4 | 870.95 | 971.89 | 1100.0 | 0.95 | TV set | Surge-damaged TV; equivalent standard-grade replacement is covered within the shared EUR 5,000 sub-limit. |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | Property and liability damage to electronics | Liability and service-arrangement charges are excluded, despite relating to the electronics loss. |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Property and liability damage to electronics - service order | Order placement and administration under a service arrangement are expressly non-indemnifiable. |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Attendance costs are excluded because the associated invoice work is wholly non-indemnifiable. |
+
+## Game 9 - 2026-11-21 14:46:52 UTC
+- status: **submitted 7 lines**, elapsed 11.6s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40
+- lines: 7, sum a = 1537.25, sum b = 1740.14
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 685.95 | 779.28 | 900.0 | 0.95 | Speaker system | Surge-damaged appliance; standard-grade replacement is covered within the EUR 5,000 appliance sub-limit. [n=3, medians=[750.0, 900.0, 1100.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Shipping | Delivery of replacement equipment is expressly excluded as non-repair ancillary outlay. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Installation | Installing and commissioning replacement equipment are expressly excluded, regardless of necessity. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 4 | 851.30 | 960.86 | 1100.0 | 0.9533333333333333 | TV set | Surge-damaged TV; equivalent standard-grade replacement is covered within the shared EUR 5,000 sub-limit. [n=3, medians=[1100.0, 1100.0, 1300.0]] |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | Property and liability damage to electronics | Liability and service-arrangement charges are excluded, despite relating to the electronics loss. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Property and liability damage to electronics - service order | Order placement and administration under a service arrangement are expressly non-indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Attendance costs are excluded because the associated invoice work is wholly non-indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] |
+- **Result (game 9, 14:4x UTC):** net +650 (overall 2nd, 17,582 vs 404 at 43,289; 404 +8,895). Surge case again (speaker + TV). Line 1 speaker a=685.95 and line 4 TV a=851.30 both overshot t (5 and 6 of 11 rejected at 0); income 8,372 came from the 6 and 5 teams that accepted, cost 7,722 (rival bills 761 and 766 on line 1 were above our own overshooting a, so at least 1,527 of known inflated bills accepted). The 0.7 multiplier was NOT applied: the device regex (laptop|screen|tv|speaker|...) matched "Speaker system" / "TV set" and K_DEVICE is 1.0. Electronics other than laptops (game 1 TV+speakers, game 9) came out t < median.

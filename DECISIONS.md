@@ -183,3 +183,26 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Manual decision - switch to single call + B_Q 0.40 + K_OTHER 0.7 - 2026-11-21 14:41 UTC
 - User approved. Defaults now: `C2F_SPLIT=0` (single combined call), `C2F_B_Q=0.40`, `C2F_K_OTHER=0.7` (A_Q 0.30 unchanged; PR #3 reliability fixes kept). Why: game 8 overshoot on all four covered lines; backtest games 1-8 low +39.6k / mid +51.4k vs deployed PR split +19.0k / +41.1k (in-sample for K_OTHER). Rollback: set the three env defaults back (SPLIT=1, B_Q=0.5, K_OTHER=1.0) and run switch.py.
 - 14:43 Read the R&D session's report. Not adopted: its method of pinning t from ALL teams' public transactions (fair-play risk: "no peeking at other submissions or thresholds"; we only use alpha's own transactions). Open flag: a second bot (`asyl-bot`) is mentioned on another PC; two submitters overwrite each other, so confirm it is off.
+
+## Game 9 - auto decisions 14:46:50 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: phase-1 fast submit (1 sample)
+- line 1 (Speaker system): priced a=599.07 b=664.61; model median 750.0, p_ok 0.94
+- line 2 (Shipping): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Installation): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (TV set): priced a=870.95 b=971.89; model median 1100.0, p_ok 0.95
+- line 5 (Property and liability damage to electronics): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 6 (Property and liability damage to electronics ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 9 - auto decisions 14:46:52 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: submitted 7 lines
+- line 1 (Speaker system): priced a=685.95 b=779.28; model median 900.0, p_ok 0.95
+- line 2 (Shipping): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Installation): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (TV set): priced a=851.30 b=960.86; model median 1100.0, p_ok 0.9533333333333333
+- line 5 (Property and liability damage to electronics): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 6 (Property and liability damage to electronics ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 9 analysis - 2026-11-21 14:50 UTC
+- Found a bug in my own bias knob: the device regex was too broad, so TV/speaker lines skipped the 0.7 multiplier. Added `C2F_DEVICE_RE` (default unchanged). Backtest games 1-9 (19 priced lines, proxy EUR low / mid): current 38.1k / 49.9k (2 overshoots, 1,527 known fraud accepted); `C2F_DEVICE_RE='laptop|notebook'` 39.6k / 58.4k (0 overshoots, 0 fraud accepted); with K_OTHER 0.6 37.7k / 53.8k; with K_DEVICE 1.1 15.1k / 47.7k. Recommended: DEVICE_RE=laptop|notebook, K_OTHER 0.7, K_DEVICE 1.0. Tuned after seeing game 9, so in-sample. Pending user yes.

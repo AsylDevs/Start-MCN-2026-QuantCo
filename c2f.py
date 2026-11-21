@@ -511,7 +511,7 @@ def optimal_a(item):
 import re as _re
 K_DEVICE = float(os.environ.get("C2F_K_DEVICE", "1.0"))  # bias on devices/electronics lines (laptops came out t >= median)
 K_OTHER = float(os.environ.get("C2F_K_OTHER", "0.7"))    # bias on all other lines (disposal/labour/repair came out t < median)
-_DEVICE = _re.compile(r"laptop|notebook|screen|display|tv\b|television|speaker|phone|tablet|computer|electronic", _re.I)
+_DEVICE = _re.compile(os.environ.get("C2F_DEVICE_RE", r"laptop|notebook|screen|display|tv\b|television|speaker|phone|tablet|computer|electronic"), _re.I)
 
 
 def _bias(it):
