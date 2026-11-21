@@ -435,3 +435,7 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - line 5 (Property and liability damage to electronics): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
 - line 6 (Property and liability damage to electronics ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
 - line 7 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Manual decision - A_Q 0.30 -> 0.20 - 2026-11-21 16:16 UTC
+- `C2F_A_Q` default 0.20 (user: "if worth it, do it before the next game"). Backtest (backtest.py, games 2-15, 30 priced lines, cached luna samples): A_Q 0.30 = proxy low +34.2k / mid +70.4k, overshoots 4/30; 0.25 = +47.0k / +74.6k, 3/30; **0.20 = +51.8k / +74.4k, 1/30**; 0.15 = +48.7k / +69.3k, 1/30. 0.20 is best on the low proxy and ties on mid. Wrongful-reject penalty unchanged (about 2.5k).
+- Why: an overshoot loses the whole line while shading by ~10-15% loses only that fraction (games 12, 14, 15 lines overshot 20-200%). Caveats: in-sample, backtest does not replay the RND ensemble, 17 of 30 lines have unknown t. Revert with `C2F_A_Q=0.30`.
