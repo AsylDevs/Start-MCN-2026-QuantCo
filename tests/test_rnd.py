@@ -49,6 +49,15 @@ def test_small_line_b_guard():
     assert big["acceptance_limit"] < 1.3 * big["charge_price"]
 
 
+def test_small_line_b_guard_holds_after_ensemble_combine():
+    """Final (a, b) after the geometric mean of the two arms must still satisfy b >= 1.3 x a on small lines."""
+    m = load(C2F_RND="1")
+    it = item(30, 40, 55, _src="itemise", _base=item(80, 120, 160, _src="base"))
+    s = m.price_items([it])[0]
+    assert s["charge_price"] > 0
+    assert s["acceptance_limit"] >= 1.3 * s["charge_price"] - 0.01
+
+
 def test_rnd_excluded_line_stays_zero():
     m = load(C2F_RND="1")
     s = m.price_items([item(0, 0, 0, covered=False, p_ok=0.0)])[0]

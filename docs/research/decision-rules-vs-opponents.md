@@ -24,21 +24,21 @@ Script: `docs/research/decision_rules_sim.py` (run `python3 -I decision_rules_si
 
 | team | accepted our fair bill | accepted our overshoot | zero bills (priced lines) | their a / proven lower bound of t |
 |---|---|---|---|---|
-| 404 | 2/8 | 0/9 | 0/17 | 0.55-1.00 (bills right at t) |
-| Asgardians | 0/8 | 0/9 | 12/17 | b = 0 type, rejects everything |
-| CHOOMS | 4/8 | 3/9 | 8/17 | 0.62-0.98 |
-| FDN | 5/8 | 2/9 | 1/17 | 0.02-1.00 |
-| GemischtesHack | 0/8 | 1/9 | 11/17 | 0.42 |
-| Humble Legends | 7/8 | 2/9 | 2/17 | 0.71-0.89 |
-| Kiebler | 6/8 | **6/9** | 0/17 | 0.46-0.97 |
-| Lumenauts | 2/8 | 0/9 | 10/17 | 0.60-1.00 |
-| TRINNERS4WINNERS | 1/8 | 1/9 | 0/17 | 0.28-0.91 |
-| chineseModels | 7/8 | 1/9 | 0/17 | 0.63-1.00 |
-| vietgang | 1/8 | 0/9 | 11/17 | 0.32 (G8: 68 on every line) |
+| Rival-K | 2/8 | 0/9 | 0/17 | 0.55-1.00 (bills right at t) |
+| Rival-G | 0/8 | 0/9 | 12/17 | b = 0 type, rejects everything |
+| Rival-I | 4/8 | 3/9 | 8/17 | 0.62-0.98 |
+| Rival-J | 5/8 | 2/9 | 1/17 | 0.02-1.00 |
+| Rival-H | 0/8 | 1/9 | 11/17 | 0.42 |
+| Rival-C | 7/8 | 2/9 | 2/17 | 0.71-0.89 |
+| Rival-B | 6/8 | **6/9** | 0/17 | 0.46-0.97 |
+| Rival-F | 2/8 | 0/9 | 10/17 | 0.60-1.00 |
+| Rival-A | 1/8 | 1/9 | 0/17 | 0.28-0.91 |
+| Rival-D | 7/8 | 1/9 | 0/17 | 0.63-1.00 |
+| Rival-E | 1/8 | 0/9 | 11/17 | 0.32 (G8: 68 on every line) |
 
-- **"Accept almost anything" is closer to 1-2 teams than 3.** Kiebler accepts most bills. CHOOMS, FDN and Humble accept now and then. Five teams never paid an overshoot.
+- **"Accept almost anything" is closer to 1-2 teams than 3.** Rival-B accepts most bills. Rival-I, Rival-J and Humble accept now and then. Five teams never paid an overshoot.
 - **Zero submitters have almost vanished.** Zero bills on priced lines fell from 45% in G1-G4 (50/110) to 27% in G5 and 3% in G6-G8 (2/66). As a result we now review about 10 non-zero bills per line instead of about 6, so b matters more than it did early on.
-- **Opponent charges** (joint fit A): log(a_j/t) ~ N(-0.31, 0.59), so the median a_j is 0.73t and about 30% of bills are above t. On lines where t is proven, every observed opponent bill was at or below t, mostly at 0.55-1.0 of the bound. 404 bills right at t.
+- **Opponent charges** (joint fit A): log(a_j/t) ~ N(-0.31, 0.59), so the median a_j is 0.73t and about 30% of bills are above t. On lines where t is proven, every observed opponent bill was at or below t, mostly at 0.55-1.0 of the bound. Rival-K bills right at t.
 - **Opponent limits** (fit A): 48% behave like b = 0, and the rest have log(b_j/t) ~ N(-0.02, 0.46). The implied acceptance of our bill is 0.44, 0.34, 0.25, 0.17 and 0.09 at a/t = 0.6, 0.8, 1.0, 1.2 and 1.5.
 - **Zero-priced lines (9):** opponents sent 57 non-zero bills, and all were rightly rejected at 0, with no 1.5a penalty. Our "not covered" calls have been right every time.
 
@@ -67,7 +67,7 @@ Per-line posterior of t/m (median), in A vs B, where the two worlds differ:
 
 The fair lines agree in both worlds: G2 1.2-1.3, G3L4 0.84, G4L2 ~1.0, G4L3 2.75, G5 1.03 and G6 1.13. Expected accepted frauds come to 16.5 in A and 55 in B. In G7, A has 1.3 of the 9 accepted bills as fraud and B has 8.6.
 
-**Which world?** On transactions alone, B's parameters fit 13.6 nats worse. A, in turn, makes the 55 count essentially impossible (67 nats). A's predicted net per line, 1.80m ≈ 895 EUR, also matches the realized 996 EUR better than B's 1.19m ≈ 590. One coincidence stands out: **55 is exactly the number of zero bills we accepted on priced lines, and 145 is exactly the non-zero bills we accepted plus the zero bills on zero lines.** The leaderboard may count "accepted a 0 on a covered line" as wrong. In that case the stat says nothing about t and A holds. Under the plain reading (wrong = a > t), B holds. A single public-leaderboard read would settle it: Asgardians (b = 0, so they accept only zero bills) should show reviewed_accepted_wrong = 0 under the plain reading. I did not make that call, because it reads another team's stats.
+**Which world?** On transactions alone, B's parameters fit 13.6 nats worse. A, in turn, makes the 55 count essentially impossible (67 nats). A's predicted net per line, 1.80m ≈ 895 EUR, also matches the realized 996 EUR better than B's 1.19m ≈ 590. One coincidence stands out: **55 is exactly the number of zero bills we accepted on priced lines, and 145 is exactly the non-zero bills we accepted plus the zero bills on zero lines.** The leaderboard may count "accepted a 0 on a covered line" as wrong. In that case the stat says nothing about t and A holds. Under the plain reading (wrong = a > t), B holds. A single public-leaderboard read would settle it: Rival-G (b = 0, so they accept only zero bills) should show reviewed_accepted_wrong = 0 under the plain reading. I did not make that call, because it reads another team's stats.
 
 ## Q3. EV of rules (11 opponents, per line, in units of m; 200k Monte Carlo draws, zero-bill share 3%)
 

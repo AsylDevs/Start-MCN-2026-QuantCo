@@ -10,7 +10,7 @@ methodology: "Quick mode: 4 parallel web-research sub-agents (notes in research/
 
 > **Type:** technical | **Date:** 2026-11-21 | **Constraints:** fair play (own transactions only), 60 s round, no token maxing
 >
-> **Assumptions:** state after game 10: 2nd at 16,818 (404 44,600; FDN 16,008). Live config: single combined call, gpt-5.6-luna x3, A_Q 0.30, B_Q 0.40, K_OTHER 0.7 (regex; devices 1.0). Own calibration: 22 priced lines, 11 overshoots, t below median 11 vs above 4; disposal lines t/median 0.5-0.76; laptops t >= median. Opponents accept about 50% of bills at 0.5t and about 20% above t.
+> **Assumptions:** state after game 10: 2nd at 16,818 (Rival-K 44,600; Rival-J 16,008). Live config: single combined call, gpt-5.6-luna x3, A_Q 0.30, B_Q 0.40, K_OTHER 0.7 (regex; devices 1.0). Own calibration: 22 priced lines, 11 overshoots, t below median 11 vs above 4; disposal lines t/median 0.5-0.76; laptops t >= median. Opponents accept about 50% of bills at 0.5t and about 20% above t.
 
 ---
 

@@ -27,8 +27,9 @@ Each run logs to `runs/`.
 
 ## Strategy
 Three parallel LLM samples per case (`C2F_SAMPLES`, merged: majority vote on flags, median of medians, widest p10/p90) from one prompt (policy + description + invoice text + images) returns per line: covered/related, `p_ok`, and p10/median/p90 of the fair gross total. We fit a lognormal (mixed with a point mass at 0 for uncovered/unrelated lines).
-- **b = 1/3-quantile of t.** Accepting costs a; rejecting costs 1.5a if fair, 0 if inflated, so reject iff P(a ≤ t) < 2/3.
-- **a = argmax a·P(t ≥ a)** (capped at b and at our median): overshooting t earns nothing from rejecting opponents (e.g. teams that submitted nothing), undershooting costs only the gap, so a sits below the median (about 0.75-0.8x for typical uncertainty, closer when we are certain). `C2F_A_MODE=quantile` falls back to the old fixed 0.30-quantile (`C2F_A_Q`). b is still the `C2F_B_Q` quantile.
+- **Deployed settings (kept in sync with `c2f.py` defaults):** model `claude-opus-5-5` (Anthropic API; `OPENAI_MODEL=gpt-5.6-luna` for luna), `C2F_RND=1` (ensemble below), `C2F_SPLIT=0` (single combined call), `C2F_B_Q=0.40`, `C2F_A_Q=0.30`, `C2F_A_MODE=quantile`, `C2F_K_OTHER=0.7`.
+- **b = `C2F_B_Q` quantile of t** (0.40). Accepting costs a; rejecting costs 1.5a if fair, 0 if inflated.
+- **a = `C2F_A_Q` quantile of t** (0.30), capped at b. `C2F_A_MODE=optimal` switches to argmax a·P(t >= a) (PR #2): it was tested and reverted because in games 1-2 the true t sat above our median, so shading only lost money. A_Q 0.20 was tried for game 16 and reverted (backtest did not replay the RND ensemble, so it was never validated on the deployed config).
 - Uncovered/unrelated → a = b = 0.
 Unverified against real thresholds; calibrate on the leaderboard.
 
@@ -38,7 +39,7 @@ Unverified against real thresholds; calibrate on the leaderboard.
 ## Split pricing (policy-free pricing + limits in code)
 `c2f.py` runs one classification call (policy, covered/related, sub-limits, payout factor) and several policy-free pricing calls in parallel, then applies shared sub-limits and payout reductions in code. This stops the pricing model anchoring on a policy cap. `C2F_SPLIT=0` falls back to the single combined call; `C2F_CLASS_MODEL` / `C2F_PRICE_MODEL` pick the models separately. Lines shaped by policy mechanics get a lower charge price (`C2F_MECH_A_SHRINK`, 0.85). `C2F_B_Q` default is now 0.5. Offline tests: `python3 -m pytest tests -q`.
 
-## R&D pricing (`C2F_RND=1`, opt-in)
+## R&D pricing (`C2F_RND=1`, on by default)
 `C2F_RND=1` runs two prompts in parallel (3 samples each): the base prompt (priced with `C2F_K_OTHER_BASE`, 0.7, as deployed) and an "itemise" prompt that makes the model write a `calc` build-up (hours x rate + materials, then VAT), charge one call-out per invoice, price device repairs at authorised-service rates and replacements at standard-grade retail. The submitted a and b are the geometric mean of the two per line; either prompt excluding a line zeroes it. `C2F_RND_MODE=itemise` uses the itemise prompt alone. Default off. Test next to the live daemon with `C2F_RND=1 .venv/bin/python c2f.py game N --dry`.
 
 `backtest_ev.py` scores configs in expected EUR against what our own transactions prove about t (it reproduces our real leaderboard net exactly on our live submissions). `backtest.py`'s proxy cannot credit price-level changes, so use `backtest_ev.py --sens backtest/deployed.json backtest/last.json` to compare.

@@ -663,6 +663,9 @@ def price_items(items):
             s["charge_price"], s["acceptance_limit"] = gm(s["charge_price"], s2["charge_price"]), gm(
                 s["acceptance_limit"], s2["acceptance_limit"])
             s["charge_price"] = min(s["charge_price"], s["acceptance_limit"]) if s["acceptance_limit"] > 0 else 0.0
+            if s["acceptance_limit"] > 0 and RND_SMALL_B_MULT > 1 and _num(it.get("median"), 0) < RND_SMALL_EUR:
+                # small-line guard again on the COMBINED pair (the geometric mean can pull b below it)
+                s["acceptance_limit"] = round(max(s["acceptance_limit"], RND_SMALL_B_MULT * s["charge_price"]), 2)
             s["_note"] = f"{s['_note']} [ens base med {s2['_med']}, a/b {s2['charge_price']}/{s2['acceptance_limit']}]"
         subs.append(s)
     return subs

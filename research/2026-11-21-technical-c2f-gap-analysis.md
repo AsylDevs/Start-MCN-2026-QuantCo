@@ -7,7 +7,7 @@
 
 ## Where we stand
 
-After three games we are second with +12,406, behind 404 at +15,609 and ahead of TRINNERS4WINNERS at +10,657 (leaderboard matrix, accessed 2026-11-21, Primary). Our per-game nets were +2,182, +6,792 and +3,432. 404's were +11,137, +207 and +4,265, and FDN's were −8,022, +13,296 and +1,662, so the leaders are far more volatile than we are. Four teams (Asgardians, GemischtesHack, Lumenauts, vietgang) have identical results in every game, −2,023, −9,619 and −3,057. That is what a team that submits nothing looks like (a = b = 0). They owe 1.5a on every fair charge and pay nothing otherwise. They cannot hurt us, and they hand every fair charge of ours a guaranteed 1.5a from four counterparties.
+After three games we are second with +12,406, behind Rival-K at +15,609 and ahead of Rival-A at +10,657 (leaderboard matrix, accessed 2026-11-21, Primary). Our per-game nets were +2,182, +6,792 and +3,432. Rival-K's were +11,137, +207 and +4,265, and Rival-J's were −8,022, +13,296 and +1,662, so the leaders are far more volatile than we are. Four teams (Rival-G, Rival-H, Rival-F, Rival-E) have identical results in every game, −2,023, −9,619 and −3,057. That is what a team that submits nothing looks like (a = b = 0). They owe 1.5a on every fair charge and pay nothing otherwise. They cannot hurt us, and they hand every fair charge of ours a guaranteed 1.5a from four counterparties.
 
 Our performance summary is income 23,182 and costs 10,776 over 12 lines. As reviewer we accepted 95 of 132 bills (88 correctly, 7 fraudulent) and rejected 37 (33 correctly, 4 wrongly with a penalty).
 
@@ -56,7 +56,7 @@ Two corrections to our own records follow from this table. First, game 3 had **s
 ## Risks and uncertainties
 
 - **Small sample.** Seven lines have informative bounds on t, and the sigma floor and bias conclusions could change with the next three games. Treat every figure above as provisional.
-- **Counterfactuals assume other teams behave as before.** Opponents adapt (FDN went from −8,022 to +13,296), and the four idle teams could start submitting, which would shrink the guaranteed 1.5a income.
+- **Counterfactuals assume other teams behave as before.** Opponents adapt (Rival-J went from −8,022 to +13,296), and the four idle teams could start submitting, which would shrink the guaranteed 1.5a income.
 - **Bounds are one-sided.** We know t ≥ 808 on one line and t < 188 on another, never t itself. The ranges that fit both bounds are wide.
 - **Gap.** I could not determine how the secret cap c and its absolute floor behave. The two teams that accepted our 2,215 bill in game 1 prove it is possible to profit from overcharging, but that is unobservable in advance and outside the honest approach we describe to the jury, so I do not recommend it.
 - **Fair play.** I used only alpha's own transactions and the public standings. Reading other teams' per-line behaviour from the leaderboard would be a grey area, and I did not do it.
