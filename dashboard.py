@@ -57,6 +57,7 @@ h3{margin:0 0 6px;font-size:12px;color:#8b93a1;text-transform:uppercase}.big{fon
 .ok{color:#4ade80}.bad{color:#f87171}table{width:100%;border-collapse:collapse}td,th{padding:5px 8px;text-align:left;border-bottom:1px solid #2a2e37}
 pre{font-size:11px;overflow:auto;max-height:220px;margin:0;color:#aab}</style>
 <div class=row><div class=card><h3>Daemon</h3><div class=big id=d></div><div id=ds></div></div>
+<div class=card><h3>Last daemon activity</h3><div class=big id=la></div><div id=las>daemon.log last written</div></div>
 <div class=card><h3>Next game</h3><div class=big id=n></div><div id=ns></div></div>
 <div class=card><h3>Games logged</h3><div class=big id=c></div><div id=cs></div></div></div>
 <div class=card><h3>Sum a / sum b per game</h3><canvas id=ch height=90></canvas></div>
@@ -67,7 +68,7 @@ let chart,nextT=null;const f=s=>{s=Math.max(0,Math.round(s));return Math.floor(s
 async function load(){const s=await (await fetch('/api/status')).json();
 d.innerHTML=s.daemon?'<span class=ok>● RUNNING</span>':'<span class=bad>● STOPPED</span>';
 ds.textContent=s.daemon?'pid '+s.pids.join(','):'start: .venv/bin/python c2f.py run';
-nextT=s.next?Date.now()/1000+s.next.in:null;ns.textContent=s.next?'game '+s.next.id:'';
+la.innerHTML=s.log_age==null?'n/a':f(s.log_age)+' ago';nextT=s.next?Date.now()/1000+s.next.in:null;ns.textContent=s.next?'game '+s.next.id:'';
 const real=s.entries.filter(e=>!e.dry);c.textContent=real.length;
 cs.textContent=s.entries.filter(e=>e.failed).length+' failed · latest started: game '+s.last_started;
 t.innerHTML='<tr><th>game<th>time<th>status<th>sum a<th>sum b</tr>'+s.entries.slice(0,12).map(e=>`<tr><td>${e.id}${e.dry?' (dry)':''}<td>${e.time}<td class=${e.failed?'bad':''}>${e.status}<td>${e.a??''}<td>${e.b??''}</tr>`).join('');

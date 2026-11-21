@@ -93,3 +93,14 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Game 5 - auto decisions 13:53:37 UTC
 - settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.20, b=q0.33, outcome: submitted 1 lines
 - line 1 (Laptop damage payment — cracked screen and lo): priced a=891.91 b=1025.41; model median 1200.0, p_ok 0.9066666666666666
+
+## Game 6 - auto decisions 14:06:48 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.20, b=q0.33, outcome: phase-1 fast submit (1 sample)
+- line 1 (Laptop accidental damage repair (cracked scre): priced a=457.34 b=558.88; model median 700.0, p_ok 0.85
+
+## Game 6 - auto decisions 14:06:49 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.20, b=q0.33, outcome: submitted 1 lines
+- line 1 (Laptop accidental damage repair (cracked scre): priced a=457.34 b=558.88; model median 700.0, p_ok 0.8566666666666667
+
+## Game 6 analysis - 2026-11-21 14:09 UTC
+- No config change. Backtest (6 games, 12 lines): A_Q 0.30 +1,361, A_Q 0.40 +2,788, B_Q 0.40 +715, A_Q 0.30 + B_Q 0.40 +2,076 (mid proxy EUR vs deployed; low-end only +480), but 2 more overshoots on lines with known overshoot. Under the 5% switching bar; the replay cannot see overshoots on lines where we never overshot, so it favours higher a. Pending user decision.

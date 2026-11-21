@@ -236,3 +236,20 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 |---|---|---|---|---|---|---|
 | 1 | 891.91 | 1025.41 | 1200.0 | 0.9066666666666666 | Laptop damage payment — cracked screen and lower-right-corne | Sudden external impact during evasive turn is covered; repair capped at equivalent new Mac price of €1,400. [n=3, medians=[1200.0, 1200.0, 1250.0]] |
 - **Result (game 5, 13:5x UTC):** net +5,937 (overall 2nd, 21,540 vs 404 at 22,140, gap 600). Single laptop line, a=891.91 <= t (a rival's fair bill of 1,166 proves t >= 1,166; our median 1,200), so a was about 25% under t. Two-phase submit worked (phase-1 13:53:34, final 13:53:37, 16.6s total).
+
+## Game 6 - 2026-11-21 14:06:48 UTC
+- status: **PHASE-1 fast submit 1 lines (1 sample; overwritten by final)**, elapsed 6.9s, model `gpt-5.6-luna`, A=q0.20, B_Q=0.33
+- lines: 1, sum a = 457.34, sum b = 558.88
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 457.34 | 558.88 | 700.0 | 0.85 | Laptop accidental damage repair (cracked screen and lower-ri | Sudden vehicle movement caused documented screen and corner damage; repair is covered, subject to equivalent-specification pricing. |
+
+## Game 6 - 2026-11-21 14:06:49 UTC
+- status: **submitted 1 lines**, elapsed 8.5s, model `gpt-5.6-luna`, A=q0.20, B_Q=0.33
+- lines: 1, sum a = 457.34, sum b = 558.88
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 457.34 | 558.88 | 700.0 | 0.8566666666666667 | Laptop accidental damage repair (cracked screen and lower-ri | Sudden vehicle movement caused documented screen and corner damage; repair is covered, subject to equivalent-specification pricing. [n=3, medians=[550.0, 700.0, 900.0]] |
+- **Result (game 6, 14:0x UTC):** net +1,151 (overall 2nd, 22,691 vs 404 at 30,280; 404 made +8,140 in this game). Single laptop line, a=457.34 <= t (a rival's fair bill of 744 proves t >= 744; our median 700 from samples 550/700/900, a only 0.61x of t). 4 wrongful rejections of our bill (income 5,945) but cost 4,795: nine rival bills of 240-526 accepted, and the 744 bill wrongly rejected (b=558.88, penalty about 372). Laptop lines have now come out t >= about the median in games 2, 5, 6 (ratios 1.15/1.07, 0.97, 1.06). A wide sample spread (550-900) plus q0.20 pushes a far below the median.
