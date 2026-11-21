@@ -1,0 +1,7 @@
+# Post game 8 R&D (quick mode, internal data only, no web search)
+
+We are 2nd with 16,932, 17,462 behind 404, after two losing games (-2,838, -2,921). Both losses are overshoots, not coverage errors: of 17 priced lines so far, 9 had a above t (a was about 0.7 to 0.8 of our median), and in game 8 t was below about 0.75 times our median on all four covered disposal lines. Rival bills that we accepted on those lines were about 40% of our medians, so the model overprices service lines while it underprices laptops (t at or above the median in games 2, 5 and 6). Because an overshoot earns nothing from rejecting teams while we still pay fair rival bills, a too-high median hurts on both sides at once.
+
+Backtest on the 8 unlocked games (proxy EUR, low / mid): the deployed PR split pipeline 19.0k / 41.1k; the earlier single-call pipeline at B_Q 0.40 35.8k / 48.7k; single call plus a 0.7 multiplier on non-device lines 39.6k / 51.4k, with 0 of 17 overshoots and no known fraud accepted. A device multiplier of 1.15 and a multiplier below 0.7 were worse. The multiplier was tuned on the same lines, so expect a smaller gain live, and the replay still cannot price accepted fraud.
+
+All levers stay inside the rules: they use only our own bills, our own transactions and the public standings; nothing reads other teams' submissions or thresholds. Next: switch to C2F_SPLIT=0, C2F_B_Q=0.40, C2F_K_OTHER=0.7 if approved, keep the PR's reliability pieces, and re-run calibrate.py and the backtest after each game; revisit the multiplier at 25 or more priced lines.

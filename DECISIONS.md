@@ -156,3 +156,26 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - Insurer side on the real rival bills, games 1-7: live b cost 28,857, new b 25,586 (about 3.3k cheaper; b x0.8 would cost 31,581). Supports B_Q 0.5.
 - Issuer side: roughly flat to slightly worse excluding game 1 (new a overshoots G3L5 at 290 vs t < 188 and keeps under-pricing labour lines, G4L3 36 vs t >= 129). Net: keep PR #3 deployed; the earlier "-21k low proxy" was an artefact of unknown lines.
 - Follow-ups proposed to the user: all-team truth in backtest.py, re-add the labour/sundries rule to the policy-free price prompt with travel/vehicle at a flat rate, push commits so teammates get KEYS.md, confirm asyl-bot is not running.
+
+## Game 8 - auto decisions 14:33:30 UTC
+- settings: model `gpt-5.6-luna` (split=1, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.50, outcome: phase-1 fast submit (1 sample)
+- line 1 (Disposal of shed roof timber removed from the): priced a=162.44 b=211.54; model median 214.2, p_ok 0.98
+- line 2 (Disposal of the broken glass pane from the da): priced a=52.57 b=70.42; model median 71.4, p_ok 0.98
+- line 3 (Disposal of green waste from the storm-felled): priced a=217.09 b=293.29; model median 297.5, p_ok 0.98
+- line 4 (Disposal of the tree root ball (single mass u): priced a=175.24 b=234.73; model median 238.0, p_ok 0.98
+- line 5 (Disposal of sieved topsoil from the churned-u): zeroed (not covered/related or too uncertain); model median 190.4, p_ok 0.02
+- line 6 (Disposal of paving grit displaced around the ): zeroed (not covered/related or too uncertain); model median 142.8, p_ok 0.02
+- line 7 (Disposal of excavated soil from the churned-u): zeroed (not covered/related or too uncertain); model median 297.5, p_ok 0.02
+
+## Game 8 - auto decisions 14:33:31 UTC
+- settings: model `gpt-5.6-luna` (split=1, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.50, outcome: submitted 7 lines
+- line 1 (Disposal of shed roof timber removed from the): priced a=162.44 b=211.54; model median 214.2, p_ok 0.98
+- line 2 (Disposal of the broken glass pane from the da): priced a=52.57 b=70.42; model median 71.4, p_ok 0.98
+- line 3 (Disposal of green waste from the storm-felled): priced a=217.09 b=293.29; model median 297.5, p_ok 0.98
+- line 4 (Disposal of the tree root ball (single mass u): priced a=175.24 b=234.73; model median 238.0, p_ok 0.98
+- line 5 (Disposal of sieved topsoil from the churned-u): zeroed (not covered/related or too uncertain); model median 190.4, p_ok 0.02
+- line 6 (Disposal of paving grit displaced around the ): zeroed (not covered/related or too uncertain); model median 142.8, p_ok 0.02
+- line 7 (Disposal of excavated soil from the churned-u): zeroed (not covered/related or too uncertain); model median 297.5, p_ok 0.02
+
+## Game 8 analysis (R&D) - 2026-11-21 14:39 UTC
+- Added inactive knobs `C2F_K_OTHER` / `C2F_K_DEVICE` (median/p10/p90 multipliers by line type; both default 1.0, no behaviour change). Backtest on games 1-8 (17 priced lines, in-sample, proxy EUR low / mid): deployed PR split B_Q 0.5: 19.0k / 41.1k; PR split + K_OTHER 0.7: 26.3k / 44.1k; single call (C2F_SPLIT=0) B_Q 0.40: 35.8k / 48.7k; single call + K_OTHER 0.7: 39.6k / 51.4k (0 overshoots, penalties 1,522, fraud-accept 0). K_DEVICE 1.15 hurt; K_OTHER 0.6 and 0.5 were worse than 0.7. Recommended (pending user yes): C2F_SPLIT=0, C2F_B_Q=0.40, C2F_K_OTHER=0.7. Caveat: K tuned on the same data.

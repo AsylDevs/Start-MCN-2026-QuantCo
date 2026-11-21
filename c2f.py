@@ -508,9 +508,27 @@ def optimal_a(item):
     return best_a
 
 
+import re as _re
+K_DEVICE = float(os.environ.get("C2F_K_DEVICE", "1.0"))  # bias on devices/electronics lines (laptops came out t >= median)
+K_OTHER = float(os.environ.get("C2F_K_OTHER", "1.0"))    # bias on all other lines (disposal/labour/repair came out t < median)
+_DEVICE = _re.compile(r"laptop|notebook|screen|display|tv\b|television|speaker|phone|tablet|computer|electronic", _re.I)
+
+
+def _bias(it):
+    k = K_DEVICE if _DEVICE.search(str(it.get("description", ""))) else K_OTHER
+    if k == 1.0:
+        return it
+    it = dict(it)
+    for f in ("median", "p10", "p90"):
+        if _num(it.get(f)) is not None:
+            it[f] = float(it[f]) * k
+    return it
+
+
 def price_items(items):
     subs = []
     for i, it in enumerate(items, 1):
+        it = _bias(it)
         idx = int(it.get("index", i))
         b = t_quantile(it, B_QUANTILE)
         a_raw = optimal_a(it) if A_MODE == "optimal" else t_quantile(it, A_QUANTILE)
