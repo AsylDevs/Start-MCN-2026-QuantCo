@@ -74,3 +74,10 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - line 1 (Recover stolen bicycle from secured location,): priced a=186.91 b=192.09; model median 220.0, p_ok 0.9633333333333333
 - line 2 (Repair theft damage to bicycle (frame and bra): priced a=227.62 b=233.94; model median 270.0, p_ok 0.9299999999999999
 - line 3 (Labour and sundries): priced a=41.30 b=42.55; model median 50.0, p_ok 0.74
+
+## Manual decision - split pricing pipeline (PR vasiliy-dev-pricing-split) - 2026-11-21
+- Pipeline now runs 1 classification call (with policy: covered/related/p_ok + sub-limit, shared-limit group, payout factor) and N policy-free pricing calls in parallel; sub-limits and payout reductions are applied in code (`apply_mechanics`: shared limit scales all lines of a group, payout factor multiplies). `C2F_SPLIT=0` restores the old combined call. Models are separate env vars: `C2F_CLASS_MODEL`, `C2F_PRICE_MODEL` (both default to `OPENAI_MODEL`, so no model change by default).
+- Why: overshoots of t came from sub-limit anchoring (game 1 line 1) and mixed policy+price reasoning; classification showed no observed errors over 15 lines, pricing caused nearly all identifiable loss (analysis of games 1-5).
+- a: lines shaped by policy mechanics (`_mech`) get a x `C2F_MECH_A_SHRINK` (0.85). Global a rule unchanged (quantile 0.30), because games 1-2 showed our medians below t on plain covered lines.
+- b: `C2F_B_Q` default 1/3 -> 0.5 (b about at the median). Why: 11 wrongful rejections (1.5x each) over games 1-5. Judgment call, not yet validated; revisit with more results.
+- Not validated against the LLM or the API (offline tests only): dry-run games 0-4 and compare a/b before relying on it.
