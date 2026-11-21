@@ -154,3 +154,16 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 |---|---|---|---|---|---|---|
 | 1 | 946.30 | 946.30 | 1250.0 | 0.9733333333333333 | Surge-damaged home electronics (speaker system and TV set) | Standard TV and speaker replacement is surge-related; no protective device halves otherwise payable indemnity. [n=3, medians=[600.0, 1250.0, 1300.0]] |
 | 2 | 0.00 | 0.00 | 0 | 0.0 | Diagnostic surge-failure report and technician call-out | Underlying arrangement and order charges are excluded; attendance is consequently non-indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] |
+
+## Game 3 - 2026-11-21 13:26:51 UTC
+- status: **submitted 6 lines**, elapsed 10.7s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.33
+- lines: 6, sum a = 572.56, sum b = 596.19
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Hole drilling | Preparatory glazing work is excluded because optional glazing cover is not shown as agreed. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Installation of the new glass into the frame | Glass fitting is glazing work and excluded absent schedule evidence that optional glazing cover was agreed. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 3 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Made-to-measure replacement glass pane | Broken cabinet glass is excluded under sudden accidental damage; optional glazing cover is not evidenced. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 4 | 328.51 | 341.41 | 416.5 | 0.94 | Repair of dented and gouged solid-wood door frame | Impact damage to the insured cabinet timber is sudden accidental damage; reasonable repair and refinishing are covered. [n=3, medians=[357.0, 416.5, 430.0]] |
+| 5 | 187.99 | 196.57 | 250.0 | 0.9066666666666666 | Repair and refinish of scratched and chipped wooden shelf | The described impact plausibly caused the shelf damage; standard-grade timber repair and refinishing are covered. [n=3, medians=[238.0, 250.0, 297.5]] |
+| 6 | 56.06 | 58.21 | 71.4 | 0.8233333333333334 | Vehicle costs | One attendance is indemnifiable because covered timber repairs were performed during the visit. [n=3, medians=[59.5, 71.4, 95.0]] |

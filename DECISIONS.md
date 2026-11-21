@@ -39,3 +39,12 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - `C2F_A_MODE` default changed from `optimal` back to `quantile` (a = q0.30 capped at b). `C2F_A_MODE=optimal` still enables PR #2's rule.
 - Why: leaderboard transactions for games 1-2 show true t above our median on every covered line (game 2 line 1 t >= 808 vs median 700, line 2 t >= 342 vs 320), so a < t already and a lower a (about 0.77x median) only loses money (~100 EUR/opponent on line 1).
 - Caveat: only 2 finished games. Consider raising C2F_A_Q toward 0.5 as medians run low; revisit as more results arrive.
+
+## Game 3 - auto decisions 13:26:51 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.33, outcome: submitted 6 lines
+- line 1 (Hole drilling): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 2 (Installation of the new glass into the frame): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 3 (Made-to-measure replacement glass pane): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 4 (Repair of dented and gouged solid-wood door f): priced a=328.51 b=341.41; model median 416.5, p_ok 0.94
+- line 5 (Repair and refinish of scratched and chipped ): priced a=187.99 b=196.57; model median 250.0, p_ok 0.9066666666666666
+- line 6 (Vehicle costs): priced a=56.06 b=58.21; model median 71.4, p_ok 0.8233333333333334
