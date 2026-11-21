@@ -42,7 +42,10 @@ Unverified against real thresholds; calibrate on the leaderboard.
 ## R&D pricing (`C2F_RND=1`, on by default)
 `C2F_RND=1` runs two prompts in parallel (3 samples each): the base prompt (priced with `C2F_K_OTHER_BASE`, 0.7, as deployed) and an "itemise" prompt that makes the model write a `calc` build-up (hours x rate + materials, then VAT), charge one call-out per invoice, price device repairs at authorised-service rates and replacements at standard-grade retail. The submitted a and b are the geometric mean of the two per line; either prompt excluding a line zeroes it. `C2F_RND_MODE=itemise` uses the itemise prompt alone. Default off. Test next to the live daemon with `C2F_RND=1 .venv/bin/python c2f.py game N --dry`.
 
-`backtest_ev.py` scores configs in expected EUR against what our own transactions prove about t (it reproduces our real leaderboard net exactly on our live submissions). `backtest.py`'s proxy cannot credit price-level changes, so use `backtest_ev.py --sens backtest/deployed.json backtest/last.json` to compare.
+`backtest_ev.py` scores configs in expected EUR against what our own transactions prove about t (it reproduces our real leaderboard net exactly on our live submissions). `backtest.py`'s proxy cannot credit price-level changes, so use `backtest_ev.py --sens backtest/deployed.json backtest/last.json` to compare. Add `--by-type` for a breakdown by line type (device, labour, travel, disposal, diagnostics, materials, repair/other).
+
+## Charge on every line (`C2F_CHARGE_ALL=1`, opt-in)
+The issuer side cannot lose money: a rejected overcharge pays 0. With `C2F_CHARGE_ALL=1` the ensemble also runs one policy-free pricing call (`PRICE_PROMPT`) and charges `C2F_CHARGE_ALL_MULT` (0.7) x its market price on lines we classify as excluded; b stays 0, so we still reject such bills from others. Its value is unmeasured (we never charged on excluded lines), so measure it from our own transactions after a few games. It means deliberately billing for items we think are not covered: within the rules, but say so openly in the write-up. See `docs/research/gap-to-leaders.md`.
 
 ## Hosting
 The runner runs on a Google Cloud VM. Setup, runbook, secrets handling and gotchas: [deploy/README.md](deploy/README.md).

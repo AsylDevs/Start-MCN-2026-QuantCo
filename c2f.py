@@ -105,6 +105,14 @@ PROMPT_BASE = PROMPT
 RND_MODE = os.environ.get("C2F_RND_MODE", "ensemble")
 ENSEMBLE = RND and RND_MODE == "ensemble"
 ENSEMBLE_SIG = f"|ens-v1|{PROMPT_BASE}" if ENSEMBLE else ""  # backtest.py cache key
+# C2F_CHARGE_ALL=1 (opt-in): also charge on lines we classify as excluded (b stays 0). The issuer side can never
+# lose money (a rejected overcharge pays 0), so a zeroed line forgoes income whenever an insurer misclassifies it
+# and accepts. a = C2F_CHARGE_ALL_MULT x a policy-free market price from one extra parallel PRICE_PROMPT call.
+# Unmeasured on our data (we never charged on excluded lines): measure it live from our own transactions.
+CHARGE_ALL = os.environ.get("C2F_CHARGE_ALL", "0") != "0"
+CHARGE_ALL_MULT = float(os.environ.get("C2F_CHARGE_ALL_MULT", "0.7"))
+if ENSEMBLE and CHARGE_ALL:
+    ENSEMBLE_SIG += "|charge-all-v1"
 if RND:
     PROMPT = PROMPT.replace("Respond with JSON only:", ITEMISE_BLOCK + "Respond with JSON only:", 1).replace(
         '"p_ok":0.0,"p10":0.0,', '"p_ok":0.0,"calc":"<build-up, <=25 words>","p10":0.0,', 1)
@@ -305,7 +313,7 @@ def ask_llm_once(case, temperature=0.0, prompt=None):
         mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
         content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}})
     kw = {}
-    if MODEL.startswith(("gpt-5", "o1", "o3", "o4")):  # reasoning models: no temperature
+    if MODEL.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):  # reasoning models: no temperature
         kw["reasoning_effort"] = REASONING_EFFORT
     else:
         kw["temperature"] = temperature
@@ -546,15 +554,19 @@ def ask_llm_ensemble(case, on_first=None, deadline=47):
     on_first fires on the first finished sample of either prompt (fast fallback submission)."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
     temps = [0.0] + [SAMPLE_TEMP] * (N_SAMPLES - 1)
-    got, last_err = {"itemise": [], "base": []}, None
-    ex = ThreadPoolExecutor(2 * N_SAMPLES)
+    got, last_err = {"itemise": [], "base": [], "market": []}, None
+    ex = ThreadPoolExecutor(2 * N_SAMPLES + 1)
     futs = {ex.submit(ask_llm_once, case, t, PROMPT): "itemise" for t in temps}
     futs.update({ex.submit(ask_llm_once, case, t, PROMPT_BASE): "base" for t in temps})
+    if CHARGE_ALL:
+        futs[ex.submit(price_once, case, 0.0)] = "market"
     try:
         for f in as_completed(futs, timeout=deadline):
             try:
                 got[futs[f]].append(f.result())
-                if sum(map(len, got.values())) == 1 and on_first:
+                if futs[f] == "market":
+                    continue
+                if len(got["itemise"]) + len(got["base"]) == 1 and on_first:
                     try:
                         first = aggregate(got[futs[f]])
                         on_first(first if futs[f] == "itemise" else merge_ensemble([], first))
@@ -565,10 +577,21 @@ def ask_llm_ensemble(case, on_first=None, deadline=47):
     except Exception as e:
         last_err = e
     ex.shutdown(wait=False, cancel_futures=True)
-    if not any(got.values()):
+    if not (got["itemise"] or got["base"]):
         raise RuntimeError(f"all LLM samples failed: {last_err!r}")
-    return merge_ensemble(aggregate(got["itemise"]) if got["itemise"] else [],
-                          aggregate(got["base"]) if got["base"] else [])
+    items = merge_ensemble(aggregate(got["itemise"]) if got["itemise"] else [],
+                           aggregate(got["base"]) if got["base"] else [])
+    return attach_market(items, got["market"][0] if got["market"] else [])
+
+
+def attach_market(items, market_items):
+    """C2F_CHARGE_ALL: policy-free market median per line as '_market' (used only on lines priced at 0/0)."""
+    mk = {}
+    for x in market_items or []:
+        idx, med = _num(x.get("index")), _num(x.get("median"))
+        if idx is not None and med is not None and med > 0:
+            mk[int(idx)] = float(med)
+    return [{**x, "_market": mk[int(x["index"])]} if int(x["index"]) in mk else x for x in items]
 
 
 # --- pricing -----------------------------------------------------------------
@@ -669,6 +692,11 @@ def price_items(items):
                 # small-line guard again on the COMBINED pair (the geometric mean can pull b below it)
                 s["acceptance_limit"] = round(max(s["acceptance_limit"], RND_SMALL_B_MULT * s["charge_price"]), 2)
             s["_note"] = f"{s['_note']} [ens base med {s2['_med']}, a/b {s2['charge_price']}/{s2['acceptance_limit']}]"
+        mk = _num(it.get("_market"), 0) or 0
+        if CHARGE_ALL and s["charge_price"] == 0 and s["acceptance_limit"] == 0 and mk > 0:
+            # excluded line: charge anyway (issuer side cannot lose), keep b = 0 (we still reject such bills)
+            s["charge_price"] = round(min(CHARGE_ALL_MULT * mk, MAX_LINE_EUR), 2)
+            s["_note"] = f"{s['_note']} [charge-all: market {mk:.0f} x {CHARGE_ALL_MULT}]"
         subs.append(s)
     return subs
 
@@ -767,7 +795,7 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - {ts}\n")
         f.write(f"- status: **{status}**, elapsed {secs:.1f}s, model `{MODEL}`, "
                 f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE}, B_Q={B_QUANTILE:.2f}"
-                f"{', RND %s (K_OTHER %.2f, base K %.2f, small-b x%.2f)' % (RND_MODE, K_OTHER, K_OTHER_BASE, RND_SMALL_B_MULT) if RND else ''}\n")
+                f"{', RND %s (K_OTHER %.2f, base K %.2f, small-b x%.2f)' % (RND_MODE, K_OTHER, K_OTHER_BASE, RND_SMALL_B_MULT) if RND else ''}{', charge-all x%.2f' % CHARGE_ALL_MULT if CHARGE_ALL else ''}\n")
         if error:
             f.write(f"- error: `{error}`\n")
         if subs:
