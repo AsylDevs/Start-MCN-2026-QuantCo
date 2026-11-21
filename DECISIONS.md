@@ -910,3 +910,8 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
   - **F = 1.25:** -1.7k / +2.7k | -4.1k / +2.7k | +0.1k / +2.7k -> holdout only: noisy, re-check.
   - **F = 1.35:** -4.6k / +5.6k | -6.0k / -1.7k | +0.0k / +5.6k -> loses (holdout turns negative under the narrow scenario).
 - Conclusion: same shape as B_Q_LARGE 0.60: the gain sits in the last four games (game 31 line 3) and does not show in-sample, and 1.35 is not stable. No change. Re-check B_Q_LARGE 0.60 and the 1.25 floor after games 32-35, deploy only on WINS in-sample and holdout in every scenario plus the user's yes.
+
+## Holdout check - exclude equipment / camera lines from K_INSPECT (C2F_INSPECT_NOT_RE) - 2026-11-21 19:58 UTC
+- No code change: env knob only. Replays of the current config (gpt-5.6-luna, K 0.85, K_INSPECT 1.5, B_Q_LARGE 0.50, calib off), games 2-32 (cached luna samples), PR #13 evaluator, holdout = games 29-32. Candidate: `C2F_INSPECT_NOT_RE="repair|replac|supply|install|camera|equipment|hire|dryer"` vs the default `repair|replac|supply|install`.
+- Delta vs default, in-sample (27 games) / holdout (4), base | narrow | wide: -0.9k / +0.8k | -0.9k / +1.8k | +1.7k / +0.6k -> "holdout only: noisy, re-check". Totals (base): default +73.7k, camera exclusion +73.6k.
+- Conclusion: the rule is principled (thermal imaging camera = equipment hire, overpriced 3 of 3: games 16, 25, 32) but it does not WIN in-sample under every scenario (and it was picked after seeing these lines), so by our verdict rule it is not for deploy yet. Re-check after games 33-36; deploy as a VM env change only on WINS plus the user's yes.
