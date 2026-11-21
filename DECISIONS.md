@@ -409,3 +409,6 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - line 2 (Installation of the new glass into the frame): priced a=70.32 b=85.85; model median 89.0, p_ok 0.9833333333333333
 - line 3 (Made-to-measure replacement glass pane): priced a=106.74 b=124.03; model median 142.8, p_ok 0.99
 - line 4 (Vehicle costs): priced a=32.21 b=39.58; model median 48.0, p_ok 0.9733333333333333
+
+## Manual decision - B_Q 0.50 -> 0.40 (revert) - 2026-11-21 15:58 UTC
+- `C2F_B_Q` default back to 0.40 (user's call) after game 14 (-486, paid 1,492 as insurer, 11 of 44 bills rejected at B_Q 0.50). One game of evidence either way; 0.50 was not shown to help.

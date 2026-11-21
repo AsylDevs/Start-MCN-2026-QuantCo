@@ -45,7 +45,7 @@ LOG_DIR = Path(__file__).parent / "runs"
 LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole call
 
 # --- tunable risk parameters -------------------------------------------------
-B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.50"))  # acceptance limit quantile (was 1/3: 11 wrongful rejections in games 1-5)
+B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.40"))  # acceptance limit quantile (was 1/3: 11 wrongful rejections in games 1-5)
 A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
 # a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
