@@ -1098,3 +1098,18 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Candidates after game 34 (R&D diagnosis; nothing changed before game 35, 20:33:20 UTC) - 2026-11-21 20:24 UTC
 - (A) Specialist service lines (inspection | leak detect | detection | assessment | measurement technician | installer, minus device words: device | tablet | phone | laptop | camera | hire) take the BASE prompt's a/b instead of the ensemble mean (small code change in the ensemble combine). (B) K_INSPECT 1.5 with that device / camera exclusion, for comparison. (C) Later, needs LLM spend: rewrite ITEMISE_BLOCK step 2 so specialist services are priced at specialist rates (no 55-75 EUR/h cap); requires a full re-sample replay.
 - A and B are cached replays (no LLM spend): run after game 35 in the PR #13 evaluator (holdout = last 4 games) plus `bench/eval_gate.py`; deploy only on WINS in-sample and holdout, the gate passing, and the user's yes. Related history: game 20 and game 34 are the same leak-detection family (-3.9k and -9.7k).
+
+## Proposal - tiered rates in the itemise prompt (branch rnd-tiered-rates, NOT deployed) - 2026-11-21 20:38 UTC
+- Change: ITEMISE_BLOCK step 2 now names a service tier first. Reference ranges (net), sourced from public market data (Preisatlas Handwerk 2024, JVEG 2025, VPB 2025, leak-detection price guides), not from our transactions:
+  - generic trade 55-75 EUR/h;
+  - specialist technicians with measuring equipment: leak detection usually a flat 300-600 EUR per call-out, otherwise 90-170 EUR/h incl. equipment;
+  - expert assessment with report: 100-160 EUR/h, 2-4 h;
+  - equipment hire per day/unit.
+  See research/2026-11-21-technical-specialist-underpricing.md.
+- Test (Navneet's request): all 33 games re-sampled with gpt-5.6-luna (new cache entries), evaluator vs the old prompt rebuilt with game 34.
+  - In-sample (29 games): +9.7k / +8.2k / +22.5k (base/narrow/wide).
+  - Holdout (games 31-34): +1.8k / -0.8k / +2.6k.
+  - backtest.py proxy low: +141.0k vs +131.0k.
+  - Wrongful-reject penalties 21.2k vs 25.4k; fraud-accept 5.1k vs 5.8k; overshoots 34 vs 28.
+  - Strict rule: narrowly missed (narrow holdout -0.8k).
+- Navneet: wait for GIT CHECKS's Gemini changes before deploying. Held.
