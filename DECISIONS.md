@@ -797,3 +797,8 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Decision - no change before game 24 (R&D advice) - 2026-11-21 18:06 UTC
 - After game 23 (+103) R&D advised changing nothing before game 24 (18:06:40 UTC, no changes inside a game window; no small change would have fixed line 10, which was a bad single-line estimate about 3.5x under t). Raising the small-line b guard everywhere would accept small overcharges on every small line to win back about 1k on one line.
 - Idea for after game 24, backtest first on all unlocked cases: when the sample medians on a line are more than 2x apart, set b to the highest sample median instead of the ensemble median. Needs line 10's sample medians from the VM log to see whether that spread was present.
+
+## Manual decision - calibration needs at least 15 observed lines (C2F_CALIB_MIN_N) - 2026-11-21 18:14 UTC
+- PR #11's review found the VM runs gpt-6-luna with calib factors k_a 0.914 / k_b 0.869 at game 23, fitted on n_a = 7 lines (the live-log fallback, because no replay reference exists for that model), while our walk-forward fit on a matching replay says up (k_a 1.28 / k_b 1.15 on gpt-5.6-luna). Seven lines should not move the price level 9-13%.
+- `calib.py` now keeps k_a = k_b = 1.0 while either side has fewer than `C2F_CALIB_MIN_N` (15) observed lines. A fit with 7 observations of -0.5 log error raw gives about 0.84, now forced to 1.0. Everything else (prior sd 0.15, caps 0.8-1.5, window 12) is unchanged. Revert with `C2F_CALIB_MIN_N=0`.
+- Not done: a gpt-6-luna replay reference (`OPENAI_MODEL=gpt-6-luna .venv/bin/python backtest.py --save-deployed`, fresh LLM calls for about 22 games) so that calibration can use replay data for the live model.
