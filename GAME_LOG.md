@@ -1442,3 +1442,37 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Issuer side: all three priced lines overshot. Line 1 (laptop replacement) a about 1,472 (median 1,800): only 2 of 11 accepted, income 2,943. Line 3 (tablet screen repair) a about 321 and line 4 (diagnostic inspection) a about 197: 0 of 11 accepted, income 0. Our-bill acceptance 2/33 = 6% on priced lines, far below the 30% watch threshold set when PR #16 was merged.
   - Insurer side: b about 1,580 on line 1 accepted 10 of 11 incoming bills (562-1,514) and paid 8,588; lines 3 and 4 accepted every bill (150-294 and 60-126) and paid 1,912 and 971. With our own a above t on these lines, many accepted rival bills were probably also above t (fraud-accept).
   - Only the laptop played game 33; the VM was already stopped (see DECISIONS).
+
+## Game 34 - 2026-11-21 20:20:11 UTC
+- status: **PHASE-1 fast submit 8 lines (1 sample; overwritten by final)**, elapsed 10.4s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 8, sum a = 1407.42, sum b = 1633.20
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 250.17 | 298.48 | 303.45 | 0.96 | Damage assessment and inspection | Covered cause/extent assessment; reasonable German gross fee, subject to EUR 3,000 per-event limit. |
+| 2 | 209.73 | 250.75 | 252.875 | 0.98 | Indoor leak detection | Indoor detection addresses documented porous copper run; covered regardless of confirmed escape, within EUR 1,000 limit. |
+| 3 | 263.41 | 301.52 | 303.45 | 0.98 | Measurement technician, 2.5 hrs | 2.5 hours is plausible for leak-location work; gross market rate about EUR 119–179/hour. |
+| 4 | 61.46 | 65.93 | 70.80499999999999 | 0.98 | Vehicle costs, leak-detection contractor | One contractor journey allowed; capped at EUR 70 net, EUR 83.30 gross under policy. |
+| 5 | 564.17 | 652.94 | 657.475 | 0.98 | Repair of actively leaking copper joints, sealing or renewin | Two verified weeping joints and failed sections are covered necessary repairs; 1994 original standard supports copper equivalent. |
+| 6 | 0.00 | 0.00 | 0 | 0.02 | Precautionary replacement of remaining non-leaking original  | Preventive replacement beyond affected sections is expressly excluded, despite ageing and plausible future risk. |
+| 7 | 0.00 | 0.00 | 0 | 0.01 | Upgrade surcharge for premium multilayer composite piping in | Upgrade is related to replacement but excluded by no-improvement clause; standard-grade copper equivalent is payable only. |
+| 8 | 58.48 | 63.58 | 70.80499999999999 | 0.9 | Vehicle costs, plumbing contractor | One journey for covered repair is allowable; policy caps vehicle charge at EUR 70 net, EUR 83.30 gross. |
+
+## Game 34 - 2026-11-21 20:20:17 UTC
+- status: **submitted 8 lines**, elapsed 16.7s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 8, sum a = 939.03, sum b = 1096.65
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 158.03 | 181.12 | 119.0 | 0.9733333333333333 | Damage assessment and inspection | Necessary assessment of the reported aged-pipe leak and damage extent; covered even if leakage is subsequently established. [n=3, medians=[89.3, 119.0, 155.0]] calc: 1 hour inspection/report x EUR 65 net + EUR 35 net documentation, then x 1.19 [ens base med 303.45, a/b 242.63/296.86] |
+| 2 | 144.68 | 165.22 | 119.0 | 0.9833333333333333 | Indoor leak detection | Indoor leak location is expressly insured and plausibly necessary for multiple porous pipe sections. [n=3, medians=[107.1, 119.0, 143.0]] calc: Leak-detection attendance and equipment flat rate EUR 100 net, then x 1.19 [ens base med 252.875, a/b 207.71/249.29] |
+| 3 | 210.48 | 240.84 | 193.4 | 0.9866666666666667 | Measurement technician | Technician time for leak-location measurements is expressly covered and matches the reported 2.5 hours. [n=3, medians=[96.9, 193.4, 193.4]] calc: 2.5 hours x EUR 65 net/hour, then x 1.19 [ens base med 303.45, a/b 262.94/301.19] |
+| 4 | 52.07 | 67.69 | 53.6 | 0.9766666666666667 | Vehicle costs | One vehicle charge is allowed per contractor invoice and supports covered leak detection. [n=3, medians=[26.8, 53.6, 83.3]] calc: One permitted contractor vehicle charge EUR 70 net, then x 1.19 [ens base med 70.80499999999999, a/b 61.13/65.66] |
+| 5 | 323.15 | 375.97 | 202.3 | 0.9833333333333333 | Repair of the copper joints verified as actively leaking (se | Two joints were actively weeping; necessary repair of demonstrated leaking sections is covered at equivalent standard. [n=3, medians=[113.3, 202.3, 211.8]] calc: 1.5 hours x EUR 65 net/hour + EUR 80 net copper fittings/materials, then x 1.19 [ens base med 708.05, a/b 593.6/702.43] |
+| 6 | 0.00 | 0.00 | 0 | 0.006666666666666667 | Precautionary replacement of the remaining original copper s | Policy excludes work beyond parts physically affected; ageing alone does not cover preventative replacement. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnifiable amount: precautionary work on unaffected pipe sections is excluded [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Upgrade surcharge – premium multilayer composite piping in l | Higher-specification composite piping exceeds equivalent standard-grade reinstatement and is policyholder-funded. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnifiable amount: premium upgrade is excluded under the no-improvement clause [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 50.62 | 65.81 | 53.6 | 0.96 | Vehicle costs | One vehicle charge supports covered joint repair, although the invoice also includes excluded replacement work. [n=3, medians=[26.8, 53.6, 83.3]] calc: One permitted plumbing vehicle charge EUR 70 net, then x 1.19 [ens base med 70.80499999999999, a/b 58.48/63.58] |
+- **Result (game 34, laptop runner, reverted config: A_Q 0.30, K_INSPECT 1.0, K_OTHER_BASE 0.85, B_Q_LARGE 0.50, calib off; alpha-only from our own rows):** net -9,685 (leaderboard), our worst game. 5th overall, 8,630 (404 120,281; Kiebler 82,027; TRINNERS 74,853; FDN 61,192; chineseModels 7,073 close behind). Income 8,727, paid 18,413.
+  - The case is the game 20 family (leak detection invoice: "Damage assessment and inspection", "Indoor leak detection", "Measurement technician"). Lines 1 and 2: our ensemble medians were 119 and 119 (a about 158 / 145, b about 181 / 165), accepted by 10 of 11 (a <= t). We rejected 10 of 11 incoming bills of 267-520 on each line (t >= 511 / 520, about 3.3x our a) and paid 6,203 and 5,996 in 1.5x payouts: 12.2k of the loss. Game 20 had the same shape (phase-1 sample medians 350 / 560, ensemble pulled them to 202 / 286, -3.9k).
+  - Line 3 (measurement technician): a about 210 <= t (income 3,368; 10 of 11 rejected at 1.5x), but we accepted all incoming bills (110-241) and paid 2,115. Line 5 (repair of leaking copper joints): a about 323 > t (2 of 11 accepted, income 646), paid 2,419. Lines 4 and 8 (vehicle costs) small.
+  - The loss is not from A_Q 0.40 or K_INSPECT 1.5 (both already reverted when this game ran); it is the ensemble median being about 3-4x too low on this invoice's inspection / leak-detection lines, which the game 20 repeat predicted.
