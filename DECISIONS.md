@@ -793,3 +793,7 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - Claude model without a valid Anthropic key (tested with `OPENAI_MODEL=claude-opus-5-5 ANTHROPIC_API_KEY=invalid`, game 20 dry run): every sample fails with 401, `ask_llm_ensemble` raises "all LLM samples failed" and nothing is priced or submitted (fails closed, no zero lines sent). The VM default stays gpt-5.6-luna.
 - `calib.py` CLI default model is now luna; calib page loop walks all `total_pages`; caps 0.8-1.5; `deployed.json` matches the current config. VM commit to record when pulled: main f10b112 or later (the VM pulls by hand, so check `git -C /opt/c2f log -1` there).
 - Still open (not blocking): `bench/eval_gate.py` fails two checks (small-line b floor above the median by design; sharp-field simulation -95 vs -73), interval scoring, a/b jitter.
+
+## Decision - no change before game 24 (R&D advice) - 2026-11-21 18:06 UTC
+- After game 23 (+103) R&D advised changing nothing before game 24 (18:06:40 UTC, no changes inside a game window; no small change would have fixed line 10, which was a bad single-line estimate about 3.5x under t). Raising the small-line b guard everywhere would accept small overcharges on every small line to win back about 1k on one line.
+- Idea for after game 24, backtest first on all unlocked cases: when the sample medians on a line are more than 2x apart, set b to the highest sample median instead of the ensemble median. Needs line 10's sample medians from the VM log to see whether that spread was present.
