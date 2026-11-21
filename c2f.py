@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""Claim to Fame pipeline: fetch key -> decrypt -> LLM estimates t -> submit a and b.
+
+Usage (env: TEAM_API_KEY, OPENAI_KEY):
+  .venv/bin/python c2f.py run                # daemon: handles every game as it starts
+  .venv/bin/python c2f.py game 0             # one game now (0 = test game, stores nothing)
+  .venv/bin/python c2f.py game 5 --dry       # compute, print, don't submit
+  .venv/bin/python c2f.py local DIR          # analyse an already-extracted case dir (no API)
+
+Strategy (see README section "Strategy"): the LLM gives a belief over the fair
+value t per line (p10 / median / p90 of a lognormal, plus P(covered&related)).
+  b = 1/3-quantile of t   (reject iff P(a<=t) < 2/3, derived from the payoffs)
+  a = a lower quantile of t (fair price is never punished, only rejected-fraud pays 0)
+Not covered/related -> t = 0 -> a = 0, b = 0.
+"""
+import argparse
+import base64
+import datetime as dt
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from statistics import NormalDist
+
+import requests
+
+# load .env (gitignored) without overriding real environment variables
+_env = Path(__file__).parent / ".env"
+if _env.exists():
+    for _l in _env.read_text().splitlines():
+        if "=" in _l and not _l.lstrip().startswith("#"):
+            _k, _v = _l.split("=", 1)
+            os.environ.setdefault(_k.strip(), _v.strip())
+
+BASE_URL = os.environ.get("C2F_BASE_URL", "https://c2f.public.quantco.cloud").rstrip("/")
+MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o")
+CASES_DIR = Path(os.environ.get("C2F_CASES_DIR", Path(__file__).parent / "cases"))
+LOG_DIR = Path(__file__).parent / "runs"
+LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole call
+
+# --- tunable risk parameters -------------------------------------------------
+B_QUANTILE = float(os.environ.get("C2F_B_Q", str(1 / 3)))  # acceptance limit quantile
+A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
+COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
+
+N = NormalDist()
+
+PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
+Judge each invoice line for the claim below. For every line decide:
+ - covered: is it covered under the policy (check exclusions, deductibles, limits, sub-limits)?
+ - related: is it plausibly caused by the reported damage (check the description and images)?
+ - fair gross total: the maximum price in EUR a claims expert would consider appropriate for the
+   WHOLE line (quantity x unit price), INCLUDING 19% German VAT unless the policy says otherwise.
+Give a belief over that fair value: p10, median, p90 (EUR, gross, whole line).
+p_ok = your probability (0-1) that the line is BOTH covered and related (if not, fair value is 0).
+Use German market prices (Handwerker rates, materials, parts, labour hours).
+Respond with JSON only:
+{"items":[{"index":<int as numbered on invoice, 1-based>,"description":"...","covered":bool,"related":bool,
+ "p_ok":0.0,"p10":0.0,"median":0.0,"p90":0.0,"reason":"<=20 words"}]}
+Include EVERY invoice line, in order.
+"""
+
+
+# --- API ---------------------------------------------------------------------
+def api(method, path, **kw):
+    key = os.environ.get("TEAM_API_KEY")
+    if not key:
+        sys.exit("TEAM_API_KEY not set")
+    return requests.request(method, f"{BASE_URL}{path}", headers={"X-API-Key": key}, timeout=15, **kw)
+
+
+def list_games():
+    r = api("GET", "/api/games/list")
+    r.raise_for_status()
+    return r.json()
+
+
+def get_key(game_id, retries=20):
+    for _ in range(retries):
+        r = api("GET", f"/api/games/{game_id}/key")
+        if r.status_code == 200:
+            return r.json()["decryption_key"]
+        if r.status_code != 403:
+            r.raise_for_status()
+        time.sleep(0.5)
+    raise RuntimeError("key not available")
+
+
+def submit(game_id, subs):
+    r = api("PUT", f"/api/games/{game_id}/submissions", json=subs)
+    if r.status_code != 200:
+        raise RuntimeError(f"submit failed {r.status_code}: {r.text}")
+    return r.json()
+
+
+# --- case handling -----------------------------------------------------------
+def find_case_zip(game_id):
+    for name in (f"case_{game_id:03d}.zip", f"case_{game_id}.zip"):
+        p = CASES_DIR / name
+        if p.exists():
+            return p
+    raise FileNotFoundError(f"no zip for game {game_id} in {CASES_DIR}")
+
+
+def decrypt(zip_path, key, out):
+    exe = shutil.which("7z") or shutil.which("7zz") or shutil.which("7za")
+    if not exe:
+        sys.exit("7z not found (brew install p7zip)")
+    subprocess.run([exe, "x", str(zip_path), f"-p{key}", f"-o{out}", "-y"],
+                   check=True, capture_output=True)
+    return Path(out)
+
+
+def find(root, name):
+    hits = [p for p in Path(root).rglob("*") if p.is_file() and p.name.lower() == name]
+    return hits[0] if hits else None
+
+
+def pdf_text(path):
+    from pypdf import PdfReader
+    return "\n".join((pg.extract_text() or "") for pg in PdfReader(str(path)).pages)
+
+
+def load_case(root):
+    read = lambda n: (find(root, n).read_text(errors="replace") if find(root, n) else "")
+    inv = find(root, "invoices.pdf")
+    imgs = [p for p in Path(root).rglob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg")]
+    return {
+        "policy": read("policy.txt"),
+        "description": read("description.txt"),
+        "invoice": pdf_text(inv) if inv else "",
+        "invoice_pdf": inv,
+        "images": imgs[:4],
+    }
+
+
+# --- LLM ---------------------------------------------------------------------
+def ask_llm(case):
+    from openai import OpenAI
+    client = OpenAI(api_key=os.environ.get("OPENAI_KEY") or os.environ.get("OPENAI_API_KEY"),
+                    timeout=LLM_TIMEOUT, max_retries=0)
+    text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
+            f"## INVOICE (prices removed)\n{case['invoice']}")
+    content = [{"type": "text", "text": text}]
+    if len(case["invoice"].strip()) < 40 and case["invoice_pdf"]:
+        content.append({"type": "text", "text": "(invoice text extraction failed; PDF attached)"})
+        b64 = base64.b64encode(case["invoice_pdf"].read_bytes()).decode()
+        content.append({"type": "file", "file": {"filename": "invoices.pdf",
+                                                  "file_data": f"data:application/pdf;base64,{b64}"}})
+    for img in case["images"]:
+        b64 = base64.b64encode(img.read_bytes()).decode()
+        mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
+        content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}})
+    resp = client.chat.completions.create(
+        model=MODEL, temperature=0, response_format={"type": "json_object"},
+        messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}])
+    return json.loads(resp.choices[0].message.content)["items"]
+
+
+# --- pricing -----------------------------------------------------------------
+def t_quantile(item, q):
+    """Quantile of t from a lognormal fitted to (p10, median, p90); 0 if not covered/related."""
+    p_ok = float(item.get("p_ok", 1.0))
+    if not item.get("covered", True) or not item.get("related", True):
+        p_ok = min(p_ok, 0.05)
+    med, p10, p90 = (float(item.get(k, 0)) for k in ("median", "p10", "p90"))
+    if med <= 0:
+        return 0.0
+    # P(t = 0) = 1 - p_ok. Quantile q of the mixture:
+    if q <= 1 - p_ok:
+        return 0.0
+    qc = (q - (1 - p_ok)) / p_ok  # conditional quantile among "ok" outcomes
+    sigma = max(math.log(max(p90, med * 1.01) / max(p10, 1e-9, med * 0.01)) / (2 * 1.2816), 0.05)
+    return med * math.exp(sigma * N.inv_cdf(min(max(qc, 1e-6), 1 - 1e-6)))
+
+
+def price_items(items):
+    subs = []
+    for i, it in enumerate(items, 1):
+        idx = int(it.get("index", i))
+        b = t_quantile(it, B_QUANTILE)
+        a = min(t_quantile(it, A_QUANTILE), b)  # never charge above own limit
+        subs.append({"index": idx, "charge_price": round(a, 2), "acceptance_limit": round(b, 2),
+                     "_note": it.get("reason", ""), "_desc": it.get("description", ""),
+                     "_med": it.get("median"), "_p_ok": it.get("p_ok")})
+    return subs
+
+
+def clean(subs):
+    return [{k: v for k, v in s.items() if not k.startswith("_")} for s in subs]
+
+
+# --- orchestration -----------------------------------------------------------
+def analyse(root):
+    return price_items(ask_llm(load_case(root)))
+
+
+def log_run(game_id, subs, extra=""):
+    LOG_DIR.mkdir(exist_ok=True)
+    (LOG_DIR / f"game_{game_id}_{int(time.time())}.json").write_text(json.dumps(subs, indent=1))
+    print(f"{'idx':>3} {'a':>9} {'b':>9} {'med':>9} {'p_ok':>5}  item")
+    for s in subs:
+        print(f"{s['index']:>3} {s['charge_price']:>9.2f} {s['acceptance_limit']:>9.2f} "
+              f"{s.get('_med') or 0:>9} {s.get('_p_ok') or '':>5}  {s['_desc'][:50]} | {s['_note']}")
+    if extra:
+        print(extra)
+
+
+GAME_LOG = Path(__file__).parent / "GAME_LOG.md"
+
+
+def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
+    """HARD RULE: every game attempt (success, dry run or failure) is appended to GAME_LOG.md."""
+    new = not GAME_LOG.exists()
+    with GAME_LOG.open("a") as f:
+        if new:
+            f.write("# Game log\n\nAppended automatically by `c2f.py` for every game attempt. "
+                    "Do not delete entries.\n")
+        ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - {ts}\n")
+        f.write(f"- status: **{status}**, elapsed {secs:.1f}s, model `{MODEL}`, "
+                f"A_Q={A_QUANTILE:.2f}, B_Q={B_QUANTILE:.2f}\n")
+        if error:
+            f.write(f"- error: `{error}`\n")
+        if subs:
+            f.write(f"- lines: {len(subs)}, sum a = {sum(s['charge_price'] for s in subs):.2f}, "
+                    f"sum b = {sum(s['acceptance_limit'] for s in subs):.2f}\n\n")
+            f.write("| idx | a | b | median | p_ok | item | reason |\n|---|---|---|---|---|---|---|\n")
+            for s in subs:
+                f.write(f"| {s['index']} | {s['charge_price']:.2f} | {s['acceptance_limit']:.2f} | "
+                        f"{s.get('_med') or 0} | {s.get('_p_ok')} | {s['_desc'][:60]} | {s['_note']} |\n")
+
+
+def play(game_id, dry=False):
+    t0 = time.time()
+    subs = None
+    try:
+        key = get_key(game_id)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = decrypt(find_case_zip(game_id), key, tmp)
+            subs = analyse(root)
+        log_run(game_id, subs)
+        if dry:
+            print(f"[dry] {time.time() - t0:.1f}s, not submitted")
+            append_game_log(game_id, "dry run, not submitted", time.time() - t0, subs, dry=True)
+            return
+        res = submit(game_id, clean(subs))
+        print(f"submitted {len(res)} lines for game {game_id} in {time.time() - t0:.1f}s")
+        append_game_log(game_id, f"submitted {len(res)} lines", time.time() - t0, subs)
+    except Exception as e:
+        append_game_log(game_id, "FAILED", time.time() - t0, subs, error=repr(e)[:300], dry=dry)
+        raise
+
+
+def run_daemon():
+    done = set()
+    print("daemon started; Ctrl-C to stop")
+    while True:
+        try:
+            now = dt.datetime.now(dt.timezone.utc)
+            for g in list_games():
+                gid = g["id"]
+                start = dt.datetime.fromisoformat(g["start_time"].replace("Z", "+00:00"))
+                age = (now - start).total_seconds()
+                if gid not in done and gid != 0 and 0 <= age < 55:
+                    done.add(gid)
+                    print(f"\n=== game {gid} (started {age:.0f}s ago) ===")
+                    try:
+                        play(gid)
+                    except Exception as e:  # keep the daemon alive
+                        print(f"!! game {gid} failed: {e!r}")
+        except Exception as e:
+            print(f"!! poll error: {e!r}")
+        time.sleep(1)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("run")
+    g = sub.add_parser("game"); g.add_argument("id", type=int); g.add_argument("--dry", action="store_true")
+    l = sub.add_parser("local"); l.add_argument("dir")
+    args = ap.parse_args()
+    if args.cmd == "run":
+        run_daemon()
+    elif args.cmd == "game":
+        play(args.id, args.dry)
+    else:
+        log_run("local", analyse(args.dir))
+
+
+if __name__ == "__main__":
+    main()
