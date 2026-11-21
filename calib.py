@@ -39,6 +39,7 @@ WINDOW = int(os.environ.get("C2F_CALIB_WINDOW", "12"))      # games
 PRIOR_SD = float(os.environ.get("C2F_CALIB_PRIOR_SD", "0.15"))  # how far k may move from 1; the main robustness knob
 P_A = float(os.environ.get("C2F_CALIB_PA", "0.30"))
 P_B = float(os.environ.get("C2F_CALIB_PB", str(1 / 3)))
+MIN_N = int(os.environ.get("C2F_CALIB_MIN_N", "20"))  # fewer observed lines than this -> load() returns k = 1 (no data, no change)
 K_MIN, K_MAX = float(os.environ.get("C2F_CALIB_KMIN", "0.8")), float(os.environ.get("C2F_CALIB_KMAX", "1.5"))
 N = NormalDist()
 
@@ -153,15 +154,24 @@ def reference(model, log, cfg=None):
     """{g: {L: (a1, b1)}}: replay of the current config (REF) where its cfg matches `cfg` exactly (or, without `cfg`,
     the model), else live a / k_used for the same model."""
     ref = {}
-    try:
-        d = json.loads(REF.read_text())
+    # the shared baseline first, then a per-model replay (backtest/deployed-<model>.json, written by
+    # backtest.py --save-deployed), so a runner on another model than the team default still has a matching reference
+    cands = [REF] + ([REF.with_name(f"deployed-{model}.json")] if "C2F_CALIB_REF" not in os.environ else [])
+    for path in cands:
+        try:
+            d = json.loads(path.read_text())
+        except FileNotFoundError:
+            continue
+        except Exception as e:
+            print(f"calib: unreadable reference replay {path.name} ({e!r})")
+            continue
         ok = d.get("cfg") == json.loads(json.dumps(cfg)) if cfg else d.get("cfg", {}).get("model") == model
-        if not ok:
-            print(f"calib: {REF.name} is for another config; run switch.py (or backtest.py --save-deployed) to refresh it")
-        else:
+        if ok:
             ref = {int(g): {int(L): (float(v[0]), float(v[1])) for L, v in lines.items()} for g, lines in d["lines"].items()}
-    except Exception as e:
-        print(f"calib: no usable reference replay ({e!r})")
+            break
+    else:
+        print(f"calib: no reference replay matches this config ({', '.join(p.name for p in cands)}); "
+              "run switch.py (or backtest.py --save-deployed) to refresh it")
     for g, e in log.items():
         if g not in ref and e["model"] == model:
             ref[g] = {L: (a / e["k_a"], b / e["k_b"]) for L, (a, b) in e["lines"].items()}
@@ -191,6 +201,9 @@ def load(model):
     try:
         st = json.loads(STATE.read_text())
         if st.get("model") == model:
+            if min(st.get("n_a", 0), st.get("n_b", 0)) < MIN_N:  # a handful of lines (e.g. a new model) must not move the level
+                print(f"calib: n_a {st.get('n_a', 0)} / n_b {st.get('n_b', 0)} < {MIN_N}, using k = 1")
+                return 1.0, 1.0, st
             return float(st["k_a"]), float(st["k_b"]), st
     except Exception:
         pass

@@ -88,3 +88,29 @@ def test_stale_reference_replay_is_ignored(tmp_path, monkeypatch):
     assert calib.reference("m", log, {"model": "m", "a_q": 0.2})[5][1] == (100.0, 110.0)   # cfg matches: replay
     got = calib.reference("m", log, {"model": "m", "a_q": 0.3})[5][1]                      # stale: live / k_used
     assert abs(got[0] - 100.0) < 1e-9 and abs(got[1] - 110.0) < 1e-9
+
+
+def test_load_ignores_factors_fitted_on_too_few_lines(tmp_path, monkeypatch):
+    import json, calib
+    p = tmp_path / "calib.json"
+    p.write_text(json.dumps({"model": "m", "k_a": 0.914, "k_b": 0.869, "n_a": 7, "n_b": 7}))
+    monkeypatch.setattr(calib, "STATE", p)
+    monkeypatch.setattr(calib, "MIN_N", 20)
+    assert calib.load("m")[:2] == (1.0, 1.0)  # too few lines: k stays 1
+    p.write_text(json.dumps({"model": "m", "k_a": 1.2, "k_b": 1.1, "n_a": 48, "n_b": 48}))
+    assert calib.load("m")[:2] == (1.2, 1.1)  # enough lines: factors apply
+    assert calib.load("other")[:2] == (1.0, 1.0)  # another model: k = 1
+
+def test_reference_falls_back_to_per_model_replay(tmp_path, monkeypatch):
+    """A runner on a non-default model (VM on gpt-6-luna) uses backtest/deployed-<model>.json when the shared
+    deployed.json is for another config, instead of the few live lines of its own."""
+    import json
+    shared, per_model = tmp_path / "deployed.json", tmp_path / "deployed-m6.json"
+    shared.write_text(json.dumps({"cfg": {"model": "m5"}, "lines": {"5": {"1": [50.0, 55.0]}}}))
+    per_model.write_text(json.dumps({"cfg": {"model": "m6"}, "lines": {"5": {"1": [100.0, 110.0]}}}))
+    monkeypatch.setattr(calib, "REF", shared)
+    monkeypatch.delenv("C2F_CALIB_REF", raising=False)
+    assert calib.reference("m6", {}, {"model": "m6"})[5][1] == (100.0, 110.0)   # per-model file wins
+    assert calib.reference("m5", {}, {"model": "m5"})[5][1] == (50.0, 55.0)     # shared file still first
+    per_model.unlink()
+    assert calib.reference("m6", {}, {"model": "m6"}) == {}                      # neither matches: no replay
