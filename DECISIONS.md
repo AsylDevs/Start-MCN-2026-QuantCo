@@ -412,3 +412,6 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Manual decision - B_Q 0.50 -> 0.40 (revert) - 2026-11-21 15:58 UTC
 - `C2F_B_Q` default back to 0.40 (user's call) after game 14 (-486, paid 1,492 as insurer, 11 of 44 bills rejected at B_Q 0.50). One game of evidence either way; 0.50 was not shown to help.
+
+## Manual decision - model gpt-5.6-terra -> gpt-5.6-luna - 2026-11-21 16:01 UTC
+- `OPENAI_MODEL` default back to `gpt-5.6-luna` (user's call) after terra games 13-14 (+183, -486). RND ensemble stays on, B_Q 0.40. `OPENAI_MODEL=gpt-5.6-terra` restores terra.
