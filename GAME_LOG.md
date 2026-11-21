@@ -1265,3 +1265,176 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Issuer side: a at or below t on lines 3, 8, 11, 12, 17 (income exceeded a x acceptors: line 8 a about 225, 3,375; line 3 a about 203, 2,434). a above t on lines 6 (thermal imaging camera, a 200: the K_INSPECT line, same line type as game 25 L6 where t < 64), 9, 10, 13 (facade paint a 444), 14 (painter hours a 333), 15 (scaffolding a 854): accepted by only 1-4 of 11, income equals a x acceptors.
   - Insurer side: the opposite of games 16-28. We rejected 0-2 of 11 bills on most lines (accepted nearly everything) and paid 4,459 on line 15 (bills 300-840), 2,093 on line 14, 1,254 on line 13, 839 on line 10, 647 on line 9: with a above t on those lines, some of the accepted rival bills were probably inflated (fraud-accept), the cost side of the higher b (K_INSPECT / B_Q_LARGE 0.50 / small-line floor). Line 3 (senior installer hours) again rejected 8 of 11 bills of 214-288 and paid 3,413.
   - Takeaway: this was an overshoot game on several facade lines and the thermal camera line, not under-pricing; K_INSPECT's only matching line (thermal camera) went the wrong way again, as R&D flagged after game 25.
+
+## Game 33 - 2026-11-21 20:06:49 UTC
+- status: **PHASE-1 fast submit 8 lines (1 sample; overwritten by final)**, elapsed 8.5s, model `gpt-5.6-luna`, A=q0.40, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 8, sum a = 1793.09, sum b = 1929.41
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 1318.66 | 1409.47 | 1428.0 | 0.96 | Laptop replacement - equivalent to the damaged model (repair | Uneconomic impact damage; equivalent replacement covered, including battery waiver; German equivalent laptop pricing estimated. |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Higher-spec upgrade difference (better model than the one da | Upgrade differential is excluded by the no-improvement clause. |
+| 3 | 275.86 | 299.75 | 303.45 | 0.97 | Tablet screen repair (struck in the same bag) | Cracked screen is direct impact damage to a covered tablet; repair pricing reflects German market rates. |
+| 4 | 198.57 | 220.19 | 226.95 | 0.94 | Diagnostic inspection of both devices | Necessary examination of both affected devices; shared event cap is EUR 250 gross. |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | New laptop carry bag (not damaged in the incident) | Accessory was not itself damaged; replacement is expressly excluded. |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Extended warranty on the replacement laptop | Future-performance warranty cost is expressly excluded. |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Data recovery from the damaged laptop drive | Data recovery and restoration are expressly excluded absent additional data-restoration cover. |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Administration fee | Administrative handling charge is not a repair cost and follows excluded data work. |
+
+## Game 33 - 2026-11-21 20:06:53 UTC
+- status: **submitted 8 lines**, elapsed 12.6s, model `gpt-5.6-luna`, A=q0.40, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 8, sum a = 1989.90, sum b = 2146.67
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 1471.72 | 1579.89 | 1800.0 | 0.9666666666666667 | Laptop replacement - equivalent to the damaged model (repair | Sudden impact damaged laptop; uneconomic repair supports equivalent replacement. Battery waiver preserves cover despite battery below 80%. [n=3, medians=[1799.0, 1800.0, 1800.0]] calc: 1 unit x EUR 1,513 net equivalent laptop = EUR 1,513 net x 1.19 [ens base med 1428.0, a/b 1299.4/1401.77] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Higher-spec upgrade difference (better model than the one da | Higher specification is expressly limited to the cost of an equivalent pre-loss replacement. [n=3, medians=[0.0, 0.0, 0.0]] calc: Upgrade difference: EUR 0 indemnifiable under no-improvement clause [ens base med 0.0, a/b 0.0/0.0] |
+| 3 | 321.42 | 348.79 | 414.0 | 0.9633333333333333 | Tablet screen repair (struck in the same bag) | Cracked screen is consistent with the documented external impact during the same insured event. [n=3, medians=[369.0, 414.0, 488.0]] calc: 1 screen repair: 2.0 h x EUR 65 + EUR 180 screen = EUR 310 net x 1.19 [ens base med 303.45, a/b 273.88/298.05] |
+| 4 | 196.76 | 217.99 | 225.0 | 0.9433333333333332 | Diagnostic inspection of both devices | Necessary examination of both damaged devices; combined equipment-assessment cost is capped at EUR 250 gross. [n=3, medians=[140.0, 150.0, 164.0]] calc: 2 devices x EUR 60 diagnostic net + EUR 6 handling net = EUR 126 net x 1.19 [ens base med 226.95, a/b 194.84/216.96] |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | New laptop carry bag (not damaged in the incident) | Accessories are covered only when themselves damaged; replacement merely because the laptop was replaced is excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: Undamaged carry bag: EUR 0 indemnifiable [ens base med 0.0, a/b 0.0/0.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Extended warranty on the replacement laptop | Future-performance warranty cost is expressly excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: Extended warranty: EUR 0 indemnifiable [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Data recovery from the damaged laptop drive | Recovery or restoration of electronically stored data is excluded absent separately agreed data cover. [n=3, medians=[0.0, 0.0, 0.0]] calc: Data recovery: EUR 0 indemnifiable [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Administration fee | Administrative processing is not a repair or covered portable-equipment examination cost. [n=3, medians=[0.0, 0.0, 0.0]] calc: Administration fee: EUR 0 indemnifiable [ens base med 0.0, a/b 0.0/0.0] |
+
+## VM entries for games 29-32 (copied from the vm-logs repo, unchanged)
+
+## Game 29 - 2026-11-21 19:13:27 UTC
+- status: **PHASE-1 fast submit 2 lines (1 sample; overwritten by final)**, elapsed 6.8s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 2, sum a = 1399.57, sum b = 2009.55
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 868.73 | 1379.70 | 1530.0 | 0.9 | Replacement of stolen household contents (clothing, personal | Ordinary clothing, personal effects and everyday jewellery are covered household contents; estimate allows replacement at equivalent standard. |
+| 2 | 530.84 | 629.85 | 637.5 | 0.97 | Emergency repair and re-securing of the forced entry door | Forced access damage is covered; reasonable emergency securing and lock/door repair falls within the EUR 1,000 gross limit. |
+
+## Game 29 - 2026-11-21 19:13:29 UTC
+- status: **submitted 2 lines**, elapsed 8.8s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 2, sum a = 1401.28, sum b = 1909.20
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 1014.53 | 1448.13 | 1607.0 | 0.8866666666666666 | Replacement of stolen household contents (clothing, personal | Forcible removal is evidenced; ordinary clothing, personal effects and everyday jewellery are insured household contents without high-value sublimit. [n=3, medians=[1499.4, 1607.0, 1800.0]] calc: Aggregate replacement: ordinary clothing/personal effects EUR 1,050 net + everyday jewellery EUR 210 net; total EUR 1,26 [ens base med 1530.0, a/b 980.44/1410.53] |
+| 2 | 386.75 | 461.07 | 345.1 | 0.97 | Emergency repair and re-securing of the forced entry door | Forced door damage and securing are covered immediate-protection costs, subject to the EUR 1,000 event cap. [n=3, medians=[309.0, 345.1, 380.0]] calc: 2.0 labour hours x EUR 65 + EUR 40 attendance + EUR 120 materials, net EUR 290 x 1.19. [ens base med 637.5, a/b 522.0/623.62] |
+- **Result (game 28, run by the VM; alpha-only from our own rows):** net 0 (leaderboard); no priced line carried money (a single zero-priced line, 22 transaction rows). 5th overall afterwards.
+- **Result (game 29, run by the VM, first game on gpt-5.6-luna with C2F_CALIB=0 per the VM change at 19:03 UTC, K_OTHER_BASE 0.85, K_INSPECT 1.5):** net +5,718 (leaderboard), our best game since game 5. 5th overall, 21,775 (404 120,170; TRINNERS 38,976; Kiebler 30,306; Humble 27,659). 2 lines, income 17,538, paid 11,820.
+  - Line 1: a about 1,015, 3 of 11 accepted and 8 rejected at 1.5x (income 15,218); we paid 9,588 on rival bills of 400-1,532 (rejected 2 of 11). Line 2: a about 387, 6 of 11 accepted (income 2,320); paid 2,232 on bills of 250-452 (rejected 3 of 11).
+  - Both lines priced at or below t on the issuer side, and the insurer side rejected only 2-3 of 11 incoming bills, the first game in a while without the heavy wrongful-reject leak.
+- **Result (game 30, run by the VM; alpha-only from our own rows):** net 0 (leaderboard). 10 lines, all priced a = b = 0 (110 of our bills at 0, 110 bills received, none above 0 after rejection, 24 accepted at 0). No loss, no gain. 5th overall, 21,775 (404 122,486; TRINNERS 41,165; Kiebler 32,756; Humble 30,272). Five other teams made +2.0k to +2.6k in this game.
+  - Likely cause of the others' gain (not verifiable from our own rows): they billed lines that were excluded and some insurers accepted. That is the "charge-all" idea from PR #6, which we left out on honesty grounds; the leaderboard now shows it paying, so it is a team/pitch decision to revisit.
+  - main now contains PR #13 (merge bced796); PR #14 (calibration fix) is still open and unmerged.
+
+## Game 30 - 2026-11-21 19:26:50 UTC
+- status: **PHASE-1 fast submit 10 lines (1 sample; overwritten by final)**, elapsed 10.4s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 10, sum a = 0.00, sum b = 0.00
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Electrician labour checking and rewiring the flooded basemen | Surface flooding is inundation; no scheduled further-natural-hazards cover is shown. |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Attendance may relate, but the underlying flood loss is not covered. |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Procurement of a motor pump | Pump deployment relates to extraction, but inundation is not established as insured. |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Submersible pump | Working equipment may support mitigation, but the flooding peril is not covered. |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | Water extraction from the flooded basement | Water extraction is causally related, but no insured inundation peril is shown. |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Small electrical materials for the rewiring | Materials relate to submerged circuits, but surface-flood damage is uninsured absent scheduled natural hazards. |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Renew boiler system including flue gas system and storage ta | Submersion plausibly destroyed the boiler, but inundation cover is not recorded. |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Adjust supply pipework to fit the replacement boiler | Adjustment follows the flood-related replacement, but the underlying damage is uninsured. |
+| 9 | 0.00 | 0.00 | 0 | 0.0 | Dispose of the old boiler system | Disposal relates to the submerged boiler, but no applicable insured peril is established. |
+| 10 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Heating attendance relates to replacement work, but the flood claim is not covered. |
+
+## Game 30 - 2026-11-21 19:26:53 UTC
+- status: **submitted 10 lines**, elapsed 13.1s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 10, sum a = 0.00, sum b = 0.00
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Electrician labour checking and rewiring the flooded basemen | Flood cause is described; c2 coverage is not recorded, so the claim-wide bar applies. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnity: surface-water flood is uninsured because the schedule does not record further natural hazards (c2). [ens base med 0.0, a/b 0.0/0.0] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Travel supports related work, but no benefit arises for an uninsured flood claim. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnity: associated journey charge is barred with the uninsured surface-water flood claim. [ens base med 0.0, a/b 0.0/0.0] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Procurement of a motor pump | Pump was brought specifically for extraction, but working equipment is not insured property. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnity: flood claim is uninsured; pump procurement is also working equipment under the policy. [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Submersible pump | Pump plausibly served extraction, but equipment is excluded and the flood peril is uninsured. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnity: flood claim is uninsured; a hired or supplied pump is working equipment, not insured property. [ens base med 0.0, a/b 0.0/0.0] |
+| 5 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Water extraction from the flooded basement | Extraction directly responds to the reported one-metre flood, but no covered peril is established. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnity: surface-water flood is uninsured; claim-wide clause 3.6.2 bars mitigation measures. [ens base med 0.0, a/b 0.0/0.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Small electrical materials for the rewiring | Materials plausibly support the 12-hour rewiring, but the uninsured flood bars all claim heads. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnity: flood claim is uninsured; clause 3.6.2 bars materials and built-in components claim-wide. [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Renew boiler system including flue gas system and storage ta | Reported submersion plausibly caused failure, yet surface-water flood is not insured on supplied policy data. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnity: submerged boiler, flue and tank are flood-damaged, but c2 coverage is not recorded. [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Adjust supply pipework to fit the replacement boiler | Pipe adjustment is consequential and plausible, but no indemnity arises for this uninsured event. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnity: adaptation relates to the flood-damaged boiler replacement, but the underlying flood is uninsured. [ens base med 0.0, a/b 0.0/0.0] |
+| 9 | 0.00 | 0.00 | 0 | 0.016666666666666666 | Dispose of the old boiler system | Disposal is causally linked, but the surface-water flood is outside recorded cover. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnity: disposal follows the submerged boiler replacement, but clause 3.6.2 bars clearance and disposal claim-wide [ens base med 0.0, a/b 0.0/0.0] |
+| 10 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Heating attendance is related, but travel cannot be paid without an insured underlying event. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnity: associated heating contractor journey charge is barred with the uninsured flood claim. [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 31 - 2026-11-21 19:40:08 UTC
+- status: **PHASE-1 fast submit 4 lines (1 sample; overwritten by final)**, elapsed 8.3s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 4, sum a = 1755.22, sum b = 2052.06
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Translation from Spanish to English, 68 lines | Claim-document translation is expressly excluded under clauses 3.1.6 and 7.1.8(f). |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Material costs, 1 pcs | Working materials accompanying excluded claim translation are expressly non-indemnifiable. |
+| 3 | 1755.22 | 2052.06 | 2125.0 | 0.9 | Compensation for robbery damage, 1 pcs | Armed taking is covered; watch value is capped by the EUR 2,500 valuables sub-limit. |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Shipping, 1 pcs | Shipping or forwarding charges are expressly excluded under clause 7.1.8(b). |
+
+## Game 31 - 2026-11-21 19:40:11 UTC
+- status: **submitted 4 lines**, elapsed 11.4s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 4, sum a = 2257.07, sum b = 2633.15
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Translation from Spanish to English, 68 lines | Translation to make supporting documents usable for the claim is excluded under 3.1.6. [n=3, medians=[0.0, 0.0, 0.0]] calc: Claim-document translation is expressly excluded; no indemnifiable property work. [ens base med 0.0, a/b 0.0/0.0] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Material costs, 1 pcs | Working materials raised alongside claim translation are expressly excluded under 3.1.6 and 7.1.8(f). [n=3, medians=[0.0, 0.0, 0.0]] calc: Materials accompanying excluded claim-document translation are likewise excluded. [ens base med 0.0, a/b 0.0/0.0] |
+| 3 | 2257.07 | 2633.15 | 2950.0 | 0.6033333333333334 | Compensation for robbery damage, 1 pcs | Watch and cash are plausibly stolen in covered robbery, but required itemisation and values are absent. [n=3, medians=[0.0, 2950.0, 3000.0]] calc: No itemised affected watch or cash value; 7.1.10 prevents establishing an indemnifiable property amount. [ens base med 2507.5, a/b 2090.72/2433.87] |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Shipping, 1 pcs | Shipping and forwarding are expressly excluded under 7.1.8(b). [n=3, medians=[0.0, 0.0, 0.0]] calc: Forwarding charge is non-indemnifiable ancillary transport cost. [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 32 - 2026-11-21 19:53:33 UTC
+- status: **PHASE-1 fast submit 19 lines (1 sample; overwritten by final)**, elapsed 13.6s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 19, sum a = 3602.10, sum b = 4367.14
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 65.96 | 72.92 | 80.75 | 0.98 | Filling valve (internal frost-burst fitting) | Frost-fractured fitting is covered on like-for-like replacement. |
+| 2 | 29.30 | 33.36 | 38.25 | 0.97 | Connection hose | Connection element necessarily renewed with the fractured fitting. |
+| 3 | 208.70 | 239.95 | 243.1 | 0.96 | Senior installer hours, 3 hours | Three hours is plausible for replacement and associated reinstatement at German rates. |
+| 4 | 22.28 | 25.86 | 30.599999999999998 | 0.95 | Auxiliary and cleaning material | Consumables actually used for covered fitting replacement are indemnifiable. |
+| 5 | 34.62 | 39.44 | 45.9 | 0.94 | Vehicle costs | One attendance and transport are ancillary to covered plumbing work. |
+| 6 | 186.35 | 226.14 | 228.225 | 0.98 | Thermal imaging camera (leak detection) | Thermal leak location is covered and comfortably below the EUR 2,500 cap. |
+| 7 | 0.00 | 0.00 | 0 | 0.12 | Vehicle costs – return visit | Return attendance is excluded unless agreed in advance; no such agreement is stated. |
+| 8 | 247.87 | 300.69 | 303.45 | 0.98 | Facade frost damage - remove loose and spalled plaster, 2 pc | Removal of frost-failed render on the affected elevation is expressly covered. |
+| 9 | 407.27 | 500.82 | 505.75 | 0.98 | Base plaster | Re-forming the substrate beneath frost-damaged render is covered. |
+| 10 | 275.52 | 348.61 | 354.45 | 0.97 | Newly plastered substrate | Replacement substrate is necessary restoration of the affected facade area. |
+| 11 | 118.21 | 150.42 | 152.15 | 0.98 | Priming | Required primer for the reinstated facade finish is covered. |
+| 12 | 70.07 | 82.80 | 101.14999999999999 | 0.93 | Drying | Necessary drying before facade repair is an indemnifiable preparatory measure. |
+| 13 | 556.39 | 693.59 | 708.05 | 0.96 | Facade paint (4 coats) | Four coats are covered only to the pre-loss standard and affected area. |
+| 14 | 378.94 | 448.47 | 455.59999999999997 | 0.96 | Painter hours, 5 hours | Five hours plausibly covers preparation and repainting of the damaged elevation. |
+| 15 | 908.51 | 1098.65 | 1113.5 | 0.97 | Scaffolding hire | Scaffold for both storeys across the approximately eight-metre affected elevation is covered. |
+| 16 | 0.00 | 0.00 | 0 | 0.01 | Repaint of undamaged rear elevation (no frost loss there) | Uniform appearance and work on an undamaged elevation are expressly excluded. |
+| 17 | 92.11 | 105.42 | 121.55 | 0.97 | Waste disposal of removed plaster | Disposal of render removed from the covered affected elevation is covered. |
+| 18 | 0.00 | 0.00 | 0 | 0.01 | Administrative flat rate | Administration and processing charges are expressly non-indemnifiable. |
+| 19 | 0.00 | 0.00 | 0 | 0.0 | Catering for work crew, 3 pcs | Crew catering is expressly excluded as subsistence. |
+
+## Game 32 - 2026-11-21 19:53:37 UTC
+- status: **submitted 19 lines**, elapsed 17.2s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 19, sum a = 2995.53, sum b = 3568.44
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 42.74 | 55.56 | 53.55 | 0.9766666666666667 | Filling valve (internal frost-burst fitting) | Internal fitting fractured by frost; like-for-like replacement is covered. [n=3, medians=[42.0, 53.55, 83.0]] calc: 1 x EUR 45 net fitting = EUR 45 net x 1.19 [ens base med 50.574999999999996, a/b 40.45/45.16] |
+| 2 | 25.45 | 33.09 | 30.0 | 0.9566666666666667 | Connection hose | Connection hose renewed with the frost-damaged fitting. [n=3, medians=[29.75, 30.0, 54.0]] calc: 1 x EUR 25 net hose = EUR 25 net x 1.19 [ens base med 35.699999999999996, a/b 26.94/30.75] |
+| 3 | 202.84 | 233.71 | 232.0 | 0.9366666666666666 | Senior installer hours | Three hours plausibly cover fitting replacement and associated plumbing work. [n=3, medians=[232.0, 232.0, 232.05]] calc: 3 hours x EUR 65 net/hour = EUR 195 net x 1.19 [ens base med 243.1, a/b 209.49/240.49] |
+| 4 | 24.74 | 32.16 | 30.0 | 0.91 | Auxiliary and cleaning material | Consumables and cleaning materials used in covered repair are indemnifiable. [n=3, medians=[29.75, 30.0, 42.0]] calc: 1 x EUR 25 net consumables = EUR 25 net x 1.19 [ens base med 35.445, a/b 27.42/30.89] |
+| 5 | 37.01 | 48.11 | 48.0 | 0.9233333333333333 | Vehicle costs | One attendance is allowed for covered fitting repair. [n=3, medians=[47.6, 48.0, 48.0]] calc: 1 attendance/vehicle charge x EUR 40 net = EUR 40 net x 1.19 [ens base med 45.9, a/b 34.0/38.92] |
+| 6 | 200.26 | 243.93 | 268.5 | 0.96 | Thermal imaging camera (leak detection) | Thermal tracing is covered leak location, subject to the EUR 2,500 event cap. [n=3, medians=[148.75, 179.0, 214.0]] calc: 1 leak-location equipment charge x EUR 125 net = EUR 125 net x 1.19 [ens base med 228.225, a/b 185.87/225.79] |
+| 7 | 0.00 | 0.00 | 0 | 0.05333333333333334 | Vehicle costs – return visit | Policy covers one attendance per undertaking; a return visit is not separately indemnified. [n=3, medians=[0.0, 0.0, 0.0]] calc: Return visit after covered attendance: EUR 0 indemnifiable [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 225.01 | 265.74 | 238.0 | 0.9733333333333333 | Facade frost damage - remove loose and spalled plaster | Loose render on the frost-affected elevation is expressly covered. [n=3, medians=[179.0, 238.0, 285.6]] calc: 2 units x EUR 120 net removal = EUR 240 net x 1.19 [ens base med 303.45, a/b 245.95/299.27] |
+| 9 | 191.39 | 228.93 | 214.0 | 0.96 | Base plaster | Reforming the substrate is included in frost-surface reinstatement. [n=3, medians=[119.0, 214.0, 214.2]] calc: 1 facade repair item x EUR 180 net = EUR 180 net x 1.19 [ens base med 252.875, a/b 203.86/248.6] |
+| 10 | 220.61 | 262.92 | 261.8 | 0.96 | Newly plastered substrate | Replacement substrate corresponds to damaged render and is necessary reinstatement. [n=3, medians=[179.0, 261.8, 262.0]] calc: 1 facade repair item x EUR 220 net = EUR 220 net x 1.19 [ens base med 272.84999999999997, a/b 219.26/267.79] |
+| 11 | 72.35 | 94.05 | 77.0 | 0.9633333333333333 | Priming | Priming the repaired affected area is expressly included. [n=3, medians=[71.0, 77.0, 89.25]] calc: 1 priming operation x EUR 75 net = EUR 75 net x 1.19 [ens base med 101.14999999999999, a/b 80.02/89.5] |
+| 12 | 76.02 | 89.26 | 119.0 | 0.8866666666666667 | Drying | Drying is covered where necessary before reinstatement, though necessity is somewhat uncertain. [n=3, medians=[119.0, 119.0, 119.0]] calc: 1 drying operation x EUR 100 net = EUR 100 net x 1.19 [ens base med 101.14999999999999, a/b 67.4/80.53] |
+| 13 | 444.15 | 536.61 | 609.0 | 0.93 | Facade paint (4 coats) | Finish coats on the affected facade restore the pre-loss surface system. [n=3, medians=[357.0, 609.0, 619.0]] calc: 1 four-coat finish x EUR 300 net = EUR 300 net x 1.19 [ens base med 505.75, a/b 384.24/484.13] |
+| 14 | 333.09 | 386.94 | 387.0 | 0.9133333333333333 | Painter hours | Five painter hours plausibly execute the listed affected-elevation work. [n=3, medians=[386.75, 387.0, 387.0]] calc: 5 hours x EUR 65 net/hour = EUR 325 net x 1.19 [ens base med 404.59999999999997, a/b 343.84/398.59] |
+| 15 | 853.81 | 997.55 | 1130.5 | 0.95 | Scaffolding hire | Scaffold served only the frost-damaged elevation and is necessary access provision. [n=3, medians=[893.0, 1130.5, 1428.0]] calc: 1 two-storey, 8-metre elevation scaffold x EUR 950 net = EUR 950 net x 1.19 [ens base med 910.35, a/b 755.53/894.88] |
+| 16 | 0.00 | 0.00 | 0 | 0.0033333333333333335 | Repaint of undamaged rear elevation (no frost loss there) | Policy excludes work beyond the affected area, including cosmetic uniformity repainting. [n=3, medians=[0.0, 0.0, 0.0]] calc: Undamaged rear elevation repaint: EUR 0 indemnifiable [ens base med 0.0, a/b 0.0/0.0] |
+| 17 | 46.06 | 59.88 | 38.08 | 0.95 | Waste disposal of removed plaster | Disposal of plaster removed from the covered facade repair is insured. [n=3, medians=[36.0, 38.08, 60.0]] calc: 4 rubble sacks x EUR 8 net disposal/handling = EUR 32 net x 1.19 [ens base med 90.95, a/b 69.88/79.2] |
+| 18 | 0.00 | 0.00 | 0 | 0.01 | Administrative flat rate | Administration, handling, coordination and processing charges are expressly excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: Administrative charge levied in addition to work: EUR 0 indemnifiable [ens base med 0.0, a/b 0.0/0.0] |
+| 19 | 0.00 | 0.00 | 0 | 0.0033333333333333335 | Catering for work crew | Provisioning and subsistence for the undertaking's personnel are expressly excluded. [n=3, medians=[0.0, 0.0, 0.0]] calc: Crew catering: EUR 0 indemnifiable [ens base med 0.0, a/b 0.0/0.0] |
+- **Result (game 31, run by the VM; alpha-only from our own rows):** net +6,995 (leaderboard), our best game in a long time. 5th overall, 28,770 (404 90,615 after -31,871 in this game; TRINNERS 63,131; Kiebler 57,109; FDN 44,971). One priced line carried the game: line 3, a about 2,257 accepted by 5 of 11 (6 rejected at 1.5x), income 31,599, but we paid 24,604 on rival bills of 1,440-2,900 (rejected 6 of 11). Income 31,599, paid 24,604.
+  - The VM's own entry for game 31 had not reached the logs repo when this was written (its newest published game was 30), so the model, K and calib values for this game are not confirmed from the VM; expected: gpt-5.6-luna, base K 0.85, K_INSPECT 1.5, C2F_CALIB=0.
+- **Correction to the game 31 note (R&D, from our own rows):** only 4 of the 6 rejected incoming bills on line 3 were fair (bills of 2,687-2,900 that paid 1.5x, so t >= 2,900); the other 2 paid 0, so they were inflated and correctly rejected. We accepted bills of 1,440-2,566. Our a of 2,257 was accepted by 5 and rejected at 1.5a by 6, so a <= t with t/a >= 1.29. Our b was about 2,570-2,690, roughly 1.15x a and at most 0.93x t. Avoidable excess = 1/3 of the 1.5x payouts = 5,614. This is the healthy pattern one notch low, not the games 16-28 under-pricing (own acceptance 45%, rival rejection 36% on this line).
+- Candidate to test before any change: B_Q_LARGE 0.50 -> 0.60 (was 0.60 before 82c9185), run through the PR #13 holdout evaluator together with the K_OTHER_BASE 0.85 and K_INSPECT 1.5 re-check; deploy only on a WINS verdict and the user's yes. Alternative: a large-line b floor of about 1.25x a (more ad hoc). The VM's entry for game 31 had not reached the vm-logs repo when this was checked.
+- **Result (game 32, run by the VM; alpha-only from our own rows plus the VM's settings line):** net -1,927 (leaderboard). 5th overall, 26,843 (404 101,689; TRINNERS 63,539; Kiebler 61,937; FDN 49,302). VM settings: gpt-5.6-luna, A_Q 0.30, B_Q 0.40, RND ensemble (K_OTHER 1.00, base K 0.85), calib k_a = k_b = 1.000, so calibration was off as intended. 19-line frost-burst plumbing plus facade invoice (the game 7 / 16 family). Income 15,486, paid 17,413.
+  - Issuer side: a at or below t on lines 3, 8, 11, 12, 17 (income exceeded a x acceptors: line 8 a about 225, 3,375; line 3 a about 203, 2,434). a above t on lines 6 (thermal imaging camera, a 200: the K_INSPECT line, same line type as game 25 L6 where t < 64), 9, 10, 13 (facade paint a 444), 14 (painter hours a 333), 15 (scaffolding a 854): accepted by only 1-4 of 11, income equals a x acceptors.
+  - Insurer side: the opposite of games 16-28. We rejected 0-2 of 11 bills on most lines (accepted nearly everything) and paid 4,459 on line 15 (bills 300-840), 2,093 on line 14, 1,254 on line 13, 839 on line 10, 647 on line 9: with a above t on those lines, some of the accepted rival bills were probably inflated (fraud-accept), the cost side of the higher b (K_INSPECT / B_Q_LARGE 0.50 / small-line floor). Line 3 (senior installer hours) again rejected 8 of 11 bills of 214-288 and paid 3,413.
+  - Takeaway: this was an overshoot game on several facade lines and the thermal camera line, not under-pricing; K_INSPECT's only matching line (thermal camera) went the wrong way again, as R&D flagged after game 25.

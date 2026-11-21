@@ -936,3 +936,126 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Manual decision - PR #16 merged: C2F_A_Q 0.30 -> 0.40 (user's call) - 2026-11-21 20:04 UTC
 - The user asked to fix PR #16's conflicts (DECISIONS.md only) and merge it for the next run, after the robustness check showed it is NOT robust: with a falling acceptance curve above t (k >= 1) A_Q 0.40 is holdout-only (narrow in-sample -2.6k to -4.0k), and bench/eval_gate.py fails 4 simulated scenarios at 0.40 (3 at 0.35). It still wins in the evaluator's constant-acceptance model (+5.4k / +0.8k / +10.5k in-sample, +5.7k / +4.4k / +6.5k holdout) and does not move b. Merged as main 8694fa7 and the local daemon was restarted on it at 20:03:55 UTC (pid 75830, C2F_CALIB=0), 2m45s before game 33 (20:06:40). Revert with `C2F_A_Q=0.30`.
 - Watch for game 33 onward: our-bill acceptance on priced lines (a above t shows as 1-4 of 11 accepted), as in game 32; if acceptance falls under 30% on priced lines again, revert. The VM, if still running, will pull this from main too.
+
+## Game 33 - auto decisions 20:06:49 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.40, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Laptop replacement - equivalent to the damage): priced a=1318.66 b=1409.47; model median 1428.0, p_ok 0.96
+- line 2 (Higher-spec upgrade difference (better model ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Tablet screen repair (struck in the same bag)): priced a=275.86 b=299.75; model median 303.45, p_ok 0.97
+- line 4 (Diagnostic inspection of both devices): priced a=198.57 b=220.19; model median 226.95, p_ok 0.94
+- line 5 (New laptop carry bag (not damaged in the inci): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 6 (Extended warranty on the replacement laptop): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Data recovery from the damaged laptop drive): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 8 (Administration fee): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 33 - auto decisions 20:06:53 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.40, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: submitted 8 lines
+- line 1 (Laptop replacement - equivalent to the damage): priced a=1471.72 b=1579.89; model median 1800.0, p_ok 0.9666666666666667
+- line 2 (Higher-spec upgrade difference (better model ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Tablet screen repair (struck in the same bag)): priced a=321.42 b=348.79; model median 414.0, p_ok 0.9633333333333333
+- line 4 (Diagnostic inspection of both devices): priced a=196.76 b=217.99; model median 225.0, p_ok 0.9433333333333332
+- line 5 (New laptop carry bag (not damaged in the inci): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 6 (Extended warranty on the replacement laptop): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Data recovery from the damaged laptop drive): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 8 (Administration fee): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## VM auto decisions for games 29-32 (copied from the vm-logs repo, unchanged)
+
+## Game 29 - auto decisions 19:13:27 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Replacement of stolen household contents (clo): priced a=868.73 b=1379.70; model median 1530.0, p_ok 0.9
+- line 2 (Emergency repair and re-securing of the force): priced a=530.84 b=629.85; model median 637.5, p_ok 0.97
+
+## Game 29 - auto decisions 19:13:29 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: submitted 2 lines
+- line 1 (Replacement of stolen household contents (clo): priced a=1014.53 b=1448.13; model median 1607.0, p_ok 0.8866666666666666
+- line 2 (Emergency repair and re-securing of the force): priced a=386.75 b=461.07; model median 345.1, p_ok 0.97
+
+## Game 30 - auto decisions 19:26:50 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Electrician labour checking and rewiring the ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 2 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Procurement of a motor pump): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (Submersible pump): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 5 (Water extraction from the flooded basement): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 6 (Small electrical materials for the rewiring): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Renew boiler system including flue gas system): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 8 (Adjust supply pipework to fit the replacement): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 9 (Dispose of the old boiler system): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 10 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 30 - auto decisions 19:26:53 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: submitted 10 lines
+- line 1 (Electrician labour checking and rewiring the ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 2 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Procurement of a motor pump): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (Submersible pump): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 5 (Water extraction from the flooded basement): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 6 (Small electrical materials for the rewiring): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 7 (Renew boiler system including flue gas system): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 8 (Adjust supply pipework to fit the replacement): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 9 (Dispose of the old boiler system): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.016666666666666666
+- line 10 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 31 - auto decisions 19:40:08 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Translation from Spanish to English, 68 lines): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 2 (Material costs, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Compensation for robbery damage, 1 pcs): priced a=1755.22 b=2052.06; model median 2125.0, p_ok 0.9
+- line 4 (Shipping, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 31 - auto decisions 19:40:11 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: submitted 4 lines
+- line 1 (Translation from Spanish to English, 68 lines): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 2 (Material costs, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Compensation for robbery damage, 1 pcs): priced a=2257.07 b=2633.15; model median 2950.0, p_ok 0.6033333333333334
+- line 4 (Shipping, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 32 - auto decisions 19:53:33 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Filling valve (internal frost-burst fitting)): priced a=65.96 b=72.92; model median 80.75, p_ok 0.98
+- line 2 (Connection hose): priced a=29.30 b=33.36; model median 38.25, p_ok 0.97
+- line 3 (Senior installer hours, 3 hours): priced a=208.70 b=239.95; model median 243.1, p_ok 0.96
+- line 4 (Auxiliary and cleaning material): priced a=22.28 b=25.86; model median 30.599999999999998, p_ok 0.95
+- line 5 (Vehicle costs): priced a=34.62 b=39.44; model median 45.9, p_ok 0.94
+- line 6 (Thermal imaging camera (leak detection)): priced a=186.35 b=226.14; model median 228.225, p_ok 0.98
+- line 7 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.12
+- line 8 (Facade frost damage - remove loose and spalle): priced a=247.87 b=300.69; model median 303.45, p_ok 0.98
+- line 9 (Base plaster): priced a=407.27 b=500.82; model median 505.75, p_ok 0.98
+- line 10 (Newly plastered substrate): priced a=275.52 b=348.61; model median 354.45, p_ok 0.97
+- line 11 (Priming): priced a=118.21 b=150.42; model median 152.15, p_ok 0.98
+- line 12 (Drying): priced a=70.07 b=82.80; model median 101.14999999999999, p_ok 0.93
+- line 13 (Facade paint (4 coats)): priced a=556.39 b=693.59; model median 708.05, p_ok 0.96
+- line 14 (Painter hours, 5 hours): priced a=378.94 b=448.47; model median 455.59999999999997, p_ok 0.96
+- line 15 (Scaffolding hire): priced a=908.51 b=1098.65; model median 1113.5, p_ok 0.97
+- line 16 (Repaint of undamaged rear elevation (no frost): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+- line 17 (Waste disposal of removed plaster): priced a=92.11 b=105.42; model median 121.55, p_ok 0.97
+- line 18 (Administrative flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+- line 19 (Catering for work crew, 3 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 32 - auto decisions 19:53:37 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: submitted 19 lines
+- line 1 (Filling valve (internal frost-burst fitting)): priced a=42.74 b=55.56; model median 53.55, p_ok 0.9766666666666667
+- line 2 (Connection hose): priced a=25.45 b=33.09; model median 30.0, p_ok 0.9566666666666667
+- line 3 (Senior installer hours): priced a=202.84 b=233.71; model median 232.0, p_ok 0.9366666666666666
+- line 4 (Auxiliary and cleaning material): priced a=24.74 b=32.16; model median 30.0, p_ok 0.91
+- line 5 (Vehicle costs): priced a=37.01 b=48.11; model median 48.0, p_ok 0.9233333333333333
+- line 6 (Thermal imaging camera (leak detection)): priced a=200.26 b=243.93; model median 268.5, p_ok 0.96
+- line 7 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.05333333333333334
+- line 8 (Facade frost damage - remove loose and spalle): priced a=225.01 b=265.74; model median 238.0, p_ok 0.9733333333333333
+- line 9 (Base plaster): priced a=191.39 b=228.93; model median 214.0, p_ok 0.96
+- line 10 (Newly plastered substrate): priced a=220.61 b=262.92; model median 261.8, p_ok 0.96
+- line 11 (Priming): priced a=72.35 b=94.05; model median 77.0, p_ok 0.9633333333333333
+- line 12 (Drying): priced a=76.02 b=89.26; model median 119.0, p_ok 0.8866666666666667
+- line 13 (Facade paint (4 coats)): priced a=444.15 b=536.61; model median 609.0, p_ok 0.93
+- line 14 (Painter hours): priced a=333.09 b=386.94; model median 387.0, p_ok 0.9133333333333333
+- line 15 (Scaffolding hire): priced a=853.81 b=997.55; model median 1130.5, p_ok 0.95
+- line 16 (Repaint of undamaged rear elevation (no frost): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0033333333333333335
+- line 17 (Waste disposal of removed plaster): priced a=46.06 b=59.88; model median 38.08, p_ok 0.95
+- line 18 (Administrative flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+- line 19 (Catering for work crew): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0033333333333333335
+
+## Runner switched from the VM to the laptop - 2026-11-21 20:05 UTC
+- Laptop daemon on at 20:00:08 UTC (watchdog pid 74113, C2F_CALIB=0), restarted 20:03:55 UTC on main 938b56d (A_Q 0.40, pid 75830). The VM was stopped by the user at about 20:05 UTC ("Done, VM stopped"). For a few minutes (20:00-20:05) both ran, but no game started in that window (game 32 started 19:53:20, game 33 at 20:06:40), so no game was submitted twice.
+- Game 33 (20:06:40): only the laptop played it (laptop GAME_LOG entries 20:06:49 and 20:06:53, 8 lines submitted in 12.6s). The vm-logs repo's last commit is 19:58:54 UTC ("through game 32") and has no game 33 entry, so the VM did not submit game 33; the laptop's bids stand.
+- Hard-rule logs synced: the VM's GAME_LOG / DECISIONS blocks for games 29-32 (missing here) were copied unchanged from the vm-logs repo into GAME_LOG.md and DECISIONS.md, and keys for games 31-33 were fetched (KEYS.md now has all games through 33). Games 22-28 were already here.
