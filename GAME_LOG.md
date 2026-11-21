@@ -169,3 +169,17 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 6 | 56.06 | 58.21 | 71.4 | 0.8233333333333334 | Vehicle costs | One attendance is indemnifiable because covered timber repairs were performed during the visit. [n=3, medians=[59.5, 71.4, 95.0]] |
 - **Result (game 3, leaderboard 13:3x UTC):** net +3,432 (3rd in the game; overall 2nd, 12,406 vs 404 at 15,609). Lines 1-3 (glazing) correctly 0/0: every other issuer's >0 bill was rejected by all 11, so t=0. Line 4: a=328.51 was the highest bill in the game (others 171-256), all 11 insurers rejected, a<=t so we collected 1.5a x 11 = 5,420; t >= 328.5 (median 416.5 fine). Line 5: a=187.99 > t, all rejected, income 0; other teams' a up to 157.25 were <= t, so t is in [157, 188) while our median was 250 (too high). Line 6 "Vehicle costs" has no transactions on the leaderboard, so the game seems to have only 5 lines; the extra line was ignored.
 - Takeaway: t sat above our median on line 4 but below it on line 5, so there is no systematic bias in medians (earlier games: t above). Keep the quantile rule; no change made.
+- **Correction (post-game analysis, 13:35 UTC):** game 3 had 6 lines, not 5. The earlier note missed page 2 of the leaderboard transactions feed. Line 6 ("Vehicle costs", a=56.06) was rejected at 0 by all 11 insurers, so t < 56.06 (our median 71.4 was too high). Line 5 also t < 188 (median 250). Line 4 t >= 328.5. Across games 1-3, t was above our median on 2 lines (G2 L1, L2), below it on 3 (G1 L1, G3 L5, L6), inconclusive on 2: no systematic bias, error about +/-25-30% per line. Game 2 laptop: t >= 808 and >= 342 (medians 700/320 were low; the description's price anchors, EUR 1,500 bonus and "repairs nearly what he paid", were not used). Four wrongful rejections by us (about 1,070 extra) all came from game 2 because b was too low. Details in research/2026-11-21-technical-c2f-gap-analysis.md.
+
+## Game 3 (dry run) - 2026-11-21 13:37:38 UTC
+- status: **dry run, not submitted**, elapsed 10.9s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.33
+- lines: 6, sum a = 503.53, sum b = 523.30
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Hole drilling | Glazing preparatory work is excluded unless optional glazing cover is shown in the schedule; schedule not provided. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Installation of the new glass into the frame | Glass fitting is indemnifiable only under agreed glazing cover, which is not evidenced in the supplied schedule. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Made-to-measure replacement glass pane | Broken cabinet glass is excluded under accidental damage and requires separately agreed optional glazing cover. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 4 | 286.77 | 296.98 | 357.0 | 0.9266666666666666 | Repair of dented and gouged solid-wood door frame | Impact directly damaged insured cabinet timber; market-appropriate repair and refinishing is approximately €357 gross. [n=3, medians=[327.0, 357.0, 425.0]] |
+| 5 | 180.01 | 188.01 | 238.0 | 0.8966666666666667 | Repair and refinish of scratched and chipped wooden shelf | The described impact caused the shelf damage; reasonable local repair and refinishing is approximately €238 gross. [n=3, medians=[178.0, 238.0, 250.0]] |
+| 6 | 36.75 | 38.31 | 48.0 | 0.76 | Vehicle costs | One attendance is payable because covered timber repairs were performed; reasonable German call-out/vehicle charge is about €48 gross. [n=3, medians=[47.0, 48.0, 60.0]] |

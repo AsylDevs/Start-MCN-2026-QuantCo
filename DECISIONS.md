@@ -48,3 +48,17 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - line 4 (Repair of dented and gouged solid-wood door f): priced a=328.51 b=341.41; model median 416.5, p_ok 0.94
 - line 5 (Repair and refinish of scratched and chipped ): priced a=187.99 b=196.57; model median 250.0, p_ok 0.9066666666666666
 - line 6 (Vehicle costs): priced a=56.06 b=58.21; model median 71.4, p_ok 0.8233333333333334
+
+## Game 3 (dry run) - auto decisions 13:37:38 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.33, outcome: dry run, not submitted
+- line 1 (Hole drilling): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 2 (Installation of the new glass into the frame): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Made-to-measure replacement glass pane): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 4 (Repair of dented and gouged solid-wood door f): priced a=286.77 b=296.98; model median 357.0, p_ok 0.9266666666666666
+- line 5 (Repair and refinish of scratched and chipped ): priced a=180.01 b=188.01; model median 238.0, p_ok 0.8966666666666667
+- line 6 (Vehicle costs): priced a=36.75 b=38.31; model median 48.0, p_ok 0.76
+
+## Manual decisions - post game 3 analysis, before game 4 - 2026-11-21 13:38 UTC
+- Phase-1 fast submit: the first finished LLM sample is submitted immediately, the 3-sample aggregate overwrites it (deadline 47s). Why: a failed/slow LLM call previously left a=b=0 on every line. Daemon no longer marks a game done until play() succeeds; retries until age 50s. Daemon runs under `caffeinate`.
+- Prompt: extract numeric anchors from description.txt and keep line totals consistent (game 2 laptop: medians 700/320 vs t >= 808/342).
+- Sigma floor 0.05 -> 0.25 (`C2F_SIGMA_FLOOR`): observed per-line error about +/-25-30%. a/b rules unchanged (quantile). Evidence: research/2026-11-21-technical-c2f-gap-analysis.md (only 7 informative lines; revisit with more games).

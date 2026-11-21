@@ -51,6 +51,7 @@ COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=
 # a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
 A_MODE = os.environ.get("C2F_A_MODE", "quantile")
 
+SIGMA_FLOOR = float(os.environ.get("C2F_SIGMA_FLOOR", "0.25"))
 N = NormalDist()
 
 PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
@@ -61,7 +62,7 @@ Judge each invoice line for the claim below. For every line decide:
    WHOLE line (quantity x unit price), INCLUDING 19% German VAT unless the policy says otherwise.
 Give a belief over that fair value: p10, median, p90 (EUR, gross, whole line).
 p_ok = your probability (0-1) that the line is BOTH covered and related (if not, fair value is 0).
-Apply the policy's payout mechanics to the fair value: sub-limits (shared across ALL lines of the same class of property, incl. VAT), percentage reductions (e.g. halved when a required protective device is missing and the case says so), no-improvement clauses (standard-grade equivalent only), and rules making attendance/call-out charges non-indemnifiable when the underlying work is not. Read the clauses the case actually triggers; do not assume.\nUse German market prices (Handwerker rates, materials, parts, labour hours).
+Apply the policy's payout mechanics to the fair value: sub-limits (shared across ALL lines of the same class of property, incl. VAT), percentage reductions (e.g. halved when a required protective device is missing and the case says so), no-improvement clauses (standard-grade equivalent only), and rules making attendance/call-out charges non-indemnifiable when the underlying work is not. Read the clauses the case actually triggers; do not assume.\nUse German market prices (Handwerker rates, materials, parts, labour hours).\nFIRST extract every numeric anchor from the damage description (purchase price, bonus, 'nearly what he paid', ages, areas, hours) and make your line totals consistent with them; do not under-price below such anchors.
 Respond with JSON only:
 {"items":[{"index":<int as numbered on invoice, 1-based>,"description":"...","covered":bool,"related":bool,
  "p_ok":0.0,"p10":0.0,"median":0.0,"p90":0.0,"reason":"<=20 words"}]}
@@ -225,18 +226,28 @@ def aggregate(samples):
     return out
 
 
-def ask_llm(case):
-    """N_SAMPLES parallel calls; use whichever succeed within the timeout."""
+def ask_llm(case, on_first=None, deadline=47):
+    """N_SAMPLES parallel calls. on_first(items) fires on the first finished sample (fast fallback
+    submission); returns the aggregate of whatever finished by the deadline."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
     temps = [0.0] + [SAMPLE_TEMP] * (N_SAMPLES - 1)
     samples, last_err = [], None
-    with ThreadPoolExecutor(N_SAMPLES) as ex:
-        futs = [ex.submit(ask_llm_once, case, t) for t in temps]
-        for f in as_completed(futs):
+    ex = ThreadPoolExecutor(N_SAMPLES)
+    futs = [ex.submit(ask_llm_once, case, t) for t in temps]
+    try:
+        for f in as_completed(futs, timeout=deadline):
             try:
                 samples.append(f.result())
+                if len(samples) == 1 and on_first and N_SAMPLES > 1:
+                    try:
+                        on_first(aggregate(samples))
+                    except Exception as e:
+                        print(f"!! fast submit failed: {e!r}")
             except Exception as e:
                 last_err = e
+    except Exception as e:
+        last_err = e
+    ex.shutdown(wait=False, cancel_futures=True)
     if not samples:
         raise RuntimeError(f"all LLM samples failed: {last_err!r}")
     return aggregate(samples)
@@ -257,7 +268,7 @@ def t_quantile(item, q):
     if q <= 1 - p_ok:
         return 0.0
     qc = (q - (1 - p_ok)) / p_ok  # conditional quantile among "ok" outcomes
-    sigma = max(math.log(max(p90, med * 1.01) / max(p10, 1e-9, med * 0.01)) / (2 * 1.2816), 0.05)
+    sigma = max(math.log(max(p90, med * 1.01) / max(p10, 1e-9, med * 0.01)) / (2 * 1.2816), SIGMA_FLOOR)
     return med * math.exp(sigma * N.inv_cdf(min(max(qc, 1e-6), 1 - 1e-6)))
 
 
@@ -271,7 +282,7 @@ def _t_params(item):
     med, p10, p90 = (float(item.get(k, 0)) for k in ("median", "p10", "p90"))
     if med <= 0:
         return p_ok, 0.0, 0.05
-    sigma = max(math.log(max(p90, med * 1.01) / max(p10, 1e-9, med * 0.01)) / (2 * 1.2816), 0.05)
+    sigma = max(math.log(max(p90, med * 1.01) / max(p10, 1e-9, med * 0.01)) / (2 * 1.2816), SIGMA_FLOOR)
     return p_ok, med, sigma
 
 
@@ -313,8 +324,9 @@ def clean(subs):
 
 
 # --- orchestration -----------------------------------------------------------
-def analyse(root):
-    return price_items(ask_llm(load_case(root)))
+def analyse(root, on_first=None):
+    cb = (lambda items: on_first(price_items(items))) if on_first else None
+    return price_items(ask_llm(load_case(root), cb))
 
 
 def log_run(game_id, subs, extra=""):
@@ -382,7 +394,13 @@ def play(game_id, dry=False):
         key = get_key(game_id)
         with tempfile.TemporaryDirectory() as tmp:
             root = decrypt(find_case_zip(game_id), key, tmp)
-            subs = analyse(root)
+            def fast(sb):  # phase 1: first sample finished -> submit immediately, final result overwrites
+                if dry:
+                    return
+                r = submit(game_id, clean(sb))
+                append_game_log(game_id, f"PHASE-1 fast submit {len(r)} lines (1 sample; overwritten by final)", time.time() - t0, sb)
+                append_decisions(game_id, "phase-1 fast submit (1 sample)", sb)
+            subs = analyse(root, fast)
         log_run(game_id, subs)
         if dry:
             print(f"[dry] {time.time() - t0:.1f}s, not submitted")
@@ -413,12 +431,14 @@ def run_daemon():
                 start = dt.datetime.fromisoformat(g["start_time"].replace("Z", "+00:00"))
                 age = (now - start).total_seconds()
                 if gid not in done and gid != 0 and 0 <= age < 55:
-                    done.add(gid)
                     print(f"\n=== game {gid} (started {age:.0f}s ago) ===")
                     try:
                         play(gid)
-                    except Exception as e:  # keep the daemon alive
+                        done.add(gid)
+                    except Exception as e:  # keep the daemon alive; retry while the window is open
                         print(f"!! game {gid} failed: {e!r}")
+                        if (dt.datetime.now(dt.timezone.utc) - start).total_seconds() >= 50:
+                            done.add(gid)
         except Exception as e:
             print(f"!! poll error: {e!r}")
         time.sleep(1)
