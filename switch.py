@@ -15,6 +15,9 @@ while True:  # never restart within 3s before / 70s after a game start
     time.sleep(1)
 subprocess.run("git add -A . ':!cases' && git commit -qm 'Deploy: switch daemon to tested config' || true", shell=True)
 subprocess.run(["pkill", "-f", "c2f.py run"])
-time.sleep(5)
-r = subprocess.run(["pgrep", "-f", "c2f.py run"], capture_output=True, text=True)
-print("daemon running, pid", r.stdout.split()[:1] or "NOT RUNNING!")
+pid = []
+for _ in range(20):  # watchdog respawns within ~2s
+    time.sleep(1)
+    pid = subprocess.run(["pgrep", "-f", "c2f.py run"], capture_output=True, text=True).stdout.split()[:1]
+    if pid: break
+print("daemon running, pid", pid or "NOT RUNNING!")
