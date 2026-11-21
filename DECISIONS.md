@@ -182,3 +182,4 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Manual decision - switch to single call + B_Q 0.40 + K_OTHER 0.7 - 2026-11-21 14:41 UTC
 - User approved. Defaults now: `C2F_SPLIT=0` (single combined call), `C2F_B_Q=0.40`, `C2F_K_OTHER=0.7` (A_Q 0.30 unchanged; PR #3 reliability fixes kept). Why: game 8 overshoot on all four covered lines; backtest games 1-8 low +39.6k / mid +51.4k vs deployed PR split +19.0k / +41.1k (in-sample for K_OTHER). Rollback: set the three env defaults back (SPLIT=1, B_Q=0.5, K_OTHER=1.0) and run switch.py.
+- 14:43 Read the R&D session's report. Not adopted: its method of pinning t from ALL teams' public transactions (fair-play risk: "no peeking at other submissions or thresholds"; we only use alpha's own transactions). Open flag: a second bot (`asyl-bot`) is mentioned on another PC; two submitters overwrite each other, so confirm it is off.
