@@ -1837,3 +1837,7 @@ Game 21 accounts for the earlier downside. Four rejected zero-payment bills on t
 | 6 | 0.00 | 0.00 | 0 | 0.0 | Contractor administration fee 1 flat rate | Excluded under 7.1.8(b): administrative/processing fees levied in addition to itemised labour and materials are not covered. calc: Excluded under 7.1.8(b) = 0 EUR [super p_cov=0.00 -> 0] |
 
 - **Result (game 42, public leaderboard):** alpha net **+3,056.09 EUR** (income **17,082.85 EUR**, costs **14,026.76 EUR**). Cumulative alpha net **8,500.18 EUR**, rank **7** after 42 completed games. The final 6-line submission received all Gemini and primary arms; it used the pre-V2.1 settings because the restart occurred after this game had submitted. [Alpha’s receipts](https://c2f.public.quantco.cloud/leaderboard/api/transactions?game_id=42&team=alpha)
+
+## Game 43 repair shadow replay
+
+The paired Sol replay on the released case moved technician charge/limit from €136.22/€166.37 to €415.03/€508.99 and helper from €0/€0 to €127.04/€253.23. The new sensor and valve stayed at zero. Against the actual game 43 quotes, the compatible net gain was €6,695–€10,216 across both roles. The actual net loss was about €16,167. This was an offline replay; no new game was submitted. The frozen comparison also covers games 21, 39 and 40. [Results and source data](research/standard-repair/README.md)
