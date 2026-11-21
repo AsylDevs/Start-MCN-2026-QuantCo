@@ -46,7 +46,7 @@ LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole c
 
 # --- tunable risk parameters -------------------------------------------------
 B_QUANTILE = float(os.environ.get("C2F_B_Q", str(1 / 3)))  # acceptance limit quantile
-A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
+A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.20"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
 # a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
 A_MODE = os.environ.get("C2F_A_MODE", "quantile")
@@ -62,7 +62,7 @@ Judge each invoice line for the claim below. For every line decide:
    WHOLE line (quantity x unit price), INCLUDING 19% German VAT unless the policy says otherwise.
 Give a belief over that fair value: p10, median, p90 (EUR, gross, whole line).
 p_ok = your probability (0-1) that the line is BOTH covered and related (if not, fair value is 0).
-Apply the policy's payout mechanics to the fair value: sub-limits (shared across ALL lines of the same class of property, incl. VAT), percentage reductions (e.g. halved when a required protective device is missing and the case says so), no-improvement clauses (standard-grade equivalent only), and rules making attendance/call-out charges non-indemnifiable when the underlying work is not. Read the clauses the case actually triggers; do not assume.\nUse German market prices (Handwerker rates, materials, parts, labour hours).\nFIRST extract every numeric anchor from the damage description (purchase price, bonus, 'nearly what he paid', ages, areas, hours) and make your line totals consistent with them; do not under-price below such anchors.
+Apply the policy's payout mechanics to the fair value: sub-limits (shared across ALL lines of the same class of property, incl. VAT), percentage reductions (e.g. halved when a required protective device is missing and the case says so), no-improvement clauses (standard-grade equivalent only), and rules making attendance/call-out charges non-indemnifiable when the underlying work is not. Read the clauses the case actually triggers; do not assume.\nUse German market prices (Handwerker rates, materials, parts, labour hours).\nFIRST extract every numeric anchor from the damage description (purchase price, bonus, 'nearly what he paid', ages, areas, hours) and make your line totals consistent with them; do not under-price below such anchors.\nAncillary lines (labour, sundries, consumables, call-out, vehicle/travel, diagnostics) must be priced relative to the covered repair lines on the same invoice: typically 15-40% of the covered main-work total, never a token amount; only the policy rules (e.g. one attendance when covered work was done) can zero or cap them.
 Respond with JSON only:
 {"items":[{"index":<int as numbered on invoice, 1-based>,"description":"...","covered":bool,"related":bool,
  "p_ok":0.0,"p10":0.0,"median":0.0,"p90":0.0,"reason":"<=20 words"}]}

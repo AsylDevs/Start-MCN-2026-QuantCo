@@ -74,3 +74,13 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - line 1 (Recover stolen bicycle from secured location,): priced a=186.91 b=192.09; model median 220.0, p_ok 0.9633333333333333
 - line 2 (Repair theft damage to bicycle (frame and bra): priced a=227.62 b=233.94; model median 270.0, p_ok 0.9299999999999999
 - line 3 (Labour and sundries): priced a=41.30 b=42.55; model median 50.0, p_ok 0.74
+
+## Game 4 (dry run) - auto decisions 13:45:46 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.20, b=q0.33, outcome: dry run, not submitted
+- line 1 (Recover stolen bicycle from secured location,): priced a=150.31 b=168.79; model median 192.0, p_ok 0.9566666666666667
+- line 2 (Repair theft damage to bicycle (frame and bra): priced a=182.51 b=207.55; model median 240.0, p_ok 0.9266666666666667
+- line 3 (Labour and sundries (flat rate)): priced a=45.40 b=53.76; model median 65.0, p_ok 0.7933333333333333
+
+## Manual decisions - after game 4 - 2026-11-21 13:46 UTC
+- Prompt: ancillary lines (labour, sundries, call-out, vehicle, diagnostics) priced as 15-40% of covered main work. Why: game 4 L3 median 50 vs t >= 129 (about 224 penalty), game 3 L6 similar. Dry run game 4 after change: L3 median 65 (still low, was 50).
+- `C2F_A_Q` default 0.30 -> 0.20 (charge price). Why: 4 of 10 priced lines overshot t (G1L1, G3L5, G3L6, G4L1), and an overshoot loses the whole line while an undershoot loses about 10-15%. b unchanged (q0.33). Small sample, revisit with calibration data. Daemon restarted 13:46.

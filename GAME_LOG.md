@@ -209,3 +209,13 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Line 3 (labour): a=41.30 far too low. t >= 129.41 (404 billed 129.41 and Humble Legends 97.10, both rejected by all 11 and paid 1.5x). We left roughly 1,500 on the table here (median 50 vs t >= 129).
 - Takeaway: line 1 and 3 errors point in opposite directions (sub-limit overestimated, small "labour and sundries" lines underestimated); medians are noisy line by line, not biased overall. No tuning change made.
 - **Result (game 4, 13:4x UTC):** net +3,197 (overall 2nd, 15,603 vs 404 at 17,294). Two-phase submit worked (phase-1 at 8.7s, final at 10.0s). L1 bicycle recovery a=186.91: 7 rejected at 0, so t < 187 (median 220 too high; rivals' bills 120/146). L2 repair a=227.62 <= t: 8 wrongful rejections, 3,414 income. L3 "Labour and sundries" a=41.30 <= t, but median 50 was far too low: rivals' fair bills of 59-129 were wrongly rejected by us (b=42.55), about 224 extra penalty, so t >= 129. Lesson: ancillary labour/sundries lines were under-priced by >2.5x.
+
+## Game 4 (dry run) - 2026-11-21 13:45:46 UTC
+- status: **dry run, not submitted**, elapsed 11.9s, model `gpt-5.6-luna`, A=q0.20, B_Q=0.33
+- lines: 3, sum a = 378.22, sum b = 430.10
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 150.31 | 168.79 | 192.0 | 0.9566666666666667 | Recover stolen bicycle from secured location, including lock | Necessary recovery and locksmith work are covered; allocated rateably within the EUR 500 mobility-equipment sub-limit. [n=3, medians=[190.0, 192.0, 205.0]] |
+| 2 | 182.51 | 207.55 | 240.0 | 0.9266666666666667 | Repair theft damage to bicycle (frame and brakes) (2 pcs) | Frame and brake damage is plausibly theft-related; standard repair costs are covered, subject to the shared EUR 500 limit. [n=3, medians=[230.0, 240.0, 245.0]] |
+| 3 | 45.40 | 53.76 | 65.0 | 0.7933333333333333 | Labour and sundries (flat rate) | Necessary ancillary labour and consumables are covered when supporting covered recovery or repair, allocated within the shared limit. [n=3, medians=[65.0, 65.0, 68.0]] |
