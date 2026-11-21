@@ -48,6 +48,8 @@ LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole c
 B_QUANTILE = float(os.environ.get("C2F_B_Q", str(1 / 3)))  # acceptance limit quantile
 A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
+# a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
+A_MODE = os.environ.get("C2F_A_MODE", "optimal")
 
 N = NormalDist()
 
@@ -259,12 +261,47 @@ def t_quantile(item, q):
     return med * math.exp(sigma * N.inv_cdf(min(max(qc, 1e-6), 1 - 1e-6)))
 
 
+def _t_params(item):
+    """(p_ok, median, sigma) of the t belief, with the same flooring as t_quantile."""
+    p_ok = float(item.get("p_ok", 1.0))
+    if not item.get("covered", True) or not item.get("related", True):
+        p_ok = min(p_ok, 0.05)
+    else:
+        p_ok = max(p_ok, 0.9)
+    med, p10, p90 = (float(item.get(k, 0)) for k in ("median", "p10", "p90"))
+    if med <= 0:
+        return p_ok, 0.0, 0.05
+    sigma = max(math.log(max(p90, med * 1.01) / max(p10, 1e-9, med * 0.01)) / (2 * 1.2816), 0.05)
+    return p_ok, med, sigma
+
+
+def optimal_a(item):
+    """Charge price maximising expected income per opponent, a * P(t >= a).
+
+    A fair a (a <= t) is paid a, or 1.5a if the insurer wrongly rejects; an inflated a (a > t) pays
+    nothing from rejecting opponents (e.g. teams that submitted nothing). So the loss from overshooting t
+    is far larger than from undershooting, and the best a sits below the median
+    (about 0.75-0.8 x median for lognormal sigma 0.2-0.5; it approaches the median as sigma grows).
+    """
+    p_ok, med, sigma = _t_params(item)
+    if med <= 0 or p_ok <= 0:
+        return 0.0
+    best_a, best_v = 0.0, 0.0
+    for k in range(1, 201):  # grid 0.005 .. 1.0 x median (never charge above our own median)
+        a = med * k * 0.005
+        v = a * p_ok * (1 - N.cdf(math.log(a / med) / sigma))
+        if v > best_v:
+            best_a, best_v = a, v
+    return best_a
+
+
 def price_items(items):
     subs = []
     for i, it in enumerate(items, 1):
         idx = int(it.get("index", i))
         b = t_quantile(it, B_QUANTILE)
-        a = min(t_quantile(it, A_QUANTILE), b)  # never charge above own limit
+        a_raw = optimal_a(it) if A_MODE == "optimal" else t_quantile(it, A_QUANTILE)
+        a = min(a_raw, b)  # never charge above own limit
         subs.append({"index": idx, "charge_price": round(a, 2), "acceptance_limit": round(b, 2),
                      "_note": it.get("reason", ""), "_desc": it.get("description", ""),
                      "_med": it.get("median"), "_p_ok": it.get("p_ok")})
@@ -304,7 +341,7 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
         ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - {ts}\n")
         f.write(f"- status: **{status}**, elapsed {secs:.1f}s, model `{MODEL}`, "
-                f"A_Q={A_QUANTILE:.2f}, B_Q={B_QUANTILE:.2f}\n")
+                f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE}, B_Q={B_QUANTILE:.2f}\n")
         if error:
             f.write(f"- error: `{error}`\n")
         if subs:
