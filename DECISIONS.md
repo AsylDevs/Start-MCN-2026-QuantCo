@@ -227,3 +227,6 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: submitted 2 lines
 - line 1 (Disposal of storm debris from the damaged she): priced a=495.21 b=542.11; model median 595.0, p_ok 0.9766666666666667
 - line 2 (Disposal of ground material from the churned-): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 10 analysis - 2026-11-21 15:05 UTC
+- No config change. Added inactive `C2F_K_DISPOSAL` (default 1.0). Backtest games 1-10 (20 priced lines, proxy EUR low / mid): current 39.6k / 58.4k (1 overshoot); K_DISPOSAL 0.6 / 0.5 / 0.4: 39.6k / 58.1k / 57.7k / 57.4k, no gain (the replay cannot see disposal-line overshoots that live samples produced; live raw median 850 vs replay resample). Acceptance quantile 0.33 and 0.25 results logged in chat TLDR. Own-data note: on all five covered disposal lines (games 8, 10) t/median < 0.76 (game 10 < 0.58).
