@@ -881,3 +881,8 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Manual decision - deploy K_INSPECT 1.5 to main - 2026-11-21 18:47 UTC
 - Navneet: "Merge anyway" (asked again after R&D reported the out-of-sample check on games 22-26: 0 hits, 1 small miss). Pushed to main after game 27's window (auto-deploys to the VM before game 28).
 - Revert: C2F_K_INSPECT=1.0 in the VM env, or revert this merge. Watch matching lines (inspection / detection / assessment / measurement / diagnostic / call-out) in the next games; drop it if GIT CHECKS's gpt-6-luna arm does not beat K_INSPECT 1.0 under every prior.
+
+## Proposal (PR, not on main) - calibration needs a matching reference, else k = 1 - 2026-11-21 19:20 UTC
+- Reported by R&D after the VM sat at calib k_a 0.80 / k_b 0.80 from game 25: with no replay matching the live config, `calib.reference()` fitted on live a / k_used lines of the same model, which come from mixed configs (K 0.7 and 0.85), and pushed every price down 20%. Change: when no reference replay matches (shared `deployed.json` or `deployed-<model>.json`), `reference()` returns {} so calibration has no observations and k = 1; live lines only extend a matching replay to games played after it was made.
+- `switch.py [model]` now takes the runner's model (the VM's OPENAI_MODEL) so `backtest.py --save-deployed` writes `deployed-<that model>.json`, the file `calib.py` looks for; defaults unchanged.
+- Tests: the stale-reference test now expects {} (k = 1) and a new test checks both the no-match and the match + later-games paths. 40 tests pass, `bench/eval_gate.py` GATE OK. Not on main: it waits for the user's yes; the VM runs C2F_CALIB=0 meanwhile, so this has no live effect until calibration is switched back on.

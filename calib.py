@@ -152,7 +152,8 @@ def factors(oa, ob, s=None, prior_sd=None, p_a=None, p_b=None):
 # --- live -----------------------------------------------------------------------------------------------------------
 def reference(model, log, cfg=None):
     """{g: {L: (a1, b1)}}: replay of the current config (REF) where its cfg matches `cfg` exactly (or, without `cfg`,
-    the model), else live a / k_used for the same model."""
+    the model). With no matching replay it returns {} (k = 1); live a / k_used of the same model only extends a matching
+    replay to games played after it was made."""
     ref = {}
     # the shared baseline first, then a per-model replay (backtest/deployed-<model>.json, written by
     # backtest.py --save-deployed), so a runner on another model than the team default still has a matching reference
@@ -172,7 +173,11 @@ def reference(model, log, cfg=None):
     else:
         print(f"calib: no reference replay matches this config ({', '.join(p.name for p in cands)}); "
               "run switch.py (or backtest.py --save-deployed) to refresh it")
-    for g, e in log.items():
+    if not ref:
+        # No replay matches this config: live a / k_used lines come from mixed configs and would be fitted as if they
+        # were the current one (the VM sat at k 0.80 / 0.80 for this reason). No reference -> no observations -> k = 1.
+        return ref
+    for g, e in log.items():  # games played after the replay was made: live a / k_used of the same model
         if g not in ref and e["model"] == model:
             ref[g] = {L: (a / e["k_a"], b / e["k_b"]) for L, (a, b) in e["lines"].items()}
     return ref

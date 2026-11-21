@@ -86,8 +86,7 @@ def test_stale_reference_replay_is_ignored(tmp_path, monkeypatch):
     monkeypatch.setattr(calib, "REF", ref)
     log = {5: {"model": "m", "k_a": 1.25, "k_b": 1.1, "lines": {1: (125.0, 121.0)}}}
     assert calib.reference("m", log, {"model": "m", "a_q": 0.2})[5][1] == (100.0, 110.0)   # cfg matches: replay
-    got = calib.reference("m", log, {"model": "m", "a_q": 0.3})[5][1]                      # stale: live / k_used
-    assert abs(got[0] - 100.0) < 1e-9 and abs(got[1] - 110.0) < 1e-9
+    assert calib.reference("m", log, {"model": "m", "a_q": 0.3}) == {}                     # stale: no reference, k = 1
 
 
 def test_load_ignores_factors_fitted_on_too_few_lines(tmp_path, monkeypatch):
@@ -114,3 +113,18 @@ def test_reference_falls_back_to_per_model_replay(tmp_path, monkeypatch):
     assert calib.reference("m5", {}, {"model": "m5"})[5][1] == (50.0, 55.0)     # shared file still first
     per_model.unlink()
     assert calib.reference("m6", {}, {"model": "m6"}) == {}                      # neither matches: no replay
+
+
+def test_reference_without_matching_replay_is_empty_not_live_lines(tmp_path, monkeypatch):
+    """No replay matches the config -> no observations (k = 1), even if live lines of the same model exist."""
+    import json, calib
+    ref = tmp_path / "deployed.json"
+    ref.write_text(json.dumps({"cfg": {"model": "other", "k_other_base": 0.7}, "lines": {"5": {"1": [10.0, 12.0]}}}))
+    monkeypatch.setattr(calib, "REF", ref)
+    monkeypatch.delenv("C2F_CALIB_REF", raising=False)
+    log = {7: {"model": "m", "k_a": 1.0, "k_b": 1.0, "lines": {1: (20.0, 25.0)}}}
+    assert calib.reference("m", log, {"model": "m", "k_other_base": 0.85}) == {}
+    # a matching replay is used and extended with later live games of the same model
+    ref.write_text(json.dumps({"cfg": {"model": "m", "k_other_base": 0.85}, "lines": {"5": {"1": [10.0, 12.0]}}}))
+    out = calib.reference("m", log, {"model": "m", "k_other_base": 0.85})
+    assert set(out) == {5, 7} and out[7][1] == (20.0, 25.0)
