@@ -896,3 +896,10 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Reference - VM logs repo - 2026-11-21 19:35 UTC
 - The VM publishes its GAME_LOG.md / KEYS.md / DECISIONS.md to the private repo Larsters/Start-MCN-2026-QuantCo-vm-logs (pushed every ~2 minutes; read-only for us). Checked it for games 29-30: the VM's settings line shows model gpt-5.6-luna, A_Q 0.30, B_Q 0.40, RND ensemble (K_OTHER 1.00, base K 0.85), calib k_a = k_b = 1.000, so calibration was off as intended. Game 29 lines: stolen contents a 1,014.53 / b 1,448.13, door repair a 386.75 / b 461.07. Game 30 was a flooded-basement case where all 10 lines were zeroed ("surface flooding is inundation, no scheduled natural-hazards cover shown").
 - Keys for games 29 and 30 were missing here and are now in KEYS.md (fetched from the laptop).
+
+## Holdout check with the PR #13 evaluator: B_Q_LARGE 0.60, K_OTHER_BASE 0.7, K_INSPECT 1.0 vs current - 2026-11-21 19:45 UTC
+- Replays of the current VM config (gpt-5.6-luna, K_OTHER_BASE 0.85, K_INSPECT 1.5, B_Q_LARGE 0.50, C2F_CALIB=0) through games 2-31 (cached samples), scored with `backtest_ev.py --sens` (acceptance rates from the previous 10 games, holdout = last 4 games, 28-31). Deltas vs the current config, in-sample (26 games) / holdout (4 games), base | narrow | wide scenario:
+  - **B_Q_LARGE 0.60:** -2.7k / +4.9k | -8.9k / +1.8k | -0.8k / +4.9k -> "holdout only: noisy, re-check". Worse in-sample in every scenario, better on the last 4 games only (game 31 line 3 is the main reason). Not for deploy.
+  - **K_OTHER_BASE 0.7:** -5.6k / -5.0k | -2.7k / -4.7k | +2.1k / -5.1k -> loses (keep 0.85).
+  - **K_INSPECT 1.0:** -12.0k / +0 | -8.9k / +0 | -10.0k / +0 -> loses (keep 1.5; the last 4 games have no matching line, so the holdout is flat).
+- Totals (base scenario, games 1-31): current +71.3k (in-sample +60.3k, holdout +11.1k); B_Q_LARGE 0.60 +73.5k; K 0.7 +60.8k; K_INSPECT 1.0 +59.4k. Conclusion: the K_OTHER_BASE 0.85 and K_INSPECT 1.5 merges stand under the holdout; the large-line b candidate stays a candidate (re-check after more games, or test the 1.25x-a floor). Nothing was changed on main or the VM.
