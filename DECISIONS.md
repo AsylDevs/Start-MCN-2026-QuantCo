@@ -1131,3 +1131,32 @@ assumptions and the treatment of hidden bills are in bench/README.md.
 
 ## Daemon restarted on main ff966d9 (PR #17 + shadow guard) - 2026-11-21 20:33 UTC
 - At the user's request the laptop daemon was restarted on main ff966d9 (PR #17 scorecard fix + shadow logging, with the try/except guard) at 20:33:13 UTC, 7 s before game 35. Config unchanged: gpt-5.6-luna, A_Q 0.30, K_INSPECT 1.0, K_OTHER_BASE 0.85, B_Q_LARGE 0.50, calib off. Verified on game 35: the entry has `- shadow limits: service-v1 {}` and no `service_shadow skipped`; the shadow limits do not alter submitted a / b.
+
+## Game 34 (dry run) - auto decisions 20:39:17 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: dry run, not submitted
+- line 1 (Damage assessment and inspection): priced a=281.45 b=321.79; model median 350.79, p_ok 0.966
+- line 2 (Indoor leak detection): priced a=284.42 b=312.80; model median 332.57, p_ok 0.968
+- line 3 (Measurement technician): priced a=266.09 b=280.17; model median 289.63, p_ok 0.971
+- line 4 (Vehicle costs): priced a=63.36 b=79.20; model median 69.07, p_ok 0.966
+- line 5 (Repair of the copper joints verified as activ): priced a=286.30 b=312.83; model median 331.22, p_ok 0.964
+- line 6 (Precautionary replacement of the remaining or): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.006
+- line 7 (Upgrade surcharge – premium multilayer compos): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.005
+- line 8 (Vehicle costs): priced a=57.94 b=72.42; model median 64.28, p_ok 0.949
+
+## Game 33 (dry run) - auto decisions 20:39:30 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: dry run, not submitted
+- line 1 (Laptop replacement - equivalent to the damage): priced a=1318.74 b=1421.84; model median 1492.5, p_ok 0.953
+- line 2 (Higher-spec upgrade difference (better model ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.012
+- line 3 (Tablet screen repair (struck in the same bag)): priced a=270.46 b=294.05; model median 310.32, p_ok 0.952
+- line 4 (Diagnostic inspection of both devices 1 pcs): priced a=125.26 b=125.26; model median 148.05, p_ok 0.931
+- line 5 (New laptop carry bag (not damaged in the inci): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.006
+- line 6 (Extended warranty on the replacement laptop 1): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.006
+- line 7 (Data recovery from the damaged laptop drive 1): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.015
+- line 8 (Administration fee 1 flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.006
+
+## Proposal (draft PR, opt-in, default off) - cross-provider super-ensemble (gemini-4-carbon + gpt-5.6-luna) - 2026-11-21 20:42 UTC
+- User supplied a plan and a Gemini API key. The key was stored only in the gitignored `.env` as `GEMINI_API_KEY` (never committed or printed); it lists 65 models including `gemini-4-carbon`.
+- Code: the plan's three edits (new `C2F_SUPER_ENS`, `ask_gemini_once`, `ask_llm_super_ensemble`, `_price_super_line`), default **off**: with `C2F_SUPER_ENS=0` pricing is unchanged (56 tests, eval_gate OK). New tests in `tests/test_super_ens.py`. No change to the running daemon.
+- Dry runs (SUPER_ENS=1, gpt-5.6-luna + gemini-4-carbon, 13-16 s, nothing submitted): game 34 a / b = L1 281 / 322, L2 284 / 313 (t >= 511 / 520; live was 158 / 145), L4 63 / 79, L5 286 / 313 (live 323 was above t); game 33 L1 1,319 / 1,422 (live 1,472 was above t), L3 270 / 294 (live 321, 0 of 11), L4 125 / 125 (live 197, 0 of 11), excluded lines 0 / 0. Direction is better on those two games, but both were picked after seeing the losses.
+- NOT verified: the plan's evaluator table (+1.1k / +8.7k etc.) was not reproduced here; a full replay would need gemini samples for games 2-34 (about 66 calls) and the PR #13 evaluator with the holdout rule, plus the gate (super-ensemble prices are not covered by the gate). Do not enable on the live daemon until it WINS in-sample and on the holdout and the user says yes. Rollback: `C2F_SUPER_ENS=0`.
+- Rule notes: it sends case text and photos to a third-party provider (Google) on the user's key; the plan's b > 0 coverage gate (p_cov >= 0.45) keeps excluded lines at 0 / 0 (p_cov < 0.20) but lets split-vote lines get b > 0 (accepting rival bills), a deliberate risk.
