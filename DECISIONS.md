@@ -1258,4 +1258,4 @@ Use the primary base prompt’s current-invoice median as a candidate for both r
 
 ## Game 39 research decision on hourly services
 
-Keep the specialist rule fixed. Game 39 supplied a separate hypothesis about service-technician hours. Record the model’s implied gross rate per hour and test an invoice-quantity-based insurer limit on a new block before considering a pricing change. [Settlement audit](research/scoped-pricing/README.md#first-game-after-the-rule-was-frozen)
+Record provider response counts for every successful mixed-provider final, including excluded lines. All ten positive lines in game 39 show only the two Luna arms. The previous broad shadow had a negative upper bound in game 38 and a mixed payoff interval in game 39 under different quantiles. Score these contexts separately. Keep the specialist rule fixed. Game 39 supplied a separate hypothesis about service-technician hours. Record the model’s implied gross rate per hour and test an invoice-quantity-based insurer limit on a new block before considering a pricing change. [Settlement audit](research/scoped-pricing/README.md#first-game-after-the-rule-was-frozen)

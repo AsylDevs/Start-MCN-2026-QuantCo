@@ -18,7 +18,7 @@ import calib
 import scoped_pricing as policy
 from payoff_bounds import line_bounds
 
-FIXTURE = bt.ROOT / "research" / "scoped-pricing" / "alpha-through-38.json.gz"
+FIXTURE = bt.ROOT / "research" / "scoped-pricing" / "alpha-through-39.json.gz"
 BASE_PAIR = re.compile(r"\[ens base med ([\d.]+), a/b ([\d.]+)/([\d.]+)\]")
 CASH_ARMS = ("service-base-v1", "base quotes", "pooled type floor", "specialist median")
 

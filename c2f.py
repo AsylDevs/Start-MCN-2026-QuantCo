@@ -920,6 +920,19 @@ def role_quotes(items, subs):
     return result
 
 
+def provider_coverage(items):
+    """Count returned model arms per line, including lines ultimately priced at zero."""
+    counts = dict(lines=len(items), gemini=0, primary=0, both=0)
+    for item in items:
+        arms = item.get("_super", {})
+        gemini = any(arms.get(k) for k in ("g4_i", "g4_b"))
+        primary = any(arms.get(k) for k in ("lu_i", "lu_b"))
+        counts["gemini"] += gemini
+        counts["primary"] += primary
+        counts["both"] += gemini and primary
+    return counts
+
+
 def specialist_base(item, sub):
     """Return the ordinary primary-provider base quote when that model arm actually returned."""
     base = item.get("_super", {}).get("lu_b")
@@ -1019,6 +1032,8 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
                 f"{', RND %s (K_OTHER %.2f, base K %.2f, small-b x%.2f)' % (RND_MODE, K_OTHER, K_OTHER_BASE, RND_SMALL_B_MULT) if RND else ''}"
                 f"{', SUPER_ENS %s (%s)' % (int(SUPER_ENS), GEMINI_MODEL) if SUPER_ENS else ''}"
                 f", calib k_a={CALIB_K[0]:.3f} k_b={CALIB_K[1]:.3f}\n")  # calib.py parses k_a/k_b back: keep the format
+        if subs and "_provider_coverage" in subs[0]:
+            f.write(f"- provider coverage: {json.dumps(subs[0]['_provider_coverage'])}\n")
         if subs and "_draw_digest" in subs[0]:
             f.write(f"- pricing draw: {subs[0]['_draw_digest']}\n")
         if subs and all("_service_shadow_b" in s for s in subs):
@@ -1141,6 +1156,8 @@ def play(game_id, dry=False, start=None):
         # Save model inputs only after the server accepted the final submission.
         if subs:
             try:
+                if SUPER_ENS and not SPLIT:
+                    subs[0]["_provider_coverage"] = provider_coverage(final_inputs)
                 from backtest import archive_draw
                 subs[0]["_draw_digest"] = archive_draw(LOG_DIR / "model-inputs", game_id, final_inputs, sys.modules[__name__])
             except Exception as e:

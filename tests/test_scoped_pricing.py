@@ -45,6 +45,8 @@ def test_normal_runner_records_primary_provider_and_both_shadows_without_changin
                     p90=1.2*m, p_ok=1, covered=True, related=True)
 
     mixed = {**item(210), "_super": {"g4_i": item(210), "lu_i": item(110), "lu_b": item(550)}}
+    failed_gemini = {"index": 2, "_super": {"lu_i": item(110)}}
+    assert c2f.provider_coverage([mixed, failed_gemini]) == dict(lines=2, gemini=1, primary=2, both=1)
     monkeypatch.setattr(c2f, "ask_llm", lambda *args: [mixed])
     plain = c2f.price_items([mixed])
     subs = c2f.analyse(tmp_path)
@@ -74,7 +76,9 @@ def test_all_settled_games_and_chronological_pooled_control():
     games = replay.load_fixture(replay.FIXTURE)
     actual, intervals, _, _, changed = replay.replay_cash(games)
     assert [(g, len(rows)) for g, rows in changed.items() if rows] == [(20, 2), (27, 1), (34, 2)]
-    assert sum(actual.values()) == pytest.approx(15_211.795)
+    assert sum(actual.values()) == pytest.approx(8135.065)
+    assert sum(n for g, n in actual.items() if g <= 38) == pytest.approx(15_211.795)
+    assert len(games[39]) == 15 and not changed[39]
     assert intervals[38]["specialist median"] == [0., 0.]
     assert sum(v["service-base-v1"][0] for v in intervals.values()) == pytest.approx(3672.13)
     assert sum(v["specialist median"][0] for v in intervals.values()) == pytest.approx(17760.07, abs=.006)
@@ -163,6 +167,8 @@ def test_draw_export_verifies_the_accepted_final_digest_and_ignores_overwritten_
 @pytest.mark.parametrize("disk_failure", [False, True])
 def test_play_archives_only_after_final_acceptance_and_still_logs_disk_failure(tmp_path, monkeypatch, disk_failure):
     monkeypatch.setattr(c2f, "GAME_LOG", tmp_path / "games")
+    monkeypatch.setattr(c2f, "SUPER_ENS", True)
+    monkeypatch.setattr(c2f, "SPLIT", False)
     monkeypatch.setattr(c2f, "LOG_DIR", tmp_path / "runs")
     for name in ("load_calib", "get_key", "find_case_zip", "decrypt", "log_run", "append_decisions"):
         monkeypatch.setattr(c2f, name, lambda *a, **kw: None)
@@ -190,6 +196,7 @@ def test_play_archives_only_after_final_acceptance_and_still_logs_disk_failure(t
     log = c2f.GAME_LOG.read_text()
     blocks = dict(bt.final_log_blocks(log))
     assert 9 in blocks and "FAILED" not in log
+    assert log.count("- provider coverage:") == 1
     assert log.count("- pricing draw:") == int(not disk_failure)
     if not disk_failure:
         assert replay.export_draws(log, c2f.LOG_DIR / "model-inputs", 9, 9) == {bt.cache_key(9): draws}

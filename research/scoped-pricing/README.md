@@ -33,7 +33,7 @@ flowchart LR
 
 1. **Identify the work from the invoice.** The existing service parser accepts a single flat-rate assessment or leak-detection package on its contractor invoice. It accounts for separately listed technician time and travel when recognising a package. Mixed repair, rental or equipment invoices fall outside the rule. Both incumbent prices and both base-arm quotes must be positive. [Invoice parser](../../service_shadow.py)
 2. **Price each role using evidence from this case.** For each eligible line, raise each incumbent quote to the greater of its corresponding base-arm quote and the base median, subject to the explicit service ceiling and the global line cap. The median is the existing bias-adjusted gross line total. For a per-event service allowance, reserve the larger price on each separately billed sibling. Ambiguous monetary clauses, missing sibling prices and multiple contractors sharing the same scheduled service suppress the increase. With Gemini–Luna, the source is the named primary base arm `lu_b`. A missing arm leaves the incumbent in place. The live rule reads only the current case. The runner also evaluates the same correction on top of PR #19’s frozen line-type policy. [Specialist rule](../../scoped_pricing.py) · [Runner integration](../../c2f.py)
-3. **Make the next comparison reproducible.** The accepted final submission records the incumbent and both candidate quotes. A digest binds it to the exact aggregated model responses stored on the runner. The cache identifies the provider mode, Gemini model, thinking budget and prompts. Previously Gemini–Luna could replay cached Luna-only estimates. The shared cache now validates provider coverage and writes atomically. Raw model responses stay in the ignored `runs/model-inputs/` directory. [Cache and archive](../../backtest.py)
+3. **Make the next comparison reproducible.** The accepted final submission records the incumbent, both candidate quotes and how many lines got responses from each provider. A digest binds it to the exact aggregated model responses stored on the runner. The cache identifies the provider mode, Gemini model, thinking budget and prompts. Previously Gemini–Luna could replay cached Luna-only estimates. The shared cache now validates provider coverage and writes atomically. Raw model responses stay in the ignored `runs/model-inputs/` directory. [Cache and archive](../../backtest.py)
 4. **Score what the leaderboard pays.** The cash replay uses the official rules and all 11 incoming and 11 outgoing receipts on each line. It computes settlement-compatible changes in both roles while allowing for hidden acceptance limits, censored prices and payment caps. The second replay runs each policy on identical cached estimates under the existing six scoring assumptions. Keeping both reports exposes gains that depend on the simulator. [Payoff bounds](../../payoff_bounds.py) · [Benchmark](../../backtest_scoped.py)
 
 ## What each change bought
@@ -73,7 +73,11 @@ The combined policy scores **1.98×** the incumbent on all games, **1.74–2.23�
 
 Game 39 settled after the 38-game benchmark was frozen. Its 15 lines were painting and building services. The released invoice has **zero eligible specialist packages**, so the candidate’s incremental payoff is exactly **€0**. Alpha lost **€7,076.73**. Including the game gives €208.59 actual versus €663.98–€903.77 counterfactual per game across 39 games. The wider multiple comes entirely from the lower baseline. The frozen comparison above is the appropriate measure for this decision. [Alpha’s game 39 receipts](https://c2f.public.quantco.cloud/leaderboard/api/transactions?game_id=39&team=alpha)
 
-The two nine-hour service-technician lines explain **€6,019.89** of that loss. Alpha wrongfully rejected eight fair bills on each, paying **€3,994.23** in rejection surcharges across the two lines. An invoice-quantity check for hourly services is the next algorithm to test. Record hours, implied gross hourly rate and the candidate insurer limit before seeing outcomes. Evaluate it separately on earlier and future hourly invoices, including games where alpha accepted an inflated bill. The specialist rule and its 38-game fixture were frozen before this result.
+The two nine-hour service-technician lines explain **€6,019.89** of that loss. The final model calculations reduced the two nine-hour lines to three hours and two hours. The logged insurer limits were €344.62 and €179.39. Alpha wrongfully rejected eight fair bills on each, paying **€3,994.23** in rejection surcharges across the two lines. An invoice-quantity check for hourly services is the next algorithm to test. Record hours, implied gross hourly rate and the candidate insurer limit before seeing outcomes. Evaluate it separately on earlier and future hourly invoices, including games where alpha accepted an inflated bill. The specialist rule and its 38-game fixture were frozen before this result.
+
+All ten positive final quotes in game 39 list Luna’s itemised and base arms only. Gemini was enabled. The five excluded rows omit arm names in the old log, and the cause of the missing responses is unknown. The new runner writes line counts for Gemini, the primary provider and both together, including excluded lines. Track those counts and final-submit latency alongside payoff. [Accepted game 39 submission](../../GAME_LOG.md#game-39---2026-11-21-212722-utc)
+
+The live super-ensemble quantiles also changed between games 38 and 39. Scored separately against each successful submission, the previously recorded broad shadow would have lost €625.44–€6,474.88 in game 38. In game 39 its payoff change ranges from −€3,509.18 to +€258.14. That deployed shadow used the first available model arm as both inputs to its fitted rule. This PR reads the named primary itemised and base estimates separately. The historical logs lack those full estimates, so the corrected broad policy still needs a prospective test. Reproduce the two intervals with `backtest_role_shadow.py --from-game 38 --through 38` and the corresponding single-game command for 39.
 
 ## Decision for the next games
 
@@ -83,10 +87,11 @@ Advance the narrow policy if the fresh lower-bound gain stays positive without i
 
 ## Reproduce
 
-The frozen check includes every game through 38. It uses the committed alpha-only receipt snapshot and Luna cache and makes no network or model calls. The JSON output includes per-game intervals, all scenario scores and the full/later summaries.
+The first check reproduces the decision on games 1–38. The second includes game 39. Both run offline with the committed alpha-only receipt snapshot and Luna cache. The JSON output includes per-game intervals, all scenario scores and the full/later summaries.
 
 ```sh
-python3 backtest_scoped.py score --check --output /tmp/specialist-payoff.json
+python3 backtest_scoped.py score --through 38 --check --output /tmp/specialist-payoff.json
+python3 backtest_scoped.py score --check --output /tmp/specialist-through-39.json
 python3 -m pytest -q tests
 python3 bench/eval_gate.py
 ```
