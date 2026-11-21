@@ -436,3 +436,10 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
   - Line 2 (moisture measurement and drying): a=605.20 <= t, 10 of 11 rejected, income 9,683 (best line). t in [605, 680) (chineseModels 680 > t).
   - Line 3 (framed print): 0/0 correct, t=0 (all other bills rejected).
   - Both covered lines got median 735 in the final 3-sample run (phase-1 single sample had 735 and 630); line 1 should have been well below line 2 on this evidence, so the sample median is noisy between sibling lines.
+
+## Games 12, 11, 10 (dry runs, PR #4 `C2F_RND=1`, scratch worktree) - 2026-11-21 ~15:33 UTC
+- Not submitted; run in a throwaway worktree of `rnd-pricing-crazy` (its own log was discarded), model `gpt-5.6-luna`. Compared with the true-t bounds from the leaderboard (out of sample: the PR's backtest only covers games 1-9).
+- Game 12: line 1 a=492.56 (live 629.46 > t; t in [423,514), so likely a hit), line 2 a=382.14 (live 605.20 earned 9,683; t in [605,680), so far too low), line 3 0/0.
+- Game 11: line 5 a=198.75 vs live 203.94, same as live.
+- Game 10: line 1 a=510.59 vs live 495.21; t in [157,218), so still a 2.5x overshoot, no improvement.
+- Verdict: mixed, not clearly better out of sample; ~2x LLM calls; PR is CONFLICTING with main. Not adopted for game 13.
