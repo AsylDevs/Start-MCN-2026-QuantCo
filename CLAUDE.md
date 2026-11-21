@@ -15,3 +15,8 @@ Every case decryption key we obtain (any game, including 0) MUST be stored in `K
 
 ## HARD RULE: log every decision
 Every decision taken for a game (settings, pricing choices per line, manual overrides, resubmits, model/parameter/code changes and why) MUST be recorded in `DECISIONS.md` under that game. `c2f.py` writes the automatic part (`append_decisions`); add manual decisions by hand right when you take them. Commit it with the code. Never delete entries.
+
+## ROUTINE (user-mandated)
+1. THE DAEMON MUST ALWAYS BE RUNNING; never miss a game. `watchdog.sh` respawns `c2f.py run` within 2s (check `pgrep -f watchdog.sh` and `pgrep -f "c2f.py run"` at the start of every turn; restart both if missing). Never stop the daemon inside a game window (start-3s .. start+70s). Deploy only via `switch.py`.
+2. Every change: run `.venv/bin/python backtest.py` (isolated replay on every unlocked case vs server truth, LLM cached in backtest/). Give the user a TLDR only (verdict: worth switching or not). On "yes": `.venv/bin/python switch.py`, confirm the daemon is up.
+3. After every game: `calibrate.py`, log result in GAME_LOG.md/DECISIONS.md, refresh backtest data, then run the deep-research skill on how to optimise further; TLDR to the user.
