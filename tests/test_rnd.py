@@ -68,3 +68,33 @@ def test_calc_goes_into_reason_without_pipes():
     out = m.aggregate([[{"index": 1, "covered": True, "related": True, "p_ok": 1, "median": 50, "p10": 40,
                          "p90": 60, "reason": "r", "calc": "1 h x 60 | +10 mat x1.19"}]])
     assert "calc: 1 h x 60 / +10" in out[0]["reason"]
+
+
+def test_ensemble_is_rnd_default_and_itemise_mode_turns_it_off():
+    assert load(C2F_RND="1").ENSEMBLE and not load(C2F_RND="1", C2F_RND_MODE="itemise").ENSEMBLE
+    assert not load(C2F_RND="0").ENSEMBLE and load(C2F_RND="0").ENSEMBLE_SIG == ""
+
+
+def test_ensemble_price_is_geomean_of_both_pipelines():
+    m = load(C2F_RND="1")
+    it_item = item(300, 400, 550, description="Repair of door frame")
+    base_item = {**item(300, 400, 550, description="Repair of door frame"), "_src": "base"}
+    a1, b1 = (lambda s: (s["charge_price"], s["acceptance_limit"]))(m._price_line(it_item, 1))
+    a2, b2 = (lambda s: (s["charge_price"], s["acceptance_limit"]))(m._price_line(base_item, 1))
+    assert a2 < a1  # base pipeline keeps the 0.7 multiplier on non-device lines
+    s = m.price_items(m.merge_ensemble([it_item], [base_item]))[0]
+    assert abs(s["charge_price"] - (a1 * a2) ** 0.5) < 0.02 and abs(s["acceptance_limit"] - (b1 * b2) ** 0.5) < 0.02
+    assert s["charge_price"] <= s["acceptance_limit"]
+
+
+def test_ensemble_zero_if_either_pipeline_excludes():
+    m = load(C2F_RND="1")
+    s = m.price_items(m.merge_ensemble([item(300, 400, 550)], [item(0, 0, 0, covered=False, p_ok=0.0)]))[0]
+    assert s["charge_price"] == 0 and s["acceptance_limit"] == 0
+
+
+def test_ensemble_falls_back_to_base_when_itemise_failed():
+    m = load(C2F_RND="1")
+    items = m.merge_ensemble([], [item(300, 400, 550, description="Repair")])
+    assert items[0]["_src"] == "base" and "_base" not in items[0]
+    assert m.price_items(items)[0]["charge_price"] > 0
