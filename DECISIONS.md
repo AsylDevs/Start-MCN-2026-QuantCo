@@ -708,3 +708,56 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Manual decision - model claude-opus-5-5 -> gpt-5.6-luna (user's call) - 2026-11-21 17:26 UTC
 - User asked to use luna before game 21 (17:26:40). Daemon restarted 17:26:08 UTC on `gpt-5.6-luna`; K_OTHER_BASE returns to 0.7 automatically, B_Q_LARGE 0.50, A_Q 0.30, B_Q 0.40, RND on. This goes against the backtest_ev result (Opus +50.6k vs luna +38.3k on games 1-20), so game 21 is a live check of luna; revert with `OPENAI_MODEL=claude-opus-5-5`.
+
+## Game 21 - auto decisions 17:26:57 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: phase-1 fast submit (1 sample)
+- line 1 (Leak detection call-out): priced a=68.80 b=74.80; model median 83.3, p_ok 0.9
+- line 2 (Electro-acoustic pinpointing of the leak bene): priced a=167.43 b=205.10; model median 210.0, p_ok 0.95
+- line 3 (Moisture measurement of the kitchen floor and): priced a=118.19 b=149.81; model median 154.0, p_ok 0.95
+- line 4 (Service technician hours, 14 hours): priced a=503.23 b=631.98; model median 665.0, p_ok 0.65
+- line 5 (Vehicle costs): priced a=11.28 b=22.08; model median 52.5, p_ok 0.65
+- line 6 (Freeing the affected pipe run beneath the kit): priced a=185.89 b=238.05; model median 244.99999999999997, p_ok 0.95
+- line 7 (Removal and disposal of damaged insulation, 2): priced a=35.49 b=42.11; model median 52.5, p_ok 0.9
+- line 8 (Repair of confirmed leak and replacement copp): priced a=284.85 b=359.99; model median 364.0, p_ok 0.98
+- line 9 (Room drying line item for the roof space (Dac): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 10 (Condensation dryer (kitchen)): priced a=63.46 b=73.80; model median 87.5, p_ok 0.95
+- line 11 (Room drying of the kitchen floor and wall bas): priced a=280.50 b=372.51; model median 385.0, p_ok 0.95
+- line 12 (Transition pieces and standard insulation for): priced a=46.29 b=55.45; model median 70.0, p_ok 0.9
+- line 13 (Final site cleaning of the covered work area): priced a=47.77 b=56.44; model median 70.0, p_ok 0.85
+- line 14 (Vehicle costs): priced a=11.28 b=22.08; model median 52.5, p_ok 0.65
+- line 15 (Removal of the water-damaged wooden kitchen t): priced a=37.96 b=44.20; model median 52.5, p_ok 0.95
+- line 16 (Transport and disposal of the damaged table, ): priced a=58.65 b=68.61; model median 84.0, p_ok 0.9
+- line 17 (Supply of replacement kitchen table, comparab): priced a=318.16 b=364.18; model median 366.52, p_ok 0.98
+- line 18 (Delivery of the replacement table): priced a=33.93 b=39.84; model median 49.0, p_ok 0.9
+- line 19 (Assembly and cleaning of the installation are): priced a=37.03 b=44.36; model median 56.0, p_ok 0.8
+- line 20 (Vehicle costs): priced a=11.28 b=22.08; model median 52.5, p_ok 0.6
+- line 21 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 22 (Inspection of further furniture items stored ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 21 - auto decisions 17:27:03 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: submitted 22 lines
+- line 1 (Leak detection call-out): priced a=53.69 b=69.80; model median 47.6, p_ok 0.9533333333333334
+- line 2 (Electro-acoustic pinpointing of the leak bene): priced a=141.83 b=162.55; model median 138.0, p_ok 0.9766666666666667
+- line 3 (Moisture measurement of the kitchen floor and): priced a=98.00 b=127.40; model median 95.2, p_ok 0.9666666666666667
+- line 4 (Service technician hours): priced a=679.74 b=818.80; model median 1082.3, p_ok 0.94
+- line 5 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.42
+- line 6 (Freeing the affected pipe run beneath the kit): priced a=159.09 b=190.82; model median 166.6, p_ok 0.9733333333333333
+- line 7 (Removal and disposal of damaged insulation): priced a=38.16 b=49.61; model median 42.8, p_ok 0.95
+- line 8 (Repair of the confirmed leak and replacement ): priced a=257.11 b=306.81; model median 261.8, p_ok 0.9833333333333333
+- line 9 (Room drying line item for the roof space (Dac): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0033333333333333335
+- line 10 (Condensation dryer (kitchen)): priced a=66.49 b=86.44; model median 89.25, p_ok 0.94
+- line 11 (Room drying of the kitchen floor and wall bas): priced a=337.37 b=416.65; model median 464.1, p_ok 0.9666666666666667
+- line 12 (Transition pieces and standard insulation for): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.3233333333333333
+- line 13 (Final site cleaning of the covered work area): priced a=53.04 b=68.95; model median 77.4, p_ok 0.8966666666666667
+- line 14 (Vehicle costs): priced a=36.17 b=47.02; model median 47.6, p_ok 0.5733333333333334
+- line 15 (Removal of the water-damaged wooden kitchen t): priced a=44.03 b=57.24; model median 53.6, p_ok 0.9666666666666667
+- line 16 (Transport and disposal of the damaged table): priced a=60.79 b=79.03; model median 71.4, p_ok 0.9233333333333333
+- line 17 (Supply of replacement kitchen table, comparab): priced a=381.63 b=436.22; model median 523.6, p_ok 0.9866666666666667
+- line 18 (Delivery of the replacement table): priced a=41.17 b=53.52; model median 47.6, p_ok 0.9366666666666666
+- line 19 (Assembly and cleaning of the installation are): priced a=50.08 b=65.10; model median 83.3, p_ok 0.8966666666666667
+- line 20 (Vehicle costs): priced a=36.17 b=47.02; model median 47.6, p_ok 0.5533333333333333
+- line 21 (Vehicle costs – return visit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.08666666666666667
+- line 22 (Inspection of further furniture items stored ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.013333333333333334
+
+## Note - game 21 and handover to the VM - 2026-11-21 17:32 UTC
+- Game 21 on luna: +185. No settings changed after the game. Main is being updated from navneet-pipeline so the VM runner can pull it; the local daemon stays on until the VM runner is confirmed (one runner at a time, see deploy/README.md).
