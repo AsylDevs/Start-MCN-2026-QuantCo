@@ -217,3 +217,10 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Manual decision - merge origin/main into navneet-pipeline - 2026-11-21
 - Merged origin/main (GCP VM hosting, deploy/) into navneet-pipeline; only conflict was README.md (kept both the split-pricing and Hosting sections).
 - `tests/test_split.py::test_b_default_not_below_median_minus_sigma` still asserted the old B_Q=0.5 default; updated to the current defaults (B_Q 0.40, K_OTHER 0.7). No pricing code changed.
+
+## Own-data backtests of b and a scaling - 2026-11-21 ~15:15 UTC (Asyl's session)
+- Added `backtest_b.py` and `backtest_a.py`: both use ONLY alpha's own transactions (via calibrate.py helpers). No config change.
+- b x k (games 1-10): a blanket stricter limit does not pay. k=0.9: saves 1,873 of known inflated bills but costs 3,141 extra on known fair bills (net -1.2k); k=0.7: net -6.1k .. +4.6k depending on unresolved bills. Do not add a global b shrink.
+- a x k (games 1-10): actual income 58.1k; k=0.8 gives 38.9k .. 99.7k. Own data cannot settle it because we do not see how reviewers who rejected us would treat a lower bill.
+- Games 8-10: we paid 0 penalties (we never rejected a fair bill) but our bills were rejected at 0 in 37/77, 11/77 and 9/22 cases. The loss is the estimate itself (median above t), not the a/b quantiles. Best lever: better medians (model, effort, per-trade bias), tested with backtest.py on the LLM cache.
+- Game 10 (net -764) is not in GAME_LOG.md on navneet-pipeline yet: check the VM pushes its logs.
