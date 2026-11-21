@@ -219,3 +219,20 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 1 | 150.31 | 168.79 | 192.0 | 0.9566666666666667 | Recover stolen bicycle from secured location, including lock | Necessary recovery and locksmith work are covered; allocated rateably within the EUR 500 mobility-equipment sub-limit. [n=3, medians=[190.0, 192.0, 205.0]] |
 | 2 | 182.51 | 207.55 | 240.0 | 0.9266666666666667 | Repair theft damage to bicycle (frame and brakes) (2 pcs) | Frame and brake damage is plausibly theft-related; standard repair costs are covered, subject to the shared EUR 500 limit. [n=3, medians=[230.0, 240.0, 245.0]] |
 | 3 | 45.40 | 53.76 | 65.0 | 0.7933333333333333 | Labour and sundries (flat rate) | Necessary ancillary labour and consumables are covered when supporting covered recovery or repair, allocated within the shared limit. [n=3, medians=[65.0, 65.0, 68.0]] |
+
+## Game 5 - 2026-11-21 13:53:34 UTC
+- status: **PHASE-1 fast submit 1 lines (1 sample; overwritten by final)**, elapsed 13.6s, model `gpt-5.6-luna`, A=q0.20, B_Q=0.33
+- lines: 1, sum a = 950.21, sum b = 1062.13
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 950.21 | 1062.13 | 1200.0 | 0.97 | Laptop damage payment — cracked screen and lower-right-corne | Sudden external impact during evasive turn is covered; repair capped at equivalent new Mac price of €1,400. |
+
+## Game 5 - 2026-11-21 13:53:37 UTC
+- status: **submitted 1 lines**, elapsed 16.6s, model `gpt-5.6-luna`, A=q0.20, B_Q=0.33
+- lines: 1, sum a = 891.91, sum b = 1025.41
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 891.91 | 1025.41 | 1200.0 | 0.9066666666666666 | Laptop damage payment — cracked screen and lower-right-corne | Sudden external impact during evasive turn is covered; repair capped at equivalent new Mac price of €1,400. [n=3, medians=[1200.0, 1200.0, 1250.0]] |
+- **Result (game 5, 13:5x UTC):** net +5,937 (overall 2nd, 21,540 vs 404 at 22,140, gap 600). Single laptop line, a=891.91 <= t (a rival's fair bill of 1,166 proves t >= 1,166; our median 1,200), so a was about 25% under t. Two-phase submit worked (phase-1 13:53:34, final 13:53:37, 16.6s total).

@@ -85,3 +85,11 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - Prompt: ancillary lines (labour, sundries, call-out, vehicle, diagnostics) priced as 15-40% of covered main work. Why: game 4 L3 median 50 vs t >= 129 (about 224 penalty), game 3 L6 similar. Dry run game 4 after change: L3 median 65 (still low, was 50).
 - `C2F_A_Q` default 0.30 -> 0.20 (charge price). Why: 4 of 10 priced lines overshot t (G1L1, G3L5, G3L6, G4L1), and an overshoot loses the whole line while an undershoot loses about 10-15%. b unchanged (q0.33). Small sample, revisit with calibration data. Daemon restarted 13:46.
 - 13:48 added `calibrate.py` (writes CALIBRATION.md from alpha's own transactions: bounds on t vs our median, overshoot rate, log-error rms/mean). Run after each game. Current: 10 priced lines, 40% overshoot, mean log-error +0.05, rms 0.40 (n=7, biased upward since only bound-crossing lines count). No parameter change yet; sigma floor 0.25 may be low, revisit at n >= 10.
+
+## Game 5 - auto decisions 13:53:34 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.20, b=q0.33, outcome: phase-1 fast submit (1 sample)
+- line 1 (Laptop damage payment — cracked screen and lo): priced a=950.21 b=1062.13; model median 1200.0, p_ok 0.97
+
+## Game 5 - auto decisions 13:53:37 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.20, b=q0.33, outcome: submitted 1 lines
+- line 1 (Laptop damage payment — cracked screen and lo): priced a=891.91 b=1025.41; model median 1200.0, p_ok 0.9066666666666666
