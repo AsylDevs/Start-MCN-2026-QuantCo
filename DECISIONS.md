@@ -104,3 +104,6 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Game 6 analysis - 2026-11-21 14:09 UTC
 - No config change. Backtest (6 games, 12 lines): A_Q 0.30 +1,361, A_Q 0.40 +2,788, B_Q 0.40 +715, A_Q 0.30 + B_Q 0.40 +2,076 (mid proxy EUR vs deployed; low-end only +480), but 2 more overshoots on lines with known overshoot. Under the 5% switching bar; the replay cannot see overshoots on lines where we never overshot, so it favours higher a. Pending user decision.
+
+## Manual decision - switch to A_Q 0.30 / B_Q 0.40 - 2026-11-21 14:11 UTC
+- User approved. `C2F_A_Q` 0.20 -> 0.30, `C2F_B_Q` 0.333 -> 0.40. Why: games 2, 5, 6 laptop lines had t >= about the median, a was at 0.61-0.76x t, and b wrongly rejected fair bills (penalties 2,764 over 6 games). Backtest (6 games, 12 lines): +2,076 mid / +480 low proxy EUR, 2 more overshoots on known-overshoot lines. Marginal and unproven; revisit at 20+ priced lines. Deployed via switch.py.
