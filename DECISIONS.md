@@ -1069,3 +1069,6 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - K_INSPECT: line 4 "Diagnostic inspection of both devices" had samples 140-164; K_INSPECT 1.5 raised the median to 225 and nobody accepted. Out of sample since deploy: 0 hits, 3 misses (game 25 L6, game 32 L6 thermal camera, game 33 L4). The in-sample holdout gain came from games 12/20/21 picked after the fact.
 - A_Q: the falling-acceptance robustness check (k >= 1) and eval_gate had already failed 0.40; game 33 is the overshoot case they warned about.
 - Revert of the revert: C2F_A_Q=0.40 / C2F_K_INSPECT=1.5 env.
+
+## main brought in line with the revert - 2026-11-21 20:12 UTC
+- main fast-forwarded to navneet-pipeline 924fbcd (A_Q 0.30, K_INSPECT 1.0, K_OTHER_BASE 0.85, gpt-5.6-luna, plus the refreshed backtest baseline from switch.py), so a teammate or a restarted VM does not pick up the reverted A_Q 0.40 / K_INSPECT 1.5 defaults. The VM is stopped; the laptop daemon (pid 78493, since 20:11:13 UTC) is the only runner.
