@@ -1,0 +1,6 @@
+requests
+openai
+pypdf
+pyzipper
+pillow
+pytest
