@@ -630,7 +630,7 @@ def ask_gemini_once(case, temperature=0.0, prompt=None):
     """Call Gemini if GEMINI_API_KEY is present; otherwise fall back to SECONDARY_MODEL (gpt-6.2-sol) on OpenAI."""
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
-        return ask_llm_once(case, temperature, prompt or SUPER_PROMPT, model=SECONDARY_MODEL, timeout=min(LLM_TIMEOUT, 38))
+        return ask_llm_once(case, temperature, prompt or SUPER_PROMPT, model=SECONDARY_MODEL, timeout=min(LLM_TIMEOUT, 44))
     text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
             f"## INVOICE (prices removed)\n{case['invoice']}")
     parts = [{"text": text}]
@@ -843,23 +843,29 @@ def _price_super_line(it, idx):
     max_hours_med = max(((_num(x.get("median"), 0.0) or 0.0) * km for x, _, km in arms
                          if bool(x.get("covered", True)) and bool(x.get("related", True))), default=0.0)
     has_sublimit = any(_SUPER_SUBLIMIT.search(str(x.get("reason", "")) + " " + str(x.get("calc", ""))) for x, _, _ in arms)
-    cov_w, med_logs, p10_logs, p90_logs, med_w = 0.0, [], [], [], []
+    cov_w, ok_rows, cond_rows = 0.0, [], []
     for x, w, km in arms:
         ok = bool(x.get("covered", True)) and bool(x.get("related", True))
         pok = min(max(_num(x.get("p_ok"), 1.0 if ok else 0.0) or 0.0, 0.0), 1.0)
         cov_w += w * (max(pok, 0.90) if ok else min(pok, 0.08))
         med = (_num(x.get("median"), 0.0) or 0.0) * km
         labor_outlier = is_hours and max_hours_med > 0 and med < 0.60 * max_hours_med
-        if med > 0 and (ok or SUPER_COND_A) and not labor_outlier:
+        if med > 0 and not labor_outlier:
             p10 = (_num(x.get("p10"), med * 0.75) or med * 0.75) * km
             p90 = (_num(x.get("p90"), med * 1.35) or med * 1.35) * km
-            med_logs.append(math.log(med)); p10_logs.append(math.log(max(p10, med * 0.2)))
-            p90_logs.append(math.log(max(p90, med * 1.02))); med_w.append(w)
+            row = (w, math.log(med), math.log(max(p10, med * 0.2)), math.log(max(p90, med * 1.02)))
+            if ok:
+                ok_rows.append(row)
+            if ok or SUPER_COND_A:
+                cond_rows.append(row)
     p_cov = cov_w / total_w if total_w else 0.0
-    if not med_w or (p_cov < 0.20 and (not SUPER_COND_A or _SUPER_ADMIN.search(desc))):
+    chosen = ok_rows if (ok_rows and p_cov >= SUPER_COV_B) else (cond_rows if SUPER_COND_A else ok_rows)
+    if not chosen or (p_cov < 0.20 and (not SUPER_COND_A or _SUPER_ADMIN.search(desc))):
         return {"index": idx, "charge_price": 0.0, "acceptance_limit": 0.0,
                 "_note": f"{it.get('reason', '')} [super p_cov={p_cov:.2f} -> 0]",
                 "_desc": desc, "_med": 0.0, "_p_ok": round(p_cov, 3)}
+    med_w = [r[0] for r in chosen]
+    med_logs, p10_logs, p90_logs = [r[1] for r in chosen], [r[2] for r in chosen], [r[3] for r in chosen]
     sw = sum(med_w)
     mu = sum(w * v for w, v in zip(med_w, med_logs)) / sw
     sig_in = (sum(w * v for w, v in zip(med_w, p90_logs)) / sw -
@@ -876,6 +882,8 @@ def _price_super_line(it, idx):
         bq = SUPER_B_Q_LARGE if med >= LARGE_EUR else SUPER_B_Q
         caution_b = 1.0 if p_cov >= 0.70 else 0.90
         b = med * math.exp(sigma * N.inv_cdf(bq)) * caution_b
+        if p_cov >= 0.70 and not has_sublimit:
+            b = max(b, 1.18 * min(a, b))
         if med < RND_SMALL_EUR and not has_sublimit:
             b = max(b, 1.25 * min(a, b))
     else:

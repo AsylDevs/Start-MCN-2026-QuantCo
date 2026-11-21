@@ -71,3 +71,12 @@ def test_enable_live_v2_and_sol_fallback_without_gemini_key(monkeypatch):
     }}
     priced = m.price_items([excl])[0]
     assert priced["charge_price"] > 0 and priced["acceptance_limit"] == 0
+    # Covered line ignores an ok=False arm's bogus median when ok_rows exist, and enforces b >= 1.18 * a:
+    cov_line = {"index": 2, "description": "Wall tiling reinstatement", "_super": {
+        "g4_i": arm(500, True, 0.98, "Wall tiling reinstatement"),
+        "g4_b": arm(500, True, 0.98, "Wall tiling reinstatement"),
+        "lu_i": arm(500, True, 0.98, "Wall tiling reinstatement"),
+        "lu_b": arm(5, False, 0.01, "Wall tiling reinstatement"),
+    }}
+    cp = m.price_items([cov_line])[0]
+    assert cp["charge_price"] > 400 and cp["acceptance_limit"] >= round(1.18 * cp["charge_price"], 2) - 0.02
