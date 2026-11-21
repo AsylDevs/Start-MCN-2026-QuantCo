@@ -1008,3 +1008,64 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 - **Result (game 26, run by the VM; alpha-only from our own rows):** net -646 (leaderboard). 5th overall, 15,050 (FDN 16,297, 404 108,863). Income 948, paid 1,594. Only three lines carried money (lines 9-11); the others were zero.
   - Line 10: a about 34 accepted by 10 of 11; we rejected 9 of 11 incoming bills of 43-99 (all fair) and paid 1,099. Almost the same numbers as game 23 line 10 (a about 29, bills 43-100, paid 1,088): the same line shape came back with t >= 99 again, so a past-lines memory of our own bounds would have fixed this one. Line 9: a about 44, paid 248; line 11: a about 50, paid 246.
   - VM settings line (base K 0.85, k_a=1.000) not visible from this repo; first game after main 0a168de was pushed at 18:23, so the VM should have been on it.
+
+
+## Game 22 - 2026-11-21 17:40:07 UTC
+- status: **PHASE-1 fast submit 2 lines (1 sample; overwritten by final)**, elapsed 6.9s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 2, sum a = 544.55, sum b = 642.82
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 86.31 | 97.34 | 110.0 | 0.98 | Diagnostic inspection of the cracked laptop | Necessary examination after insured impact damage; reimbursable under 5.2.3, subject to EUR 250 per-event cap. |
+| 2 | 458.24 | 545.48 | 550.0 | 0.98 | Laptop screen and lower-right corner repair | Swerve caused covered external impact; 84% battery health exceeds the 80% cutoff. Allow standard-grade screen and corner repair only. |
+
+## Game 22 - 2026-11-21 17:40:10 UTC
+- status: **submitted 2 lines**, elapsed 9.1s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 2, sum a = 665.87, sum b = 773.44
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 72.36 | 94.07 | 80.0 | 0.9733333333333333 | Diagnostic inspection of the cracked laptop | Covered examination after a proven insured impact; battery capacity is above the 80% threshold. [n=3, medians=[77.0, 80.0, 89.0]] calc: 1 diagnostic examination x €65 net; €65 x 1.19 = €77 gross (within €250 event cap) [ens base med 89.25, a/b 76.58/82.63] |
+| 2 | 593.51 | 679.37 | 850.0 | 0.9733333333333333 | Laptop screen and lower-right corner repair | Both cracked screen and dented corner match the covered impact; repair limited to affected parts and pre-loss grade. [n=3, medians=[549.0, 850.0, 960.0]] calc: Display and corner-housing parts €550 + 2.5 h skilled labour x €65 = €712.50 net; x 1.19 = €848 gross [ens base med 550.0, a/b 479.13/547.68] |
+
+## Game 23 - 2026-11-21 17:53:31 UTC
+- status: **PHASE-1 fast submit 13 lines (1 sample; overwritten by final)**, elapsed 11.1s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 13, sum a = 161.77, sum b = 177.69
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Bicycle frame replacement | Road bike is excluded movable transport; replacement relates to the reported theft damage. |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Bicycle brake replacement | Bike brakes are excluded movable-property parts, despite reported brake damage. |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Shipping | Shipping is for the excluded bicycle and is expressly non-indemnifiable. |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | This attendance belongs to the bicycle trade, whose work concerns excluded property. |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | Assembly costs | Assembly is directed at the excluded bicycle, not insured building property. |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Miscellaneous items | Sundries belong to repair of the excluded bicycle. |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Apprentice hours | Labour is for the excluded bicycle repair. |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Skilled worker hours | Labour is for the excluded bicycle repair. |
+| 9 | 29.49 | 31.96 | 35.0 | 0.95 | Vehicle costs | One locksmith attendance to secure the damaged door is covered; allow customary local travel. |
+| 10 | 28.22 | 32.32 | 38.5 | 0.9 | Assembly costs | Fitting the replacement door lock is covered repair work; amount should reflect ordinary installation, not an upgrade. |
+| 11 | 9.63 | 11.34 | 14.0 | 0.9 | Miscellaneous items | Reasonable small fixings for fitting the door lock are covered; exclude unrelated supplies. |
+| 12 | 34.69 | 37.71 | 42.0 | 0.9 | Apprentice hours | One apprentice hour supporting the covered lock repair is indemnifiable at customary trade rates. |
+| 13 | 59.74 | 64.36 | 70.0 | 0.95 | Skilled worker hours | One skilled hour to replace and secure the damaged door lock is covered at customary rates. |
+
+## Game 23 - 2026-11-21 17:53:33 UTC
+- status: **submitted 13 lines**, elapsed 13.3s, model `gpt-6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.70, small-b x1.30)
+- lines: 13, sum a = 162.21, sum b = 210.87
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | 0.00 | 0 | 0.0 | Bicycle frame replacement | Bike damage is related to the event but the bicycle is excluded property. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: bicycle is a means of transport excluded under 4.3(b). [ens base med 0.0, a/b 0.0/0.0] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Bicycle brake replacement | Brake damage is related but belongs to the excluded bicycle. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: bicycle is a means of transport excluded under 4.3(b). [ens base med 0.0, a/b 0.0/0.0] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Shipping | Shipping relates to the repair but is directed at excluded property. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: shipping serves transport of the excluded bicycle. [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | The attendance charge is for work on the excluded bicycle. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: attendance belongs to the bicycle repair invoice. [ens base med 0.0, a/b 0.0/0.0] |
+| 5 | 0.00 | 0.00 | 0 | 0.0 | Assembly costs | Assembly is directed at excluded property. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: assembly serves the excluded bicycle repair. [ens base med 0.0, a/b 0.0/0.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Miscellaneous items | Sundries belong to the excluded bicycle work. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: sundries serve the excluded bicycle repair. [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 0.00 | 0.00 | 0 | 0.0 | Apprentice hours | Labour on the excluded bicycle is not indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: labour serves the excluded bicycle repair. [ens base med 0.0, a/b 0.0/0.0] |
+| 8 | 0.00 | 0.00 | 0 | 0.0 | Skilled worker hours | Labour on the excluded bicycle is not indemnifiable. [n=3, medians=[0.0, 0.0, 0.0]] calc: Not priced: labour serves the excluded bicycle repair. [ens base med 0.0, a/b 0.0/0.0] |
+| 9 | 34.35 | 44.66 | 47.6 | 0.9433333333333334 | Vehicle costs | One attendance is allowable for indemnifiable building work. [n=3, medians=[47.6, 47.6, 48.0]] calc: One locksmith attendance: €40 net × 1.19 = €47.60 gross. [ens base med 35.0, a/b 29.16/31.7] |
+| 10 | 28.71 | 37.32 | 36.0 | 0.85 | Assembly costs | Fitting the replacement door lock restores security after forced entry. [n=3, medians=[29.75, 36.0, 38.68]] calc: Lock fitting operation, separate from stated hours: €25 net × 1.19 = €29.75 gross. [ens base med 38.5, a/b 28.22/32.32] |
+| 11 | 9.00 | 11.70 | 17.85 | 0.8166666666666667 | Miscellaneous items | Reasonable small materials support the covered lock installation. [n=3, medians=[11.9, 17.85, 21.0]] calc: Lock-installation sundries: €15 net × 1.19 = €17.85 gross. [ens base med 10.5, a/b 6.15/7.77] |
+| 12 | 35.88 | 46.64 | 53.55 | 0.9333333333333333 | Apprentice hours | Apprentice labour on the affected door lock is indemnifiable. [n=3, medians=[47.6, 53.55, 57.0]] calc: 1 apprentice hour × €40 net × 1.19 = €47.60 gross. [ens base med 35.0, a/b 28.46/31.15] |
+| 13 | 54.27 | 70.55 | 77.35 | 0.96 | Skilled worker hours | Skilled labour to replace and secure the damaged lock is reasonable. [n=3, medians=[77.35, 77.35, 80.0]] calc: 1 skilled hour × €65 net × 1.19 = €77.35 gross. [ens base med 52.5, a/b 44.35/47.91] |
+- **Result (game 22, run by the VM; alpha-only from our own rows, the VM's own log is not in this repo):** net -1,244 (leaderboard), 2 lines. 5th overall, 16,385. Line 1: our a about 72 was above t (accepted by 1 of 11, income 72) while we paid 523 on 11 rival bills of 26-68 that we accepted. Line 2: a about 594 was at or below t (3 of 11 accepted, 8 rejected at 1.5x, income 1,781) but we paid 2,574 on rival bills of 313-560, rejecting 3 of 11 of them. Total income 1,853, paid 3,097.
+- note: entries for games 22 and 23 were written by the VM runner (gpt-6-luna) and copied here from /opt/c2f/GAME_LOG.md; main had none.
