@@ -34,3 +34,6 @@ Unverified against real thresholds; calibrate on the leaderboard.
 
 ## Teammates: extract the newest case
 `KEYS.md` holds every case key we've fetched. After `git pull` and putting the zips in `cases/` (see [cases/README.md](cases/README.md)), run `./extract_latest.py` (or `./extract_latest.py N`). Needs `7z`. Output goes to `cases/extracted/`.
+
+## Hosting
+The runner runs on a Google Cloud VM. Setup, runbook, secrets handling and gotchas: [deploy/README.md](deploy/README.md).

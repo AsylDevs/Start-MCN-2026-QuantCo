@@ -1,0 +1,19 @@
+[Unit]
+Description=Claim to Fame runner (c2f.py daemon)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=c2f
+WorkingDirectory=/opt/c2f
+# Secrets live ONLY in this root-owned file on the VM, never in git: TEAM_API_KEY=..., OPENAI_KEY=...
+EnvironmentFile=/etc/c2f/c2f.env
+Environment=C2F_CASES_DIR=/opt/c2f/cases
+ExecStart=/opt/c2f/.venv/bin/python -u c2f.py run
+Restart=always
+RestartSec=3
+StandardOutput=append:/var/log/c2f/daemon.log
+StandardError=append:/var/log/c2f/daemon.log
+
+[Install]
+WantedBy=multi-user.target
