@@ -88,3 +88,18 @@ def test_stale_reference_replay_is_ignored(tmp_path, monkeypatch):
     assert calib.reference("m", log, {"model": "m", "a_q": 0.2})[5][1] == (100.0, 110.0)   # cfg matches: replay
     got = calib.reference("m", log, {"model": "m", "a_q": 0.3})[5][1]                      # stale: live / k_used
     assert abs(got[0] - 100.0) < 1e-9 and abs(got[1] - 110.0) < 1e-9
+
+
+def test_reference_falls_back_to_per_model_replay(tmp_path, monkeypatch):
+    """A runner on a non-default model (VM on gpt-6-luna) uses backtest/deployed-<model>.json when the shared
+    deployed.json is for another config, instead of the few live lines of its own."""
+    import json
+    shared, per_model = tmp_path / "deployed.json", tmp_path / "deployed-m6.json"
+    shared.write_text(json.dumps({"cfg": {"model": "m5"}, "lines": {"5": {"1": [50.0, 55.0]}}}))
+    per_model.write_text(json.dumps({"cfg": {"model": "m6"}, "lines": {"5": {"1": [100.0, 110.0]}}}))
+    monkeypatch.setattr(calib, "REF", shared)
+    monkeypatch.delenv("C2F_CALIB_REF", raising=False)
+    assert calib.reference("m6", {}, {"model": "m6"})[5][1] == (100.0, 110.0)   # per-model file wins
+    assert calib.reference("m5", {}, {"model": "m5"})[5][1] == (50.0, 55.0)     # shared file still first
+    per_model.unlink()
+    assert calib.reference("m6", {}, {"model": "m6"}) == {}                      # neither matches: no replay

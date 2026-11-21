@@ -153,15 +153,24 @@ def reference(model, log, cfg=None):
     """{g: {L: (a1, b1)}}: replay of the current config (REF) where its cfg matches `cfg` exactly (or, without `cfg`,
     the model), else live a / k_used for the same model."""
     ref = {}
-    try:
-        d = json.loads(REF.read_text())
+    # the shared baseline first, then a per-model replay (backtest/deployed-<model>.json, written by
+    # backtest.py --save-deployed), so a runner on another model than the team default still has a matching reference
+    cands = [REF] + ([REF.with_name(f"deployed-{model}.json")] if "C2F_CALIB_REF" not in os.environ else [])
+    for path in cands:
+        try:
+            d = json.loads(path.read_text())
+        except FileNotFoundError:
+            continue
+        except Exception as e:
+            print(f"calib: unreadable reference replay {path.name} ({e!r})")
+            continue
         ok = d.get("cfg") == json.loads(json.dumps(cfg)) if cfg else d.get("cfg", {}).get("model") == model
-        if not ok:
-            print(f"calib: {REF.name} is for another config; run switch.py (or backtest.py --save-deployed) to refresh it")
-        else:
+        if ok:
             ref = {int(g): {int(L): (float(v[0]), float(v[1])) for L, v in lines.items()} for g, lines in d["lines"].items()}
-    except Exception as e:
-        print(f"calib: no usable reference replay ({e!r})")
+            break
+    else:
+        print(f"calib: no reference replay matches this config ({', '.join(p.name for p in cands)}); "
+              "run switch.py (or backtest.py --save-deployed) to refresh it")
     for g, e in log.items():
         if g not in ref and e["model"] == model:
             ref[g] = {L: (a / e["k_a"], b / e["k_b"]) for L, (a, b) in e["lines"].items()}

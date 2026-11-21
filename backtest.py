@@ -131,7 +131,9 @@ def main():
            "actual": tot["actual"], "replay": tot["replay"], "lines": {g: reps[g] for g in games}}
     dep = BT / "deployed.json"
     if "--save-deployed" in sys.argv:
-        dep.write_text(json.dumps(res, indent=1)); print("saved as deployed baseline")
+        dep.write_text(json.dumps(res, indent=1))
+        (BT / f"deployed-{c2f.MODEL}.json").write_text(json.dumps(res, indent=1))  # per-model calib reference
+        print(f"saved as deployed baseline (and deployed-{c2f.MODEL}.json)")
     (BT / "last.json").write_text(json.dumps(res, indent=1))
     f = lambda s: (f"proxy low {s['low']:+.0f} / mid {s['mid']:+.0f} EUR | overshoots {s['over']}/{s['n']} "
                    f"unknown {s['unk']} | zero-line false-pos {s['zero_fp']} | wrongful-reject pen {s['pen']:.0f} | fraud-accept {s['fraud_acc']:.0f}")

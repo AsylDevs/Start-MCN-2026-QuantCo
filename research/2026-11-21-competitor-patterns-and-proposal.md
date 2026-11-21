@@ -89,3 +89,24 @@ Hesper AI describes agents that read claim documents, verify facts, check covera
 4. **Then the disagreement rule and the validators above.**
 
 Each step: `backtest.py`, then `backtest_ev.py --sens backtest/deployed.json backtest/last.json`. It must win under all three t-priors without adding overshoots, and deploy only via `switch.py`. Note that the VM tracks `main` and auto-restarts between games, so a merge to main is a deploy.
+
+## Backtest results (supersede the order above), 2026-11-21 ~18:40 UTC
+
+Setup: games 2–23 replayed from cached LLM output for each model with main's pipeline. `calib.py backtest` adds no-lookahead calibration, and `backtest_ev.py --sens` scores EUR expected value under three t-priors (base / narrow / wide).
+
+| Variant (22 games) | base | narrow | wide |
+|---|---|---|---|
+| gpt-5.6-luna, no calib | +41.3k | +46.8k | +37.4k |
+| **gpt-5.6-luna + calib** | **+48.1k** | **+56.1k** | **+44.0k** |
+| gpt-6-luna, no calib | +33.0k | +32.8k | +29.1k |
+| gpt-6-luna + calib | +43.9k | +48.0k | +39.3k |
+| gpt-6-luna + calib, disagreement weights (invvar, τ 0.2) | +44.3k | +48.5k | +39.7k |
+| gpt-5.6-luna + calib, disagreement weights (invvar, τ 0.2) | +46.9k | +54.1k | +43.2k |
+| gpt-6-luna + calib, no large-line b rule | +41.1k | +44.6k | +37.1k |
+
+What this changes:
+- **Price level: the report's "charge 0.70 × median" is contradicted for the current pipeline.** Calibration fitted on replays pushes prices up, not down: k_a 1.26–1.50 by games 20–23. The report's bias fit pooled older pipeline versions that overpriced (games 1–16). Not implemented.
+- **Calibration is the lever, but only with a matching reference replay.** The VM (gpt-6-luna) had none: `deployed.json` is for gpt-5.6-luna, so `calib.py` fell back to 7 live lines and fitted k_a 0.914 / k_b 0.869, in the opposite direction from the replay evidence. With the per-model reference (this PR), the same fit gives k_a 1.462 / k_b 1.31 on 49 lines (games 12–23). For gpt-6-luna, calibration is worth +10.3k to +15.2k over 22 games.
+- **Model: gpt-5.6-luna beats gpt-6-luna** by +4.2k / +8.1k / +4.7k with calibration, and by +8k to +14k without.
+- **Disagreement weighting and dropping the large-line b rule** do not pass the gate (mixed or negative). Not shipped.
+- **Calibration settings:** raising K_MAX from 1.5 to 1.8 or 2.2 is worth about +60; prior SD 0.25 instead of 0.15 is mixed. Kept as they are.
