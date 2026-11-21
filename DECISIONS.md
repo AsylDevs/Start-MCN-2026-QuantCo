@@ -1259,3 +1259,47 @@ Use the primary base prompt’s current-invoice median as a candidate for both r
 ## Game 39 research decision on hourly services
 
 Record provider response counts for every successful mixed-provider final, including excluded lines. All ten positive lines in game 39 show only the two Luna arms. The previous broad shadow had a negative upper bound in game 38 and a mixed payoff interval in game 39 under different quantiles. Score these contexts separately. Keep the specialist rule fixed. Game 39 supplied a separate hypothesis about service-technician hours. Record the model’s implied gross rate per hour and test an invoice-quantity-based insurer limit on a new block before considering a pricing change. [Settlement audit](research/scoped-pricing/README.md#first-game-after-the-rule-was-frozen)
+
+## Game 40 - auto decisions 21:40:19 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Profipress elbow 90° copper 15mm, 4 pcs): priced a=33.75 b=42.19; model median 38.0, p_ok 0.9
+- line 2 (Profipress elbow 90° copper 28mm, 5 pcs): priced a=95.90 b=95.90; model median 107.0, p_ok 0.9
+- line 3 (Profipress elbow 45° copper 28mm, 1 pc): priced a=27.03 b=33.79; model median 30.0, p_ok 0.9
+- line 4 (Grub screw, 8 pcs): priced a=5.01 b=6.26; model median 6.0, p_ok 0.9
+- line 5 (Two-screw pipe clamp 25 mm, 4 pcs): priced a=8.63 b=10.79; model median 10.0, p_ok 0.9
+- line 6 (Copper pipe 15x1, 6.4 m): priced a=82.99 b=103.73; model median 91.0, p_ok 0.9
+- line 7 (Service technician hours, 6.75 hrs): priced a=209.04 b=222.72; model median 232.0, p_ok 0.9
+- line 8 (Helper hours, 5.75 hrs): priced a=93.90 b=93.90; model median 107.0, p_ok 0.9
+- line 9 (Rock wool pipe insulation, 6 pcs): priced a=51.16 b=63.95; model median 57.0, p_ok 0.9
+- line 10 (Binding wire, 2 kg): priced a=10.41 b=13.01; model median 12.0, p_ok 0.9
+- line 11 (Small parts and consumables, 1 pcs): priced a=20.03 b=25.03; model median 24.0, p_ok 0.9
+- line 12 (Vehicle costs, 1 pc): priced a=44.10 b=55.12; model median 48.0, p_ok 0.9
+- line 13 (Construction waste disposal, 1 pc): priced a=30.92 b=38.65; model median 36.0, p_ok 0.9
+- line 14 (Repainting of basement hallway (outside boile): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+- line 15 (Laminate flooring replacement – adjacent stor): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+- line 16 (Outdoor garden tap service, 1 flat rate): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+- line 17 (Processing flat fee, 1 pcs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+
+## Game 40 - auto decisions 21:40:28 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: submitted 17 lines
+- line 1 (Profipress elbow 90° copper 15mm): priced a=23.55 b=29.44; model median 27.44, p_ok 0.938
+- line 2 (Profipress elbow 90° copper 28mm): priced a=61.41 b=76.76; model median 71.26, p_ok 0.917
+- line 3 (Profipress elbow 45° copper 28mm): priced a=12.70 b=15.88; model median 15.18, p_ok 0.919
+- line 4 (Grub screw): priced a=5.41 b=6.77; model median 6.55, p_ok 0.917
+- line 5 (Two-screw pipe clamp 25 mm): priced a=12.84 b=16.05; model median 15.38, p_ok 0.917
+- line 6 (Copper pipe 15x1): priced a=77.22 b=96.53; model median 85.54, p_ok 0.934
+- line 7 (Service technician hours): priced a=378.64 b=419.77; model median 448.61, p_ok 0.93
+- line 8 (Helper hours): priced a=196.83 b=222.19; model median 240.23, p_ok 0.9
+- line 9 (Rock wool pipe insulation): priced a=72.09 b=90.11; model median 81.48, p_ok 0.93
+- line 10 (Binding wire): priced a=11.29 b=14.11; model median 13.82, p_ok 0.917
+- line 11 (Small parts and consumables): priced a=22.32 b=27.90; model median 26.45, p_ok 0.93
+- line 12 (Vehicle costs): priced a=43.80 b=54.76; model median 48.91, p_ok 0.95
+- line 13 (Construction waste disposal): priced a=29.05 b=36.31; model median 35.22, p_ok 0.9
+- line 14 (Repainting of basement hallway (outside boile): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.009
+- line 15 (Laminate flooring replacement – adjacent stor): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.005
+- line 16 (Outdoor garden tap service): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.005
+- line 17 (Processing flat fee): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.008
+
+## Game 40 - scored result
+- Public leaderboard result: **-4,458.45 EUR net** for alpha; cumulative net **3,676.62 EUR**, rank **8** after 40 completed games.
+- PR 20 observability worked: final provider coverage was 17/17 Gemini, 17/17 primary, and 17/17 both. The specialist shadow candidate made no quote changes, and `C2F_SPECIALIST_MEDIAN` remained off, so submitted prices were unchanged by that rule.

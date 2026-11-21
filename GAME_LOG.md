@@ -1665,3 +1665,59 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 - Alpha received €13,453.94 and paid €20,530.67 for a net loss of €7,076.73. Lines 8 and 15 each billed nine technician hours. Together they lost €6,019.89 and incurred €3,994.23 in wrongful-rejection surcharges.
 - All ten positive final lines name only the two Luna arms although Gemini was enabled. The older log omits provider names on the five zero lines. The technician calculations used three and two hours out of nine on each invoice line.
 - The released 15-line invoice contained painting and building services. The specialist median proposal would have changed zero quotes. [Research and next test](research/scoped-pricing/README.md#first-game-after-the-rule-was-frozen) · [Alpha’s receipts](https://c2f.public.quantco.cloud/leaderboard/api/transactions?game_id=39&team=alpha)
+
+## Game 40 - 2026-11-21 21:40:19 UTC
+- status: **PHASE-1 fast submit 17 lines (1 sample; overwritten by final)**, elapsed 17.5s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- lines: 17, sum a = 712.87, sum b = 805.04
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 33.75 | 42.19 | 38.0 | 0.9 | Profipress elbow 90° copper 15mm, 4 pcs | Fitting is consistent with reconnecting the failed copper heating pipe. calc: 4 pcs x €8 net = €32 net; x 1.19 = €38 gross [super arms=['lu_i'] med=38.0 sig=0.31 p_cov=0.90] |
+| 2 | 95.90 | 95.90 | 107.0 | 0.9 | Profipress elbow 90° copper 28mm, 5 pcs | Larger fittings plausibly serve the documented plant-room pipe repair, though quantity is somewhat high. calc: 5 pcs x €18 net = €90 net; x 1.19 = €107 gross [super arms=['lu_i'] med=107.0 sig=0.28 p_cov=0.90] |
+| 3 | 27.03 | 33.79 | 30.0 | 0.9 | Profipress elbow 45° copper 28mm, 1 pc | A bend fitting is plausibly required to reconnect the cut heating pipe. calc: 1 pc x €25 net = €25 net; x 1.19 = €30 gross [super arms=['lu_i'] med=30.0 sig=0.27 p_cov=0.90] |
+| 4 | 5.01 | 6.26 | 6.0 | 0.9 | Grub screw, 8 pcs | Small fixings are allowable consumables for the covered pipe work. calc: 8 pcs x €0.60 net = €4.80 net; x 1.19 = €6 gross [super arms=['lu_i'] med=6.0 sig=0.47 p_cov=0.90] |
+| 5 | 8.63 | 10.79 | 10.0 | 0.9 | Two-screw pipe clamp 25 mm, 4 pcs | Clamps plausibly support reinstatement of the repaired heating pipe. calc: 4 pcs x €2 net = €8 net; x 1.19 = €10 gross [super arms=['lu_i'] med=10.0 sig=0.38 p_cov=0.90] |
+| 6 | 82.99 | 103.73 | 91.0 | 0.9 | Copper pipe 15x1, 6.4 m | Replacement pipe is directly attributable to the failed pipe repair. calc: 6.4 m x €12 net = €76.80 net; x 1.19 = €91 gross [super arms=['lu_i'] med=91.0 sig=0.24 p_cov=0.90] |
+| 7 | 209.04 | 222.72 | 232.0 | 0.9 | Service technician hours, 6.75 hrs | Repair is described as straightforward; invoiced hours exceed a reasonable allowance. calc: 3.0 reasonable hours x €65 net = €195 net; x 1.19 = €232 gross [super arms=['lu_i'] med=232.0 sig=0.27 p_cov=0.90] |
+| 8 | 93.90 | 93.90 | 107.0 | 0.9 | Helper hours, 5.75 hrs | Some assistance may be necessary, but 5.75 hours is excessive for this straightforward repair. calc: 2.0 reasonable hours x €45 net = €90 net; x 1.19 = €107 gross [super arms=['lu_i'] med=107.0 sig=0.34 p_cov=0.90] |
+| 9 | 51.16 | 63.95 | 57.0 | 0.9 | Rock wool pipe insulation, 6 pcs | Re-insulation is expressly identified as part of restoring the affected pipe. calc: 6 pcs x €8 net = €48 net; x 1.19 = €57 gross [super arms=['lu_i'] med=57.0 sig=0.28 p_cov=0.90] |
+| 10 | 10.41 | 13.01 | 12.0 | 0.9 | Binding wire, 2 kg | Binding wire can secure the replacement rock-wool insulation. calc: 2 kg x €5 net = €10 net; x 1.19 = €12 gross [super arms=['lu_i'] med=12.0 sig=0.37 p_cov=0.90] |
+| 11 | 20.03 | 25.03 | 24.0 | 0.9 | Small parts and consumables, 1 pcs | Minor consumables supporting the covered repair are indemnifiable, but only at a modest allowance. calc: One reasonable consumables allowance €20 net; x 1.19 = €24 gross [super arms=['lu_i'] med=24.0 sig=0.47 p_cov=0.90] |
+| 12 | 44.10 | 55.12 | 48.0 | 0.9 | Vehicle costs, 1 pc | One vehicle charge is permitted for the covered plumbing contractor's attendance. calc: 1 attendance charge x €40 net = €40 net; x 1.19 = €48 gross [super arms=['lu_i'] med=48.0 sig=0.22 p_cov=0.90] |
+| 13 | 30.92 | 38.65 | 36.0 | 0.9 | Construction waste disposal, 1 pc | Disposal of removed pipe and insulation is a covered consequential repair cost. calc: One small disposal load €30 net; x 1.19 = €36 gross [super arms=['lu_i'] med=36.0 sig=0.39 p_cov=0.90] |
+| 14 | 0.00 | 0.00 | 0 | 0.02 | Repainting of basement hallway (outside boiler room), 12 m² | The hallway was outside the affected plant room and repainting is unrelated maintenance. calc: No indemnifiable amount; unaffected hallway maintenance is excluded [super p_cov=0.02 -> 0] |
+| 15 | 0.00 | 0.00 | 0 | 0.01 | Laminate flooring replacement – adjacent storage room (undam | Policy excludes work on unaffected parts, including an adjacent undamaged storage room. calc: No indemnifiable amount; replacement concerns an expressly undamaged room [super p_cov=0.01 -> 0] |
+| 16 | 0.00 | 0.00 | 0 | 0.01 | Outdoor garden tap service, 1 flat rate | The outdoor tap was not affected by the escaping water or pipe failure. calc: No indemnifiable amount; garden-tap servicing is unrelated maintenance [super p_cov=0.01 -> 0] |
+| 17 | 0.00 | 0.00 | 0 | 0.01 | Processing flat fee, 1 pcs | General processing charges are not repair costs under the policy. calc: No indemnifiable amount; separate processing or administration fee [super p_cov=0.01 -> 0] |
+
+## Game 40 - 2026-11-21 21:40:28 UTC
+- status: **submitted 17 lines**, elapsed 26.6s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- provider coverage: {"lines": 17, "gemini": 17, "primary": 17, "both": 17}
+- pricing draw: 402190c6381fefa14b2da3abf6bdd6cd34cc128de8d211f596caa20dc30ae5dc
+- shadow limits: service-v1 {}
+- shadow limits: service-base-v1 {}
+- specialist shadow: specialist-median-v1 968fed73e805c0c9c34fcc075361fcba99c27d5b13ef73ac3faefc255f4e6dd8 {}
+- role shadow: role-v1 c532ddaaa3e4b72bca1859c11101ffaa933b5b164c941526f2c609736b7eaa0e {"1": [36.22, 36.22], "2": [89.81, 89.81], "3": [24.64, 27.39], "4": [5.25, 5.25], "5": [10.09, 10.09], "6": [82.97, 82.97], "7": [490.45, 534.73], "8": [227.05, 227.05], "9": [68.6, 68.6], "10": [9.07, 9.07], "11": [12.73, 12.73], "12": [64.98, 64.98], "13": [23.28, 29.73], "14": [0.0, 0.0], "15": [0.0, 0.0], "16": [0.0, 0.0], "17": [0.0, 0.0]}
+- lines: 17, sum a = 947.15, sum b = 1106.58
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 23.55 | 29.44 | 27.44 | 0.938 | Profipress elbow 90° copper 15mm | Covered pipe repair material under 2.4.3 and 7.1.7(c). calc: 4 pcs x 4.00 EUR net = 16.00 x 1.19 = 19.04 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=27.4 sig=0.40 p_cov=0.94] |
+| 2 | 61.41 | 76.76 | 71.26 | 0.917 | Profipress elbow 90° copper 28mm | Covered copper press fittings for heating pipe repair in plant room. calc: 5 pcs x 8.00 EUR net = 40.00 x 1.19 = 47.60 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=71.3 sig=0.39 p_cov=0.92] |
+| 3 | 12.70 | 15.88 | 15.18 | 0.919 | Profipress elbow 45° copper 28mm | Covered copper press fitting for heating pipe repair. calc: 1 pc x 8.00 EUR net = 8.00 x 1.19 = 9.52 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=15.2 sig=0.46 p_cov=0.92] |
+| 4 | 5.41 | 6.77 | 6.55 | 0.917 | Grub screw | Covered pipe mounting hardware under 7.1.7(c). calc: 8 pcs x 0.80 EUR net = 6.40 x 1.19 = 7.62 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=6.5 sig=0.49 p_cov=0.92] |
+| 5 | 12.84 | 16.05 | 15.38 | 0.917 | Two-screw pipe clamp 25 mm | Covered pipe clamps for repaired heating pipework. calc: 4 pcs x 3.50 EUR net = 14.00 x 1.19 = 16.66 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=15.4 sig=0.47 p_cov=0.92] |
+| 6 | 77.22 | 96.53 | 85.54 | 0.934 | Copper pipe 15x1 | Covered replacement copper pipe for failed heating pipework. calc: 6.4 m x 10.00 EUR/m net = 64.00 x 1.19 = 76.16 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=85.5 sig=0.27 p_cov=0.93] |
+| 7 | 378.64 | 419.77 | 448.61 | 0.93 | Service technician hours | Skilled SHK plumber labour for pipe replacement and re-insulation under 7.1.7(g). calc: 6.75 hrs x 68.00 EUR/h net = 459.00 x 1.19 = 546.21 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=448.6 sig=0.44 p_cov=0.93] |
+| 8 | 196.83 | 222.19 | 240.23 | 0.9 | Helper hours | Helper labour supporting heating pipe repair and insulation work. calc: 5.75 hrs x 45.00 EUR/h net = 258.75 x 1.19 = 307.91 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=240.2 sig=0.52 p_cov=0.90] |
+| 9 | 72.09 | 90.11 | 81.48 | 0.93 | Rock wool pipe insulation | Covered rock wool insulation shells as shown in plant room photo. calc: 6 pcs x 12.00 EUR net = 72.00 x 1.19 = 85.68 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=81.5 sig=0.32 p_cov=0.93] |
+| 10 | 11.29 | 14.11 | 13.82 | 0.917 | Binding wire | Covered wire/fastening material for rock wool pipe insulation. calc: 2 kg x 6.50 EUR/kg net = 13.00 x 1.19 = 15.47 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=13.8 sig=0.53 p_cov=0.92] |
+| 11 | 22.32 | 27.90 | 26.45 | 0.93 | Small parts and consumables | Covered minor consumables and installation material under 7.1.7(c) and 7.1.8(e). calc: 1 flat x 20.00 EUR net = 20.00 x 1.19 = 23.80 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=26.5 sig=0.44 p_cov=0.93] |
+| 12 | 43.80 | 54.76 | 48.91 | 0.95 | Vehicle costs | One call-out/vehicle charge per contractor invoice covered under 7.1.7(f). calc: 1 flat x 40.00 EUR net = 40.00 x 1.19 = 47.60 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=48.9 sig=0.29 p_cov=0.95] |
+| 13 | 29.05 | 36.31 | 35.22 | 0.9 | Construction waste disposal | Disposal of old pipe/insulation debris covered under 5.2.1 and 7.1.7(a). calc: Small repair waste disposal 25.00 EUR net x 1.19 = 29.75 EUR [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=35.2 sig=0.50 p_cov=0.90] |
+| 14 | 0.00 | 0.00 | 0 | 0.009 | Repainting of basement hallway (outside boiler room) 12 m² | Excluded under 3.5 and 7.1.5: hallway outside boiler room was unaffected by leak. calc: Not covered / unrelated; fair indemnity 0 EUR [super p_cov=0.01 -> 0] |
+| 15 | 0.00 | 0.00 | 0 | 0.005 | Laminate flooring replacement – adjacent storage room (undam | Excluded under 3.5 and 7.1.5: adjacent storage room was undamaged by leak. calc: Not covered / unrelated; fair indemnity 0 EUR [super p_cov=0.00 -> 0] |
+| 16 | 0.00 | 0.00 | 0 | 0.005 | Outdoor garden tap service | Excluded under 7.1.8(a) and 7.1.5: unrelated general home maintenance. calc: Not covered / unrelated maintenance; fair indemnity 0 EUR [super p_cov=0.00 -> 0] |
+| 17 | 0.00 | 0.00 | 0 | 0.008 | Processing flat fee | Excluded under 7.1.8(b): administrative/processing fees are not indemnified. calc: Excluded overhead charge under 7.1.8(b); fair indemnity 0 EUR [super p_cov=0.01 -> 0] |
+
+- **Result (game 40, public leaderboard):** alpha net **-4,458.45 EUR**. Cumulative alpha net **3,676.62 EUR**, rank **8** after 40 completed games. PR 20 ran in shadow mode: `specialist-median-v1` made no candidate changes, while provider coverage was complete (Gemini and primary arms returned for all 17 lines).
