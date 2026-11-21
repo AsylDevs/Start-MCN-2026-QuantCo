@@ -1131,3 +1131,46 @@ assumptions and the treatment of hidden bills are in bench/README.md.
 
 ## Daemon restarted on main ff966d9 (PR #17 + shadow guard) - 2026-11-21 20:33 UTC
 - At the user's request the laptop daemon was restarted on main ff966d9 (PR #17 scorecard fix + shadow logging, with the try/except guard) at 20:33:13 UTC, 7 s before game 35. Config unchanged: gpt-5.6-luna, A_Q 0.30, K_INSPECT 1.0, K_OTHER_BASE 0.85, B_Q_LARGE 0.50, calib off. Verified on game 35: the entry has `- shadow limits: service-v1 {}` and no `service_shadow skipped`; the shadow limits do not alter submitted a / b.
+
+## Game 36 - auto decisions 20:46:55 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Cleaning of affected floor areas in the utili): priced a=93.69 b=101.69; model median 110.5, p_ok 0.98
+- line 2 (Cleaning of affected floor areas in the adjoi): priced a=98.70 b=108.29; model median 119.0, p_ok 0.98
+- line 3 (Inspection of the washing machine and supply/): priced a=100.91 b=111.03; model median 123.25, p_ok 0.96
+- line 4 (Removal and disposal of water-damaged skirtin): priced a=120.35 b=132.02; model median 144.5, p_ok 0.99
+- line 5 (Replace skirting boards): priced a=203.38 b=244.37; model median 246.5, p_ok 0.98
+- line 6 (Cleaning and repainting of the upstairs bedro): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Moisture measurement of the utility room and ): priced a=91.94 b=100.91; model median 110.5, p_ok 0.99
+- line 8 (Drying of the affected floor area): priced a=251.84 b=304.62; model median 306.0, p_ok 0.99
+- line 9 (Drying unit rental): priced a=141.55 b=175.79; model median 178.5, p_ok 0.97
+- line 10 (Skilled worker hours): priced a=257.43 b=297.44; model median 303.45, p_ok 0.94
+- line 11 (Moisture measurement and drying of the baseme): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 12 (Transport of the high-value painting to the s): priced a=100.27 b=114.74; model median 136.0, p_ok 0.91
+- line 13 (Professional assessment of the high-value pai): priced a=144.93 b=182.96; model median 187.0, p_ok 0.96
+- line 14 (Conservatory drying and stabilisation of the ): priced a=213.27 b=266.39; model median 272.0, p_ok 0.96
+- line 15 (Full restoration of the painting): priced a=544.45 b=630.90; model median 646.0, p_ok 0.93
+- line 16 (Restoration of a second painting stored in th): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 17 (Administrative and claim-processing fee): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 36 - auto decisions 20:46:58 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000 (C2F_CALIB=0), outcome: submitted 17 lines
+- line 1 (Cleaning of affected floor areas in the utili): priced a=77.77 b=101.10; model median 89.0, p_ok 0.9766666666666667
+- line 2 (Cleaning of affected floor areas in the adjoi): priced a=77.77 b=101.10; model median 89.0, p_ok 0.9766666666666667
+- line 3 (Inspection of the washing machine and supply/): priced a=104.06 b=113.21; model median 125.0, p_ok 0.96
+- line 4 (Removal and disposal of water-damaged skirtin): priced a=119.09 b=130.18; model median 139.8, p_ok 0.9833333333333333
+- line 5 (Replace skirting boards): priced a=199.21 b=233.87; model median 226.0, p_ok 0.97
+- line 6 (Cleaning and repainting of the upstairs bedro): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 7 (Moisture measurement of the utility room and ): priced a=77.54 b=100.80; model median 77.4, p_ok 0.9766666666666667
+- line 8 (Drying of the affected floor area): priced a=157.20 b=180.85; model median 116.0, p_ok 0.9666666666666667
+- line 9 (Drying unit rental): priced a=104.57 b=135.94; model median 95.2, p_ok 0.9566666666666667
+- line 10 (Skilled worker hours): priced a=241.02 b=279.54; model median 309.4, p_ok 0.9466666666666667
+- line 11 (Moisture measurement and drying of the baseme): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 12 (Transport of the high-value painting to the s): priced a=74.53 b=96.89; model median 88.0, p_ok 0.9133333333333333
+- line 13 (Professional assessment of the high-value pai): priced a=109.85 b=120.91; model median 133.0, p_ok 0.9533333333333333
+- line 14 (Conservatory drying and stabilisation of the ): priced a=115.00 b=149.50; model median 83.3, p_ok 0.9433333333333332
+- line 15 (Full restoration of the painting): priced a=603.33 b=706.87; model median 833.0, p_ok 0.92
+- line 16 (Restoration of a second painting stored in th): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 17 (Administrative and claim-processing fee): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 36 (dry run) - auto decisions 20:54:07 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: FAILED: ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\'c2f.public.quantco.cloud\', port=443): Max retries exceeded wi

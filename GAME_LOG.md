@@ -1501,3 +1501,56 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 2 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Vehicle and journey costs are expressly excluded, and the car is not insured property. [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded conveyance-related expenditure; indemnifiable total EUR 0.00 gross. [ens base med 0.0, a/b 0.0/0.0] |
 - **Result (game 35, laptop runner on main ff966d9 with PR #17; alpha-only):** net 0 (leaderboard); 2 lines, both priced 0 / 0 (clothing and jewellery stolen from the car, vehicle costs: excluded), no money moved. 5th overall, 8,630 (404 120,214; Kiebler 82,087; TRINNERS 74,889; FDN 61,192). Final submit 8.7s.
 - **PR #17 in effect:** the submitted entry carries the new line `- shadow limits: service-v1 {}` (no eligible service lines in this game, so no shadow change) and the daemon log shows no `service_shadow skipped`, so the shadow annotation ran without error. Daemon restarted on this code at 20:33:13 UTC (pid 85956), 7 s before the game.
+
+## Game 36 - 2026-11-21 20:46:55 UTC
+- status: **PHASE-1 fast submit 17 lines (1 sample; overwritten by final)**, elapsed 14.4s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- lines: 17, sum a = 2362.71, sum b = 2771.15
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 93.69 | 101.69 | 110.5 | 0.98 | Cleaning of affected floor areas in the utility room | Affected surface cleaning is expressly indemnifiable; typical German specialist cleaning cost is approximately EUR 130 gross. |
+| 2 | 98.70 | 108.29 | 119.0 | 0.98 | Cleaning of affected floor areas in the adjoining hallway | Hallway floor was water-affected; necessary residue removal is covered at customary local rates. |
+| 3 | 100.91 | 111.03 | 123.25 | 0.96 | Inspection of the washing machine and supply/drain connectio | Necessary source investigation and confirmation of cessation are covered even if the appliance itself is not insured. |
+| 4 | 120.35 | 132.02 | 144.5 | 0.99 | Removal and disposal of water-damaged skirting boards | Removal and disposal of damaged building trim are necessary repair costs. |
+| 5 | 203.38 | 244.37 | 246.5 | 0.98 | Replace skirting boards | Replacement of affected skirting is covered on a like-for-like standard-grade basis. |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Cleaning and repainting of the upstairs bedroom not reached  | The bedroom was not affected; work beyond established affected areas is expressly excluded. |
+| 7 | 91.94 | 100.91 | 110.5 | 0.99 | Moisture measurement of the utility room and hallway floor | Moisture measurement in affected rooms is expressly included as necessary preparatory work. |
+| 8 | 251.84 | 304.62 | 306.0 | 0.99 | Drying of the affected floor area | Drying affected floor areas is expressly covered, including necessary moisture removal. |
+| 9 | 141.55 | 175.79 | 178.5 | 0.97 | Drying unit rental | Necessary drying equipment hire is covered; electricity is included in the rental rate. |
+| 10 | 257.43 | 297.44 | 303.45 | 0.94 | Skilled worker hours | Four hours at customary German drying-trade rates are reasonable for documented affected-area work. |
+| 11 | 0.00 | 0.00 | 0 | 0.0 | Moisture measurement and drying of the basement storage room | Basement storage room is outside the documented water-damage area and therefore excluded. |
+| 12 | 100.27 | 114.74 | 136.0 | 0.91 | Transport of the high-value painting to the specialist resto | Transport of the affected valuable painting to a qualified specialist is covered within the shared EUR 1,190 gross cap. |
+| 13 | 144.93 | 182.96 | 187.0 | 0.96 | Professional assessment of the high-value painting | Specialist assessment is required by the policy and covered within the shared EUR 1,190 gross cap. |
+| 14 | 213.27 | 266.39 | 272.0 | 0.96 | Conservatory drying and stabilisation of the painting | Drying and stabilisation are covered conservation measures within the shared EUR 1,190 gross cap. |
+| 15 | 544.45 | 630.90 | 646.0 | 0.93 | Full restoration of the painting | Restoration is covered first under the unscheduled-item limit, capped with other measures at EUR 1,190 gross. |
+| 16 | 0.00 | 0.00 | 0 | 0.0 | Restoration of a second painting stored in the basement, una | The second painting was unaffected; restoration is neither related nor an insured repair cost. |
+| 17 | 0.00 | 0.00 | 0 | 0.0 | Administrative and claim-processing fee | General administrative and claim-processing charges are expressly non-indemnifiable. |
+
+## Game 36 - 2026-11-21 20:46:58 UTC
+- status: **submitted 17 lines**, elapsed 17.7s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), calib k_a=1.000 k_b=1.000
+- shadow limits: service-v1 {}
+- lines: 17, sum a = 2060.94, sum b = 2450.76
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 77.77 | 101.10 | 89.0 | 0.9766666666666667 | Cleaning of affected floor areas in the utility room | Affected flooring requires cleaning after covered escape-of-water damage. [n=3, medians=[77.0, 89.0, 95.2]] calc: 1 job x €65 net labour = €65 net; x 1.19 = €77.35 gross [ens base med 101.14999999999999, a/b 78.42/88.98] |
+| 2 | 77.77 | 101.10 | 89.0 | 0.9766666666666667 | Cleaning of affected floor areas in the adjoining hallway | Hallway floor was directly affected by the escaped water. [n=3, medians=[77.0, 89.0, 95.2]] calc: 1 job x €65 net labour = €65 net; x 1.19 = €77.35 gross [ens base med 101.14999999999999, a/b 78.42/88.98] |
+| 3 | 104.06 | 113.21 | 125.0 | 0.96 | Inspection of the washing machine and supply/drain connectio | Source inspection and confirmation of cessation are necessary ancillary investigation costs. [n=3, medians=[77.0, 125.0, 125.0]] calc: 1 skilled hour x €65 net = €65 net; x 1.19 = €77.35 gross [ens base med 123.25, a/b 100.91/111.03] |
+| 4 | 119.09 | 130.18 | 139.8 | 0.9833333333333333 | Removal and disposal of water-damaged skirting boards | Water-damaged skirting requires removal and disposal before repair. [n=3, medians=[113.0, 139.8, 140.0]] calc: 1.0 hour x €65 + €30 disposal net = €95 net; x 1.19 = €113.05 gross [ens base med 144.5, a/b 116.66/130.01] |
+| 5 | 199.21 | 233.87 | 226.0 | 0.97 | Replace skirting boards | Replacement restores documented damaged skirting without improvement. [n=3, medians=[158.0, 226.0, 273.7]] calc: 1.5 hours x €65 + €35 materials net = €132.50 net; x 1.19 = €157.68 gross [ens base med 246.5, a/b 203.38/244.37] |
+| 6 | 0.00 | 0.00 | 0 | 0.0 | Cleaning and repainting of the upstairs bedroom not reached  | Bedroom was neither reached nor damaged by the reported leak. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnifiable work: €0 gross [ens base med 0.0, a/b 0.0/0.0] |
+| 7 | 77.54 | 100.80 | 77.4 | 0.9766666666666667 | Moisture measurement of the utility room and hallway floor | Moisture measurement is necessary before repairing water-affected floors. [n=3, medians=[77.0, 77.4, 89.0]] calc: 1 skilled hour x €65 net = €65 net; x 1.19 = €77.35 gross [ens base med 110.5, a/b 89.64/99.65] |
+| 8 | 157.20 | 180.85 | 116.0 | 0.9666666666666667 | Drying of the affected floor area | Drying affected floor areas is expressly included as necessary preparatory work. [n=3, medians=[89.0, 116.0, 154.7]] calc: 1.5 skilled hours x €65 net = €97.50 net; x 1.19 = €116.03 gross [ens base med 306.0, a/b 247.23/304.49] |
+| 9 | 104.57 | 135.94 | 95.2 | 0.9566666666666667 | Drying unit rental | Equipment hire is necessary for drying the affected floor areas. [n=3, medians=[89.0, 95.2, 107.0]] calc: 3 days x €25 net rental = €75 net; x 1.19 = €89.25 gross [ens base med 187.0, a/b 141.62/183.6] |
+| 10 | 241.02 | 279.54 | 309.4 | 0.9466666666666667 | Skilled worker hours | Documented drying and moisture work reasonably requires skilled labour. [n=3, medians=[309.0, 309.4, 310.0]] calc: 4 hours x €65 net = €260 net; x 1.19 = €309.40 gross [ens base med 263.5, a/b 220.41/257.07] |
+| 11 | 0.00 | 0.00 | 0 | 0.0 | Moisture measurement and drying of the basement storage room | Basement storage room was outside the documented water damage. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnifiable work: €0 gross [ens base med 0.0, a/b 0.0/0.0] |
+| 12 | 74.53 | 96.89 | 88.0 | 0.9133333333333333 | Transport of the high-value painting to the specialist resto | Related conservation transport, but EUR 1,000 net limit is consumed first by restoration. [n=3, medians=[0.0, 88.0, 95.2]] calc: 1 transport job x €80 net = €80 net, but shared painting limit allocated to restoration; €0 payable [ens base med 102.0, a/b 75.71/86.28] |
+| 13 | 109.85 | 120.91 | 133.0 | 0.9533333333333333 | Professional assessment of the high-value painting | Specialist assessment is covered, but restoration exhausts the shared EUR 1,000 net limit. [n=3, medians=[0.0, 133.0, 178.5]] calc: 1 assessment x €120 net = €120 net, but shared painting limit allocated to restoration; €0 payable [ens base med 136.0, a/b 106.1/119.38] |
+| 14 | 115.00 | 149.50 | 83.3 | 0.9433333333333332 | Conservatory drying and stabilisation of the painting | Related conservation measure, but restoration takes priority under the shared painting limit. [n=3, medians=[0.0, 83.3, 265.0]] calc: 1 conservation job x €300 net = €300 net, but shared painting limit allocated to restoration; €0 payable [ens base med 238.0, a/b 186.76/232.06] |
+| 15 | 603.33 | 706.87 | 833.0 | 0.92 | Full restoration of the painting | Hallway painting was affected; unlisted particular-value item limit caps all measures at EUR 1,000 net. [n=3, medians=[704.0, 833.0, 1190.0]] calc: Restoration estimated €1,000 net; shared unlisted-item limit €1,000 net; x 1.19 = €1,190 gross [ens base med 637.5, a/b 529.84/617.9] |
+| 16 | 0.00 | 0.00 | 0 | 0.0 | Restoration of a second painting stored in the basement, una | Second painting was unaffected and stored outside the damaged area. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnifiable work: €0 gross [ens base med 0.0, a/b 0.0/0.0] |
+| 17 | 0.00 | 0.00 | 0 | 0.0 | Administrative and claim-processing fee | General administrative handling is not a necessary repair cost. [n=3, medians=[0.0, 0.0, 0.0]] calc: No indemnifiable work: €0 gross [ens base med 0.0, a/b 0.0/0.0] |
+
+## Game 36 (dry run) - 2026-11-21 20:54:07 UTC
+- status: **FAILED**, elapsed 0.0s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- error: `ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\'c2f.public.quantco.cloud\', port=443): Max retries exceeded with url: /api/games/36/key (Caused by NameResolutionError("HTTPSConnection(host=\'c2f.public.quantco.cloud\', port=443): Failed to resolve \'c2f.public.quantco.cloud\' ([Errno 8] no`

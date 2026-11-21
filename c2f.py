@@ -120,6 +120,16 @@ if RND:
 RND_SMALL_EUR = float(os.environ.get("C2F_RND_SMALL_EUR", "100"))
 RND_SMALL_B_MULT = float(os.environ.get("C2F_RND_SMALL_B_MULT", "1.3" if RND else "1.0"))
 
+# --- opt-in cross-provider super-ensemble -----------------------------------
+# Kept off by default so existing backtests and the normal runner are unchanged.
+SUPER_ENS = os.environ.get("C2F_SUPER_ENS", "0") != "0"
+GEMINI_MODEL = os.environ.get("C2F_GEMINI_MODEL", "gemini-4-carbon")
+GEMINI_THINK = int(os.environ.get("C2F_GEMINI_THINK", "1536"))
+SUPER_A_Q = float(os.environ.get("C2F_SUPER_A_Q", "0.35"))
+SUPER_B_Q = float(os.environ.get("C2F_SUPER_B_Q", "0.35"))
+SUPER_B_Q_LARGE = float(os.environ.get("C2F_SUPER_B_Q_LARGE", "0.44"))
+SUPER_COV_B = float(os.environ.get("C2F_SUPER_COV_B", "0.45"))
+
 
 CLASSIFY_PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
 You get a policy, a damage description and an invoice whose lines have quantities and units but NO prices.
@@ -512,6 +522,8 @@ def ask_llm_combined(case, on_first=None, deadline=47):
     """Legacy single-prompt path (C2F_SPLIT=0): N_SAMPLES parallel calls. on_first(items) fires on the first finished sample (fast fallback
     submission); returns the aggregate of whatever finished by the deadline."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
+    if SUPER_ENS:
+        return ask_llm_super_ensemble(case, on_first, deadline)
     if ENSEMBLE:
         return ask_llm_ensemble(case, on_first, deadline)
     temps = [0.0] + [SAMPLE_TEMP] * (N_SAMPLES - 1)
@@ -573,6 +585,86 @@ def ask_llm_ensemble(case, on_first=None, deadline=47):
         raise RuntimeError(f"all LLM samples failed: {last_err!r}")
     return merge_ensemble(aggregate(got["itemise"]) if got["itemise"] else [],
                           aggregate(got["base"]) if got["base"] else [])
+
+
+_GEMINI_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"items": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
+        "index": {"type": "INTEGER"}, "description": {"type": "STRING"},
+        "covered": {"type": "BOOLEAN"}, "related": {"type": "BOOLEAN"},
+        "p_ok": {"type": "NUMBER"}, "calc": {"type": "STRING"},
+        "p10": {"type": "NUMBER"}, "median": {"type": "NUMBER"},
+        "p90": {"type": "NUMBER"}, "reason": {"type": "STRING"},
+    }, "required": ["index", "description", "covered", "related", "p_ok", "p10", "median", "p90", "reason"]}}},
+    "required": ["items"],
+}
+
+
+def ask_gemini_once(case, temperature=0.0, prompt=None):
+    """Call Gemini directly with the same case, using no additional dependency."""
+    import urllib.request
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY not set")
+    text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
+            f"## INVOICE (prices removed)\n{case['invoice']}")
+    parts = [{"text": text}]
+    for img in case["images"]:
+        p = image_part(img)
+        if p:
+            head, b64 = p["image_url"]["url"].split(",", 1)
+            parts.append({"inline_data": {"mime_type": head[5:].split(";")[0], "data": b64}})
+    body = json.dumps({
+        "systemInstruction": {"parts": [{"text": prompt or PROMPT}]},
+        "contents": [{"role": "user", "parts": parts}],
+        "generationConfig": {"temperature": temperature, "responseMimeType": "application/json",
+                              "responseSchema": _GEMINI_SCHEMA,
+                              "thinkingConfig": {"thinkingBudget": GEMINI_THINK}},
+    }).encode()
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}",
+        data=body, headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=LLM_TIMEOUT) as r:
+        parts = json.load(r)["candidates"][0]["content"]["parts"]
+    out = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    return json.loads(out[out.index("{"): out.rindex("}") + 1])["items"]
+
+
+def ask_llm_super_ensemble(case, on_first=None, deadline=47):
+    """Two Gemini arms plus four Luna arms; provider failures fail open."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    got = {"g4_i": [], "g4_b": [], "lu_i": [], "lu_b": []}
+    last_err, fast_done = None, False
+    ex = ThreadPoolExecutor(6)
+    futs = {
+        ex.submit(ask_gemini_once, case, 0.0, PROMPT): "g4_i",
+        ex.submit(ask_gemini_once, case, 0.0, PROMPT_BASE): "g4_b",
+        ex.submit(ask_llm_once, case, 0.0, PROMPT): "lu_i",
+        ex.submit(ask_llm_once, case, SAMPLE_TEMP, PROMPT): "lu_i",
+        ex.submit(ask_llm_once, case, 0.0, PROMPT_BASE): "lu_b",
+        ex.submit(ask_llm_once, case, SAMPLE_TEMP, PROMPT_BASE): "lu_b",
+    }
+    try:
+        for f in as_completed(futs, timeout=deadline):
+            try:
+                got[futs[f]].append(f.result())
+                if not fast_done and on_first and (got["g4_i"] or got["lu_i"]):
+                    fast_done = True
+                    seed = aggregate(got["g4_i"] or got["lu_i"])
+                    on_first([{**x, "_super": {("g4_i" if got["g4_i"] else "lu_i"): x}} for x in seed])
+            except Exception as e:
+                last_err = e
+    except Exception as e:
+        last_err = e
+    ex.shutdown(wait=False, cancel_futures=True)
+    if not any(got.values()):
+        raise RuntimeError(f"all super-ensemble calls failed: {last_err!r}")
+    ag = {k: {int(x["index"]): x for x in aggregate(v)} for k, v in got.items() if v}
+    out = []
+    for i in sorted({i for d in ag.values() for i in d}):
+        base = next(ag[k][i] for k in ("g4_i", "lu_i", "g4_b", "lu_b") if i in ag.get(k, {}))
+        out.append({**base, "_super": {k: ag[k][i] for k in ag if i in ag[k]}})
+    return out
 
 
 # --- pricing -----------------------------------------------------------------
@@ -669,6 +761,9 @@ def _bias(it):
 def price_items(items):
     subs = []
     for i, it in enumerate(items, 1):
+        if it.get("_super"):
+            subs.append(_price_super_line(it, int(it.get("index", i))))
+            continue
         s = _price_line(it, i)
         if it.get("_base"):  # ensemble: geometric mean with the base-prompt pricing of the same line
             s2 = _price_line(it["_base"], i)
@@ -688,6 +783,60 @@ def price_items(items):
             s["_note"] = f"{s['_note']} [calib k_a {CALIB_K[0]:.3f} k_b {CALIB_K[1]:.3f}: a/b {a1}/{b1} -> {a}/{b}]"
         subs.append(s)
     return subs
+
+
+_SUPER_INSP_NOT = _re.compile(r"repair|replac|supply|install|camera|equipment|hire|dryer", _re.I)
+
+
+def _price_super_line(it, idx):
+    """Price a cross-provider line with coverage gating and disagreement-aware spread."""
+    sp = it.get("_super", {})
+    desc = str(it.get("description", ""))
+    is_device = bool(_DEVICE.search(desc))
+    is_insp = bool(_INSPECT.search(desc) and not _SUPER_INSP_NOT.search(desc) and not is_device)
+    inspect_k = 1.25 if is_insp else 1.0
+    spec = [("g4_i", 0.35, 1.05 * inspect_k), ("g4_b", 0.25, 0.98 * inspect_k),
+            ("lu_i", 0.25, 1.00 * inspect_k), ("lu_b", 0.15, (1.0 if is_device else 0.80) * inspect_k)]
+    arms = [(sp[k], w, km) for k, w, km in spec if k in sp]
+    total_w = sum(w for _, w, _ in arms)
+    cov_w, med_logs, p10_logs, p90_logs, med_w = 0.0, [], [], [], []
+    for x, w, km in arms:
+        ok = bool(x.get("covered", True)) and bool(x.get("related", True))
+        pok = min(max(_num(x.get("p_ok"), 1.0 if ok else 0.0) or 0.0, 0.0), 1.0)
+        cov_w += w * (max(pok, 0.90) if ok else min(pok, 0.08))
+        med = (_num(x.get("median"), 0.0) or 0.0) * km
+        if ok and med > 0:
+            p10 = (_num(x.get("p10"), med * 0.75) or med * 0.75) * km
+            p90 = (_num(x.get("p90"), med * 1.35) or med * 1.35) * km
+            med_logs.append(math.log(med)); p10_logs.append(math.log(max(p10, med * 0.2)))
+            p90_logs.append(math.log(max(p90, med * 1.02))); med_w.append(w)
+    p_cov = cov_w / total_w if total_w else 0.0
+    if not med_w or p_cov < 0.20:
+        return {"index": idx, "charge_price": 0.0, "acceptance_limit": 0.0,
+                "_note": f"{it.get('reason', '')} [super p_cov={p_cov:.2f} -> 0]",
+                "_desc": desc, "_med": 0.0, "_p_ok": round(p_cov, 3)}
+    sw = sum(med_w)
+    mu = sum(w * v for w, v in zip(med_w, med_logs)) / sw
+    sig_in = (sum(w * v for w, v in zip(med_w, p90_logs)) / sw -
+              sum(w * v for w, v in zip(med_w, p10_logs)) / sw) / (2 * 1.2816)
+    var_inter = sum(w * (v - mu) ** 2 for w, v in zip(med_w, med_logs)) / sw
+    sigma = max(math.sqrt(sig_in ** 2 + var_inter), 0.22)
+    med = math.exp(mu)
+    caution_a = 1.0 if p_cov >= 0.70 else 0.80
+    a = med * math.exp(sigma * N.inv_cdf(SUPER_A_Q)) * caution_a
+    if p_cov >= SUPER_COV_B:
+        bq = SUPER_B_Q_LARGE if med >= LARGE_EUR else SUPER_B_Q
+        caution_b = 1.0 if p_cov >= 0.70 else 0.90
+        b = med * math.exp(sigma * N.inv_cdf(bq)) * caution_b
+        if med < RND_SMALL_EUR:
+            b = max(b, 1.25 * min(a, b))
+    else:
+        b = 0.0
+    a = min(max(a, 0.0), MAX_LINE_EUR)
+    b = min(max(b, 0.0), MAX_LINE_EUR)
+    return {"index": idx, "charge_price": round(a, 2), "acceptance_limit": round(b, 2),
+            "_note": f"{it.get('reason', '')} [super arms={list(sp)} med={med:.1f} sig={sigma:.2f} p_cov={p_cov:.2f}]",
+            "_desc": desc, "_med": round(med, 2), "_p_ok": round(p_cov, 3)}
 
 
 def _price_line(it, i):
@@ -790,6 +939,7 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
         f.write(f"- status: **{status}**, elapsed {secs:.1f}s, model `{MODEL}`, "
                 f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE}, B_Q={B_QUANTILE:.2f}"
                 f"{', RND %s (K_OTHER %.2f, base K %.2f, small-b x%.2f)' % (RND_MODE, K_OTHER, K_OTHER_BASE, RND_SMALL_B_MULT) if RND else ''}"
+                f"{', SUPER_ENS %s (%s)' % (int(SUPER_ENS), GEMINI_MODEL) if SUPER_ENS else ''}"
                 f", calib k_a={CALIB_K[0]:.3f} k_b={CALIB_K[1]:.3f}\n")  # calib.py parses k_a/k_b back: keep the format
         if subs and all("_service_shadow_b" in s for s in subs):
             from service_shadow import VERSION
@@ -824,6 +974,7 @@ def append_decisions(game_id, status, subs, dry=False):
                 f"mech_a_shrink {MECH_A_SHRINK}), effort `{REASONING_EFFORT}`, samples {N_SAMPLES}, "
                 f"temp {SAMPLE_TEMP}, a=q{A_QUANTILE:.2f}, b=q{B_QUANTILE:.2f}, a_mode {A_MODE}, K_OTHER {K_OTHER}, "
                 f"rnd={int(RND)}, calib k_a {CALIB_K[0]:.3f} k_b {CALIB_K[1]:.3f}"
+                f"{f', super={GEMINI_MODEL} a=q{SUPER_A_Q:.2f} b=q{SUPER_B_Q:.2f}/{SUPER_B_Q_LARGE:.2f}' if SUPER_ENS else ''}"
                 f"{'' if CALIB else ' (C2F_CALIB=0)'}, outcome: {status}\n")
         for s in subs or []:
             kind = ("zeroed (not covered/related or too uncertain)" if s["acceptance_limit"] == 0
@@ -838,7 +989,9 @@ def run_cfg():
     return {"model": MODEL, "effort": REASONING_EFFORT, "a_q": A_QUANTILE, "b_q": B_QUANTILE, "split": SPLIT,
             "sigma_floor": SIGMA_FLOOR, "a_mode": A_MODE, "samples": N_SAMPLES, "b_q_large": B_Q_LARGE,
             "large_eur": LARGE_EUR, "rnd": RND, "rnd_mode": RND_MODE, "k_other": K_OTHER, "k_other_base": K_OTHER_BASE,
-            "k_device": K_DEVICE, "k_inspect": K_INSPECT, "rnd_small_b_mult": RND_SMALL_B_MULT, "temp": SAMPLE_TEMP}
+            "k_device": K_DEVICE, "k_inspect": K_INSPECT, "rnd_small_b_mult": RND_SMALL_B_MULT, "temp": SAMPLE_TEMP,
+            "super_ens": SUPER_ENS, "gemini_model": GEMINI_MODEL, "super_a_q": SUPER_A_Q,
+            "super_b_q": SUPER_B_Q, "super_b_q_large": SUPER_B_Q_LARGE, "super_cov_b": SUPER_COV_B}
 
 
 def load_calib():
