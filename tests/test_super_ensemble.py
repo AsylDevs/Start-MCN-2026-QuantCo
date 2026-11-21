@@ -55,11 +55,10 @@ def test_super_excludes_camera_from_inspection_uplift():
 def test_enable_live_v2_and_sol_fallback_without_gemini_key(monkeypatch):
     m = load(C2F_SUPER_ENS="0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.delenv("C2F_SUPER_ENS", raising=False)
-    monkeypatch.delenv("C2F_SUPER_COND_A", raising=False)
-    monkeypatch.delenv("C2F_SPECIALIST_MEDIAN", raising=False)
+    monkeypatch.setenv("C2F_SUPER_ENS", "0")  # verify live_v2 overrides stale VM .env C2F_SUPER_ENS=0!
     m.enable_live_v2()
     assert m.SUPER_ENS and m.SUPER_COND_A and m.SPECIALIST_MEDIAN
+    assert m.SUPER_A_Q == 0.42 and m.SUPER_B_Q_LARGE == 0.58
     assert "conditional fair gross total" in m.SUPER_PROMPT
     called = []
     monkeypatch.setattr(m, "ask_llm_once", lambda case, t, pr, model=None, timeout=None: called.append(model) or [arm(100)])

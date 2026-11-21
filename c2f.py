@@ -142,16 +142,16 @@ SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A els
 
 
 def enable_live_v2():
-    """Activate V2.2 super-ensemble defaults for live CLI runs without requiring VM .env edits or altering import-time CI hashes."""
+    """Force V2.3 super-ensemble defaults on live CLI startup (overrides stale C2F_SUPER_ENS=0 in VM .env)."""
     global SUPER_ENS, SUPER_COND_A, SPECIALIST_MEDIAN, SUPER_A_Q, SUPER_B_Q, SUPER_B_Q_LARGE, SUPER_PROMPT, SUPER_PROMPT_BASE
     if os.environ.get("C2F_LIVE_V2", "1") == "0":
         return
-    SUPER_ENS = os.environ.get("C2F_SUPER_ENS", "1") != "0"
-    SUPER_COND_A = os.environ.get("C2F_SUPER_COND_A", "1") != "0"
-    SPECIALIST_MEDIAN = os.environ.get("C2F_SPECIALIST_MEDIAN", "1") != "0"
-    SUPER_A_Q = float(os.environ.get("C2F_SUPER_A_Q", "0.38"))
-    SUPER_B_Q = float(os.environ.get("C2F_SUPER_B_Q", "0.40"))
-    SUPER_B_Q_LARGE = float(os.environ.get("C2F_SUPER_B_Q_LARGE", "0.50"))
+    SUPER_ENS = True
+    SUPER_COND_A = os.environ.get("C2F_LIVE_COND_A", "1") != "0"
+    SPECIALIST_MEDIAN = os.environ.get("C2F_LIVE_SPECIALIST", "1") != "0"
+    SUPER_A_Q = float(os.environ.get("C2F_LIVE_A_Q", "0.42"))
+    SUPER_B_Q = float(os.environ.get("C2F_LIVE_B_Q", "0.50"))
+    SUPER_B_Q_LARGE = float(os.environ.get("C2F_LIVE_B_Q_LARGE", "0.58"))
     SUPER_PROMPT = PROMPT.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
     SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
 
@@ -833,11 +833,11 @@ def _price_super_line(it, idx):
     inspect_k = 1.25 if is_insp else 1.0
     has_gemini = bool(os.environ.get("GEMINI_API_KEY", "").strip())
     if has_gemini:
-        spec = [("g4_i", 0.42, 1.05 * inspect_k), ("g4_b", 0.28, 0.98 * inspect_k),
-                ("lu_i", 0.18, 1.00 * inspect_k), ("lu_b", 0.12, (1.0 if is_device else 0.85) * inspect_k)]
+        spec = [("g4_i", 0.40, 1.06 * inspect_k), ("g4_b", 0.30, 1.00 * inspect_k),
+                ("lu_i", 0.15, 1.05 * inspect_k), ("lu_b", 0.15, (1.0 if is_device else 0.95) * inspect_k)]
     else:
-        spec = [("g4_i", 0.30, 1.00 * inspect_k), ("g4_b", 0.20, (1.0 if is_device else 0.88) * inspect_k),
-                ("lu_i", 0.30, 1.00 * inspect_k), ("lu_b", 0.20, (1.0 if is_device else 0.85) * inspect_k)]
+        spec = [("g4_i", 0.25, 1.05 * inspect_k), ("g4_b", 0.25, (1.0 if is_device else 0.96) * inspect_k),
+                ("lu_i", 0.25, 1.05 * inspect_k), ("lu_b", 0.25, (1.0 if is_device else 0.95) * inspect_k)]
     arms = [(sp[k], w, km) for k, w, km in spec if k in sp]
     total_w = sum(w for _, w, _ in arms)
     max_hours_med = max(((_num(x.get("median"), 0.0) or 0.0) * km for x, _, km in arms
