@@ -253,3 +253,21 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 |---|---|---|---|---|---|---|
 | 1 | 457.34 | 558.88 | 700.0 | 0.8566666666666667 | Laptop accidental damage repair (cracked screen and lower-ri | Sudden vehicle movement caused documented screen and corner damage; repair is covered, subject to equivalent-specification pricing. [n=3, medians=[550.0, 700.0, 900.0]] |
 - **Result (game 6, 14:0x UTC):** net +1,151 (overall 2nd, 22,691 vs 404 at 30,280; 404 made +8,140 in this game). Single laptop line, a=457.34 <= t (a rival's fair bill of 744 proves t >= 744; our median 700 from samples 550/700/900, a only 0.61x of t). 4 wrongful rejections of our bill (income 5,945) but cost 4,795: nine rival bills of 240-526 accepted, and the 744 bill wrongly rejected (b=558.88, penalty about 372). Laptop lines have now come out t >= about the median in games 2, 5, 6 (ratios 1.15/1.07, 0.97, 1.06). A wide sample spread (550-900) plus q0.20 pushes a far below the median.
+
+## Game 7 - 2026-11-21 14:20:06 UTC
+- status: **PHASE-1 fast submit 2 lines (1 sample; overwritten by final)**, elapsed 5.8s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40
+- lines: 2, sum a = 784.80, sum b = 859.82
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 784.80 | 859.82 | 950.0 | 0.96 | Internal frost-burst fitting repair including thermal-imagin | Internal frost-fractured fitting and leak location are covered; thermal investigation falls within the EUR 2,500 cap. |
+| 2 | 0.00 | 0.00 | 0 | 0.04 | Exterior facade frost damage repair (re-plaster and repaint) | Exterior frost peril is optional and no schedule agreement is supplied; consequential facade work is excluded without it. |
+
+## Game 7 - 2026-11-21 14:20:07 UTC
+- status: **submitted 2 lines**, elapsed 6.8s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40
+- lines: 2, sum a = 778.27, sum b = 852.96
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 778.27 | 852.96 | 950.0 | 0.9366666666666666 | Internal frost-burst fitting repair including thermal-imagin | Internal frost-fractured fitting and leak location are covered; thermal investigation falls within the EUR 2,500 cap. [n=3, medians=[650.0, 950.0, 950.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.02666666666666667 | Exterior facade frost damage repair (re-plaster and repaint) | Exterior frost peril is optional and no schedule agreement is supplied; consequential facade work is excluded without it. [n=3, medians=[0.0, 0.0, 0.0]] |

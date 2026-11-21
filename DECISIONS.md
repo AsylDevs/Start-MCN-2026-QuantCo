@@ -114,3 +114,13 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Infra decisions - 2026-11-21 (logged late, found in rules audit 14:20 UTC)
 - 14:10 UTC `switch.py` was run once before the quantile edit had applied (macOS sed failed), so the daemon was restarted twice (14:10:03 and 14:10:23) with watchdog respawns within 3s; no game window was open. Second restart carried the 0.30/0.40 config. `switch.py` now polls up to 20s for the respawn.
 - 14:14 `ANTHROPIC_API_KEY` stored in gitignored `.env`; `pillow` installed in `.venv` (downscales photos > 3 MB for the Claude API). Watchdog (`watchdog.sh`) supervises the daemon.
+
+## Game 7 - auto decisions 14:20:06 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: phase-1 fast submit (1 sample)
+- line 1 (Internal frost-burst fitting repair including): priced a=784.80 b=859.82; model median 950.0, p_ok 0.96
+- line 2 (Exterior facade frost damage repair (re-plast): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.04
+
+## Game 7 - auto decisions 14:20:07 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: submitted 2 lines
+- line 1 (Internal frost-burst fitting repair including): priced a=778.27 b=852.96; model median 950.0, p_ok 0.9366666666666666
+- line 2 (Exterior facade frost damage repair (re-plast): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02666666666666667
