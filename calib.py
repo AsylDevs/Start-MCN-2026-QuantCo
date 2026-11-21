@@ -39,7 +39,7 @@ WINDOW = int(os.environ.get("C2F_CALIB_WINDOW", "12"))      # games
 PRIOR_SD = float(os.environ.get("C2F_CALIB_PRIOR_SD", "0.15"))  # how far k may move from 1; the main robustness knob
 P_A = float(os.environ.get("C2F_CALIB_PA", "0.30"))
 P_B = float(os.environ.get("C2F_CALIB_PB", str(1 / 3)))
-K_MIN, K_MAX = float(os.environ.get("C2F_CALIB_KMIN", "0.6")), float(os.environ.get("C2F_CALIB_KMAX", "2.5"))
+K_MIN, K_MAX = float(os.environ.get("C2F_CALIB_KMIN", "0.8")), float(os.environ.get("C2F_CALIB_KMAX", "1.5"))
 N = NormalDist()
 
 
@@ -228,7 +228,7 @@ def apply(a, b, k_a, k_b):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "show"
-    model = os.environ.get("OPENAI_MODEL", "claude-opus-5-5")
+    model = os.environ.get("OPENAI_MODEL", "gpt-5.6-luna")
     if cmd == "update":
         print(json.dumps(update(model), indent=1))
     elif cmd == "backtest":
