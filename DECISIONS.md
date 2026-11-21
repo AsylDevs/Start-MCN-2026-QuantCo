@@ -150,3 +150,9 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - settings: model `gpt-5.6-luna` (split=1, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.50, outcome: dry run, not submitted
 - line 1 (Internal frost-burst fitting repair including): priced a=695.55 b=919.64; model median 950.0, p_ok 0.95
 - line 2 (Exterior facade frost damage repair (re-plast): zeroed (not covered/related or too uncertain); model median 2200.0, p_ok 0.0
+
+## Post-game-7 check of the deployed PR #3 config - 2026-11-21 14:30 UTC
+- No change. Re-scored live (A_Q 0.30 / B_Q 0.40, combined prompt) vs deployed PR #3 (split, B_Q 0.5) using t-intervals from ALL teams' public transactions (backtest.py only uses alpha's and counts fraud accepted as 0, so it cannot price b).
+- Insurer side on the real rival bills, games 1-7: live b cost 28,857, new b 25,586 (about 3.3k cheaper; b x0.8 would cost 31,581). Supports B_Q 0.5.
+- Issuer side: roughly flat to slightly worse excluding game 1 (new a overshoots G3L5 at 290 vs t < 188 and keeps under-pricing labour lines, G4L3 36 vs t >= 129). Net: keep PR #3 deployed; the earlier "-21k low proxy" was an artefact of unknown lines.
+- Follow-ups proposed to the user: all-team truth in backtest.py, re-add the labour/sundries rule to the policy-free price prompt with travel/vehicle at a flat rate, push commits so teammates get KEYS.md, confirm asyl-bot is not running.

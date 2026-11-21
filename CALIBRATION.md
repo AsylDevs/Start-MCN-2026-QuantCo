@@ -21,7 +21,9 @@ Bounds on t from alpha's transactions: `lo` = a fair bill seen (t >= lo), `hi` =
 | 4 | 3 | 50 | 41.3 | 129 | - | ok (a<=t) | t > median |
 | 5 | 1 | 1200 | 891.91 | 1166 | - | ok (a<=t) | inconclusive |
 | 6 | 1 | 700 | 457.34 | 744 | - | ok (a<=t) | t > median |
+| 7 | 1 | 950 | 778.27 | 0 | 778 | OVERSHOT | t < median |
+| 7 | 2 | 0 | 0 | 0 | - | zero line | inconclusive |
 
-Priced lines: 12; overshot t: 4 (33%); t above median: 4, below: 4.
-Log-errors where a bound crosses the median (n=8): mean +0.05, rms 0.37
+Priced lines: 13; overshot t: 5 (38%); t above median: 4, below: 5.
+Log-errors where a bound crosses the median (n=9): mean +0.02, rms 0.36
 Use rms as the sigma floor candidate (C2F_SIGMA_FLOOR) and mean as a bias factor once n >= 10.
