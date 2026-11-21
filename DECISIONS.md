@@ -1303,3 +1303,7 @@ Record provider response counts for every successful mixed-provider final, inclu
 ## Game 40 - scored result
 - Public leaderboard result: **-4,458.45 EUR net** for alpha; cumulative net **3,676.62 EUR**, rank **8** after 40 completed games.
 - PR 20 observability worked: final provider coverage was 17/17 Gemini, 17/17 primary, and 17/17 both. The specialist shadow candidate made no quote changes, and `C2F_SPECIALIST_MEDIAN` remained off, so submitted prices were unchanged by that rule.
+
+## Game 40 research decision on technician and helper hours
+
+Test a reviewer-only alternative in shadow on explicit hourly invoices. Record billed hours, model-allowed hours, the stated reason for any reduction, gross hourly rate and a second limit using billed hours. Score the accepted final against own settlements, including admitted inflated bills and zero-change games. Track two distinct failures: unsupported reductions in billed hours (game 39) and disagreement between the written gross total and final limit despite full provider coverage (game 40). Preserve the issuer price during this experiment. The previously tested specialist rule had zero eligible work in games 39 and 40. [Hourly sensitivity and game 21 downside](GAME_LOG.md#hourly-reviewer-limit-replay)
