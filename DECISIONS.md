@@ -214,3 +214,12 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## Manual decision - merge origin/main into navneet-pipeline - 2026-11-21
 - Merged origin/main (GCP VM hosting, deploy/) into navneet-pipeline; only conflict was README.md (kept both the split-pricing and Hosting sections).
 - `tests/test_split.py::test_b_default_not_below_median_minus_sigma` still asserted the old B_Q=0.5 default; updated to the current defaults (B_Q 0.40, K_OTHER 0.7). No pricing code changed.
+
+## Own-data backtests of b and a scaling - 2026-11-21 ~15:15 UTC (Asyl's session)
+- Added `backtest_b.py` and `backtest_a.py`: both use ONLY alpha's own transactions (via calibrate.py helpers). No config change.
+- b x k (games 1-10): a blanket stricter limit does not pay. k=0.9: saves 1,873 of known inflated bills but costs 3,141 extra on known fair bills (net -1.2k); k=0.7: net -6.1k .. +4.6k depending on unresolved bills. Do not add a global b shrink.
+- a x k (games 1-10): actual income 58.1k; k=0.8 gives 38.9k .. 99.7k. Own data cannot settle it because we do not see how reviewers who rejected us would treat a lower bill.
+- Games 8-10: we paid 0 penalties (we never rejected a fair bill) but our bills were rejected at 0 in 37/77, 11/77 and 9/22 cases. The loss is the estimate itself (median above t), not the a/b quantiles. Best lever: better medians (model, effort, per-trade bias), tested with backtest.py on the LLM cache.
+- Game 10 (net -764) is not in GAME_LOG.md on navneet-pipeline yet: check the VM pushes its logs.
+- Split by line type (own data, games 1-9 logged): laptop lines: any stricter b only costs (k=0.9: +2.6k paid on fair bills, 0 saved). Non-laptop lines: stricter b pays (k=0.9: saves 1.9k, costs 0.6k; k=0.7: saves 2.1k, costs 1.1k, plus 7.1k of bills we cannot classify). The live K_OTHER 0.7 already gives roughly k=0.7 on non-laptop lines, so this supports the current config; going further is unproven.
+- Game 10 (net -764): one priced line, our bill 495 rejected at 0 by 9 of 11 (t < 495), we accepted all 8 rival bills (125-442, cost 1,754). Even after K_OTHER 0.7 our estimate overshot. Game 10 key and log entry are not pushed to navneet-pipeline, so calibrate.py cannot use it yet.
