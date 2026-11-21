@@ -1841,3 +1841,7 @@ Game 21 accounts for the earlier downside. Four rejected zero-payment bills on t
 ## Game 43 repair shadow replay
 
 The paired Sol replay on the released case moved technician charge/limit from €136.22/€166.37 to €415.03/€508.99 and helper from €0/€0 to €127.04/€253.23. The new sensor and valve stayed at zero. Against the actual game 43 quotes, the compatible net gain was €6,695–€10,216 across both roles. The actual net loss was about €16,167. This was an offline replay; no new game was submitted. The frozen comparison also covers games 21, 39 and 40. [Results and source data](research/standard-repair/README.md)
+
+## Game 44 shadow review
+
+Live net −€6,419.49 on 22 lines. The first technician's limit rejected seven fair bills. The second technician's identical €474.04 charge exceeded the fair threshold. The unchanged Sol repair shadow's insurer delta spanned −€1,314.52 to +€2,120.73. A retrospective GPT-5.6 Luna classifier retained the control limit on the repeated technician row, with a €1,880.58 insurer saving against its matched Luna control. Game 44 informed this rule. [Frozen replays and per-line evidence](research/standard-repair/README.md#game-44-and-structured-classification)

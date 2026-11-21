@@ -65,6 +65,11 @@ def validate(items, expected, require_calc=True):
             raise ValueError("unordered or out-of-range belief")
 
 
+def case_hashes(root, case):
+    files = [case["invoice_pdf"], c2f.find(root, "description.txt"), c2f.find(root, "policy.txt"), *case["images"]]
+    return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+
+
 def collect(game, root, samples, control=False):
     started = time.monotonic()
     case = c2f.load_case(root)
@@ -80,10 +85,9 @@ def collect(game, root, samples, control=False):
         for items in group:
             validate(items, ids, require_calc=not control or arm == "itemise")
     merged = c2f.merge_ensemble(c2f.aggregate(draws["itemise"]), c2f.aggregate(draws["base"]))
-    files = [case["invoice_pdf"], c2f.find(root, "description.txt"), c2f.find(root, "policy.txt"), *case["images"]]
     return dict(version=VERSION, treatment="control" if control else "candidate", game=game, recorded_at=datetime.now(timezone.utc).isoformat(),
                 elapsed_s=round(time.monotonic() - started, 3), config=c2f.run_cfg(), prompts=instructions, samples=samples, draws=draws,
-                files={str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
+                files=case_hashes(root, case),
                 quotes=c2f.clean(c2f.price_items(merged)))
 
 
@@ -152,6 +156,14 @@ def frozen(path):
                 total[0] += pair[0]
                 total[1] += pair[1]
         print_bounds("Total", totals)
+    for game, data in games.items():
+        if "classification" in data:
+            from repair_fields import route
+            result = route(data["candidate"], data["control"], data["classification"])
+            lines = {int(i): line for i, line in data["lines"].items()}
+            live = {i: row["live"] for i, row in lines.items()}
+            for label, reference in (("live", None), ("same-model control", data["control"])):
+                print_bounds(f"{game} classified vs {label}", score(result, live, unpack(lines), reference))
 
 
 def main():
@@ -162,7 +174,18 @@ def main():
     draw.add_argument("case_dir", type=Path)
     draw.add_argument("output", type=Path)
     draw.add_argument("--samples", type=int, choices=(1, 2, 3), default=3)
-    draw.add_argument("--control", action="store_true", help="use incumbent prompts with the same Sol configuration")
+    draw.add_argument("--control", action="store_true", help="use incumbent prompts with the same model configuration")
+    fields = sub.add_parser("classify", help="extract typed case evidence without pricing or settlements")
+    fields.add_argument("game", type=int)
+    fields.add_argument("case_dir", type=Path)
+    fields.add_argument("output", type=Path)
+    selection = sub.add_parser("route", help="apply classified fields to matched, saved price draws")
+    for name in ("candidate", "control", "classification", "output"):
+        selection.add_argument(name, type=Path)
+    history = sub.add_parser("materials", help="inspect matching rows from earlier released cases")
+    history.add_argument("classification", type=Path)
+    history.add_argument("case_dir", type=Path)
+    history.add_argument("--prior", nargs=2, action="append", metavar=("GAME", "CASE_DIR"), required=True)
     compare = sub.add_parser("score")
     compare.add_argument("records", type=Path, nargs="+")
     compare.add_argument("--control-dir", type=Path, help="compare against GAME.json control draws in this directory")
@@ -170,15 +193,36 @@ def main():
     archive.add_argument("path", type=Path, nargs="?", default=Path(__file__).parent /
                          "research/standard-repair/four-games.json.gz")
     args = cli.parse_args()
-    if args.command == "collect":
+    if args.command in ("collect", "classify"):
         if args.output.exists():
             cli.error("output already exists")
-        if (c2f.MODEL != "gpt-6.2-sol" or not c2f.ENSEMBLE or c2f.SPLIT or c2f.SUPER_ENS
+        if (c2f.MODEL not in ("gpt-6.2-sol", "gpt-5.6-luna") or not c2f.ENSEMBLE or c2f.SPLIT or c2f.SUPER_ENS
                 or os.environ.get("C2F_OPENAI_FALLBACK_MODEL")):
-            cli.error("use the Sol-only base + itemise ensemble and unset C2F_OPENAI_FALLBACK_MODEL for this process")
+            cli.error("select gpt-6.2-sol or gpt-5.6-luna for the single-model base + itemise ensemble and unset C2F_OPENAI_FALLBACK_MODEL for this process")
         if args.game < 1:
             cli.error("expected a positive game ID")
-        save(args.output, collect(args.game, args.case_dir, args.samples, args.control))
+        if args.command == "collect":
+            save(args.output, collect(args.game, args.case_dir, args.samples, args.control))
+        else:
+            from repair_fields import classify
+            case = c2f.load_case(args.case_dir)
+            save(args.output, dict(classify(case), game=args.game, files=case_hashes(args.case_dir, case)))
+    elif args.command == "materials":
+        import calib
+        from repair_fields import material_history
+        fields = json.loads(args.classification.read_text())
+        case = c2f.load_case(args.case_dir)
+        if fields["files"] != case_hashes(args.case_dir, case):
+            cli.error("classification does not match current case")
+        prior_cases = [(int(g), Path(d)) for g, d in args.prior]
+        if any(not 0 < g < fields["game"] for g, _ in prior_cases):
+            cli.error("prior cases must precede the classified game")
+        priors = [(g, c2f.load_case(d)["invoice"], calib.transactions(g)) for g, d in prior_cases]
+        print(json.dumps(material_history(fields["game"], case, fields, priors), indent=2))
+    elif args.command == "route":
+        from repair_fields import route
+        save(args.output, route(*(json.loads(p.read_text()) for p in
+                                  (args.candidate, args.control, args.classification))))
     elif args.command == "frozen":
         frozen(args.path)
     else:

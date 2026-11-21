@@ -1381,3 +1381,7 @@ The proposed implementation records the two hourly limits in shadow and preserve
 ## Game 43 follow-up on repair quantities
 
 Tested a standard-equivalent repair reconstruction and a separate itemised deduction audit. Both read the released case independently of the incumbent, including lines it had zeroed. Retained the deployed quantile and ensemble pricing for the comparison. Against the four historical submissions the insurer-only lower bound gained €5,409 and remained positive without its largest contributor. The issuer-only lower bound turned negative under that check. Game 21 exposed a false-overlap risk on 14 technician hours. Prioritise the insurer-only shadow for a consecutive forward block and preserve the current Sol/Luna VM configuration. [Method, ablations and promotion criteria](research/standard-repair/README.md)
+
+## Game 44 classification experiment
+
+Separate the invoice facts from the decision to raise an insurer limit. Record line type, scope, quantity conflict, overlap reference and source excerpt. Allow a labour increase only when the model assessment and invoice checks agree. Compare disputed material quantities to matching earlier invoices for review. Keep this research path separate from deployment and score it against a same-model control across a consecutive forward block. [Decision and replay](research/standard-repair/README.md#game-44-and-structured-classification)
