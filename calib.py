@@ -39,7 +39,7 @@ WINDOW = int(os.environ.get("C2F_CALIB_WINDOW", "12"))      # games
 PRIOR_SD = float(os.environ.get("C2F_CALIB_PRIOR_SD", "0.15"))  # how far k may move from 1; the main robustness knob
 P_A = float(os.environ.get("C2F_CALIB_PA", "0.30"))
 P_B = float(os.environ.get("C2F_CALIB_PB", str(1 / 3)))
-MIN_N = int(os.environ.get("C2F_CALIB_MIN_N", "15"))  # fewer observed lines than this -> keep k = 1 (no data, no change)
+MIN_N = int(os.environ.get("C2F_CALIB_MIN_N", "20"))  # fewer observed lines than this -> load() returns k = 1 (no data, no change)
 K_MIN, K_MAX = float(os.environ.get("C2F_CALIB_KMIN", "0.8")), float(os.environ.get("C2F_CALIB_KMAX", "1.5"))
 N = NormalDist()
 
@@ -178,8 +178,6 @@ def update(model, cfg=None, window=None):
     bnds = {g: bounds(transactions(g), log[g]["lines"]) for g in games}
     oa, ob = observations(games, ref, bnds)
     k_a, k_b, mu_a, mu_b = factors(oa, ob)
-    if len(oa) < MIN_N or len(ob) < MIN_N:  # e.g. a new model with a handful of live lines: a 9% shift off 7 lines is noise
-        k_a, k_b = 1.0, 1.0
     state = {"model": model, "k_a": round(k_a, 3), "k_b": round(k_b, 3), "mu_a": mu_a, "mu_b": mu_b,
              "n_a": len(oa), "n_b": len(ob), "games": games, "through_game": max(done) if done else 0,
              "sigma": S, "window": window, "p_a": P_A, "p_b": P_B, "updated": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())}
@@ -194,6 +192,9 @@ def load(model):
     try:
         st = json.loads(STATE.read_text())
         if st.get("model") == model:
+            if min(st.get("n_a", 0), st.get("n_b", 0)) < MIN_N:  # a handful of lines (e.g. a new model) must not move the level
+                print(f"calib: n_a {st.get('n_a', 0)} / n_b {st.get('n_b', 0)} < {MIN_N}, using k = 1")
+                return 1.0, 1.0, st
             return float(st["k_a"]), float(st["k_b"]), st
     except Exception:
         pass
