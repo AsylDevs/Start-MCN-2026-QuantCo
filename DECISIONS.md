@@ -62,3 +62,15 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - Phase-1 fast submit: the first finished LLM sample is submitted immediately, the 3-sample aggregate overwrites it (deadline 47s). Why: a failed/slow LLM call previously left a=b=0 on every line. Daemon no longer marks a game done until play() succeeds; retries until age 50s. Daemon runs under `caffeinate`.
 - Prompt: extract numeric anchors from description.txt and keep line totals consistent (game 2 laptop: medians 700/320 vs t >= 808/342).
 - Sigma floor 0.05 -> 0.25 (`C2F_SIGMA_FLOOR`): observed per-line error about +/-25-30%. a/b rules unchanged (quantile). Evidence: research/2026-11-21-technical-c2f-gap-analysis.md (only 7 informative lines; revisit with more games).
+
+## Game 4 - auto decisions 13:40:10 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.33, outcome: phase-1 fast submit (1 sample)
+- line 1 (Recover stolen bicycle from secured location,): priced a=187.67 b=192.79; model median 220.0, p_ok 0.97
+- line 2 (Repair theft damage to bicycle (frame and bra): priced a=212.09 b=217.82; model median 250.0, p_ok 0.94
+- line 3 (Labour and sundries): priced a=21.62 b=22.75; model median 30.0, p_ok 0.72
+
+## Game 4 - auto decisions 13:40:11 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.33, outcome: submitted 3 lines
+- line 1 (Recover stolen bicycle from secured location,): priced a=186.91 b=192.09; model median 220.0, p_ok 0.9633333333333333
+- line 2 (Repair theft damage to bicycle (frame and bra): priced a=227.62 b=233.94; model median 270.0, p_ok 0.9299999999999999
+- line 3 (Labour and sundries): priced a=41.30 b=42.55; model median 50.0, p_ok 0.74

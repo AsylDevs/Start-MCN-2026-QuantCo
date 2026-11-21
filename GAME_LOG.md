@@ -183,3 +183,28 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 4 | 286.77 | 296.98 | 357.0 | 0.9266666666666666 | Repair of dented and gouged solid-wood door frame | Impact directly damaged insured cabinet timber; market-appropriate repair and refinishing is approximately €357 gross. [n=3, medians=[327.0, 357.0, 425.0]] |
 | 5 | 180.01 | 188.01 | 238.0 | 0.8966666666666667 | Repair and refinish of scratched and chipped wooden shelf | The described impact caused the shelf damage; reasonable local repair and refinishing is approximately €238 gross. [n=3, medians=[178.0, 238.0, 250.0]] |
 | 6 | 36.75 | 38.31 | 48.0 | 0.76 | Vehicle costs | One attendance is payable because covered timber repairs were performed; reasonable German call-out/vehicle charge is about €48 gross. [n=3, medians=[47.0, 48.0, 60.0]] |
+
+## Game 4 - 2026-11-21 13:40:10 UTC
+- status: **PHASE-1 fast submit 3 lines (1 sample; overwritten by final)**, elapsed 8.7s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.33
+- lines: 3, sum a = 421.38, sum b = 433.36
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 187.67 | 192.79 | 220.0 | 0.97 | Recover stolen bicycle from secured location, incl. locksmit | Necessary recovery and lock cutting are covered; mobility-equipment costs share the EUR 500 sub-limit. |
+| 2 | 212.09 | 217.82 | 250.0 | 0.94 | Repair theft damage to bicycle (frame and brakes) | Frame and brake damage is reported theft damage; standard-grade repair is covered within the mobility sub-limit. |
+| 3 | 21.62 | 22.75 | 30.0 | 0.72 | Labour and sundries | Reasonable allocated labour and consumables are covered, but only insofar as serving covered recovery or repair. |
+
+## Game 4 - 2026-11-21 13:40:11 UTC
+- status: **submitted 3 lines**, elapsed 10.0s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.33
+- lines: 3, sum a = 455.83, sum b = 468.58
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 186.91 | 192.09 | 220.0 | 0.9633333333333333 | Recover stolen bicycle from secured location, incl. locksmit | Necessary recovery and lock cutting are covered; mobility-equipment costs share the EUR 500 sub-limit. [n=3, medians=[180.0, 220.0, 220.0]] |
+| 2 | 227.62 | 233.94 | 270.0 | 0.9299999999999999 | Repair theft damage to bicycle (frame and brakes) | Frame and brake damage is reported theft damage; standard-grade repair is covered within the mobility sub-limit. [n=3, medians=[250.0, 270.0, 300.0]] |
+| 3 | 41.30 | 42.55 | 50.0 | 0.74 | Labour and sundries | Reasonable allocated labour and consumables are covered, but only insofar as serving covered recovery or repair. [n=3, medians=[30.0, 50.0, 80.0]] |
+- **Result (game 4, leaderboard):** net +3,197, best of the 12 teams in this game (Kiebler +2,613, TRINNERS +2,371, 404 +1,685); overall 2nd, 15,603 vs 404 at 17,294. Phase-1 fast submit (13:40:10) was overwritten by the 3-sample final submit (13:40:11).
+  - Line 1 (bike recovery): a=186.91 > t, all insurers that reviewed rejected for 0 income. Kiebler's 119.55 was also > t, so t < 119.55 while our median was 220 (EUR 500 mobility sub-limit shared across lines was likely the cause; the model ignored how it splits).
+  - Line 2 (bike repair): a=227.62 <= t (accepted a, rejected 1.5a); t is in [227.6, 253.5) (Humble Legends 253.47 was > t). Median 270 slightly high, a nicely just under t.
+  - Line 3 (labour): a=41.30 far too low. t >= 129.41 (404 billed 129.41 and Humble Legends 97.10, both rejected by all 11 and paid 1.5x). We left roughly 1,500 on the table here (median 50 vs t >= 129).
+- Takeaway: line 1 and 3 errors point in opposite directions (sub-limit overestimated, small "labour and sundries" lines underestimated); medians are noisy line by line, not biased overall. No tuning change made.
