@@ -13,9 +13,9 @@ WORK = re.compile(r"\b(?:labou?r|technician|helper|installer|plumber|electrician
 NON_LABOR = re.compile(r"\b(?:hire|rental|equipment|machine|device|materials?|vehicle|dryer)\b", re.I)
 QUANTITY = re.compile(rf"(.+?)\s*({NUMBER})\s*{HOUR}", re.I)
 CALC = re.compile(
-    rf"({NUMBER})\s*{HOUR}\s*[x×*]\s*(?:EUR|€)?\s*({NUMBER})\s*(?:EUR|€)?"
-    rf"(?:\s*/\s*{HOUR})?\s+net(?:\s*/\s*{HOUR})?(?:\s*=\s*({NUMBER}))?"
-    rf"(?:,\s*then)?\s*[x×*]\s*(1[.,]19)(?:\s*=\s*({NUMBER})\s*(?:EUR|€)?)?\s*",
+    rf"({NUMBER})\s*(?:skilled\s+)?{HOUR}\s*[x×*]\s*(?:EUR|€)?\s*({NUMBER})\s*(?:EUR|€)?"
+    rf"(?:\s*/\s*{HOUR})?\s+net(?:\s*/\s*{HOUR})?(?:\s*=\s*(?:EUR|€)?\s*({NUMBER})(?:\s*net)?)?"
+    rf"(?:,\s*then|;)?\s*[x×*]\s*(1[.,]19)(?:\s+VAT)?(?:\s*=\s*(?:EUR|€)?\s*({NUMBER})\s*(?:EUR|€)?(?:\s*gross)?)?\.?\s*",
     re.I,
 )
 RESTRICTION = re.compile(r"\b(?:duplicat\w*|excluded|deductible|sublimit|cap(?:ped)?|shared limit|already billed|not covered)\b", re.I)

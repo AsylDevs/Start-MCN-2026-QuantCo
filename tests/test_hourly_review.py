@@ -63,3 +63,12 @@ def test_runner_and_recorded_replay(tmp_path, monkeypatch):
         hourly.review(invoice("1 Helper hours 2hrs", "1 Helper hours 4hrs"), subs, 1000)
     with pytest.raises(ValueError):
         hourly.review("invalid table", subs, 1000)
+
+
+@pytest.mark.parametrize("calc", [
+    "1 skilled hour × €65 net × 1.19 = €77.35 gross.",
+    "1 h x EUR 65 net/hour = EUR 65 net; x 1.19 VAT",
+])
+def test_equivalent_hourly_formulas(calc):
+    record = hourly.review(invoice("1 Skilled worker hours 1hrs"), [sub(1, calc, a=50, b=60)], 1000)[1]
+    assert record["calculated"] == 77.35
