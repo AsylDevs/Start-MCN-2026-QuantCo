@@ -130,6 +130,14 @@ SUPER_A_Q = float(os.environ.get("C2F_SUPER_A_Q", "0.35"))
 SUPER_B_Q = float(os.environ.get("C2F_SUPER_B_Q", "0.35"))
 SUPER_B_Q_LARGE = float(os.environ.get("C2F_SUPER_B_Q_LARGE", "0.44"))
 SUPER_COV_B = float(os.environ.get("C2F_SUPER_COV_B", "0.45"))
+SUPER_COND_A = os.environ.get("C2F_SUPER_COND_A", "0") != "0"
+_COND_OLD = "p_ok = your probability (0-1) that the line is BOTH covered and related (if not, fair value is 0)."
+_QTY_RULE = ("CRITICAL QUANTITY RULE: price the FULL invoiced quantity/hours; never reduce them except for explicit "
+             "numeric policy sub-limits, percentage deductions, or covered-vs-excluded apportionment.")
+_COND_NEW = ("p_ok = your probability (0-1) that the line is BOTH covered and related. Give p10, median and p90 "
+             "as the conditional fair gross total if covered and related (positive except pure admin/processing fees). " + _QTY_RULE)
+SUPER_PROMPT = PROMPT.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
+SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
 
 
 CLASSIFY_PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
@@ -615,12 +623,15 @@ def ask_gemini_once(case, temperature=0.0, prompt=None):
         if p:
             head, b64 = p["image_url"]["url"].split(",", 1)
             parts.append({"inline_data": {"mime_type": head[5:].split(";")[0], "data": b64}})
+    # Large invoices need a lower thinking budget to return all line items before
+    # the shared ensemble deadline.
+    budget = min(GEMINI_THINK, 1024) if invoice_line_count(case["invoice"]) >= 10 else GEMINI_THINK
     body = json.dumps({
-        "systemInstruction": {"parts": [{"text": prompt or PROMPT}]},
+        "systemInstruction": {"parts": [{"text": prompt or SUPER_PROMPT}]},
         "contents": [{"role": "user", "parts": parts}],
         "generationConfig": {"temperature": temperature, "responseMimeType": "application/json",
                               "responseSchema": _GEMINI_SCHEMA,
-                              "thinkingConfig": {"thinkingBudget": GEMINI_THINK}},
+                              "thinkingConfig": {"thinkingBudget": budget}},
     }).encode()
     req = urllib.request.Request(
         f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}",
@@ -638,12 +649,12 @@ def ask_llm_super_ensemble(case, on_first=None, deadline=47):
     last_err, fast_done, errors = None, False, []
     ex = ThreadPoolExecutor(6)
     futs = {
-        ex.submit(ask_gemini_once, case, 0.0, PROMPT): "g4_i",
-        ex.submit(ask_gemini_once, case, 0.0, PROMPT_BASE): "g4_b",
-        ex.submit(ask_llm_once, case, 0.0, PROMPT): "lu_i",
-        ex.submit(ask_llm_once, case, SAMPLE_TEMP, PROMPT): "lu_i",
-        ex.submit(ask_llm_once, case, 0.0, PROMPT_BASE): "lu_b",
-        ex.submit(ask_llm_once, case, SAMPLE_TEMP, PROMPT_BASE): "lu_b",
+        ex.submit(ask_gemini_once, case, 0.0, SUPER_PROMPT): "g4_i",
+        ex.submit(ask_gemini_once, case, 0.0, SUPER_PROMPT_BASE): "g4_b",
+        ex.submit(ask_llm_once, case, 0.0, SUPER_PROMPT): "lu_i",
+        ex.submit(ask_llm_once, case, SAMPLE_TEMP, SUPER_PROMPT): "lu_i",
+        ex.submit(ask_llm_once, case, 0.0, SUPER_PROMPT_BASE): "lu_b",
+        ex.submit(ask_llm_once, case, SAMPLE_TEMP, SUPER_PROMPT_BASE): "lu_b",
     }
     try:
         for f in as_completed(futs, timeout=deadline):
@@ -794,32 +805,40 @@ def price_items(items):
 
 
 _SUPER_INSP_NOT = _re.compile(r"repair|replac|supply|install|camera|equipment|hire|dryer", _re.I)
+_SUPER_HOURS = _re.compile(r"\b(hours?|hrs?|std)\b", _re.I)
+_SUPER_ADMIN = _re.compile(r"admin|processing|handling fee", _re.I)
+_SUPER_SUBLIMIT = _re.compile(r"sub[- ]?limit|limited to|maximum (?:of )?€?\s*\d|capped at", _re.I)
 
 
 def _price_super_line(it, idx):
-    """Price a cross-provider line with coverage gating and disagreement-aware spread."""
+    """Price a cross-provider line with coverage, quantity and disagreement guards."""
     sp = it.get("_super", {})
     desc = str(it.get("description", ""))
     is_device = bool(_DEVICE.search(desc))
     is_insp = bool(_INSPECT.search(desc) and not _SUPER_INSP_NOT.search(desc) and not is_device)
+    is_hours = bool(_SUPER_HOURS.search(desc))
     inspect_k = 1.25 if is_insp else 1.0
-    spec = [("g4_i", 0.35, 1.05 * inspect_k), ("g4_b", 0.25, 0.98 * inspect_k),
-            ("lu_i", 0.25, 1.00 * inspect_k), ("lu_b", 0.15, (1.0 if is_device else 0.80) * inspect_k)]
+    spec = [("g4_i", 0.42, 1.05 * inspect_k), ("g4_b", 0.28, 0.98 * inspect_k),
+            ("lu_i", 0.18, 1.00 * inspect_k), ("lu_b", 0.12, (1.0 if is_device else 0.85) * inspect_k)]
     arms = [(sp[k], w, km) for k, w, km in spec if k in sp]
     total_w = sum(w for _, w, _ in arms)
+    g4_medians = [(_num(sp[k].get("median"), 0.0) or 0.0) for k in ("g4_i", "g4_b") if k in sp]
+    g4_ref = max(g4_medians, default=0.0)
+    has_sublimit = any(_SUPER_SUBLIMIT.search(str(x.get("reason", "")) + " " + str(x.get("calc", ""))) for x, _, _ in arms)
     cov_w, med_logs, p10_logs, p90_logs, med_w = 0.0, [], [], [], []
     for x, w, km in arms:
         ok = bool(x.get("covered", True)) and bool(x.get("related", True))
         pok = min(max(_num(x.get("p_ok"), 1.0 if ok else 0.0) or 0.0, 0.0), 1.0)
         cov_w += w * (max(pok, 0.90) if ok else min(pok, 0.08))
         med = (_num(x.get("median"), 0.0) or 0.0) * km
-        if ok and med > 0:
+        luna_labor_outlier = is_hours and x in (sp.get("lu_i"), sp.get("lu_b")) and g4_ref > 0 and med < 0.60 * g4_ref
+        if med > 0 and (ok or SUPER_COND_A) and not luna_labor_outlier:
             p10 = (_num(x.get("p10"), med * 0.75) or med * 0.75) * km
             p90 = (_num(x.get("p90"), med * 1.35) or med * 1.35) * km
             med_logs.append(math.log(med)); p10_logs.append(math.log(max(p10, med * 0.2)))
             p90_logs.append(math.log(max(p90, med * 1.02))); med_w.append(w)
     p_cov = cov_w / total_w if total_w else 0.0
-    if not med_w or p_cov < 0.20:
+    if not med_w or (p_cov < 0.20 and (not SUPER_COND_A or _SUPER_ADMIN.search(desc))):
         return {"index": idx, "charge_price": 0.0, "acceptance_limit": 0.0,
                 "_note": f"{it.get('reason', '')} [super p_cov={p_cov:.2f} -> 0]",
                 "_desc": desc, "_med": 0.0, "_p_ok": round(p_cov, 3)}
@@ -830,13 +849,16 @@ def _price_super_line(it, idx):
     var_inter = sum(w * (v - mu) ** 2 for w, v in zip(med_w, med_logs)) / sw
     sigma = max(math.sqrt(sig_in ** 2 + var_inter), 0.22)
     med = math.exp(mu)
-    caution_a = 1.0 if p_cov >= 0.70 else 0.80
-    a = med * math.exp(sigma * N.inv_cdf(SUPER_A_Q)) * caution_a
+    if has_sublimit and p_cov >= SUPER_COV_B:
+        med *= 0.85
+    aq = SUPER_A_Q if p_cov >= SUPER_COV_B else min(SUPER_A_Q, 0.32)
+    caution_a = 1.0 if p_cov >= 0.70 else (0.92 if SUPER_COND_A else 0.80)
+    a = med * math.exp(sigma * N.inv_cdf(aq)) * caution_a
     if p_cov >= SUPER_COV_B:
         bq = SUPER_B_Q_LARGE if med >= LARGE_EUR else SUPER_B_Q
         caution_b = 1.0 if p_cov >= 0.70 else 0.90
         b = med * math.exp(sigma * N.inv_cdf(bq)) * caution_b
-        if med < RND_SMALL_EUR:
+        if med < RND_SMALL_EUR and not has_sublimit:
             b = max(b, 1.25 * min(a, b))
     else:
         b = 0.0
