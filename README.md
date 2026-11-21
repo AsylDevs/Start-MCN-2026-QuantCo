@@ -44,5 +44,12 @@ Unverified against real thresholds; calibrate on the leaderboard.
 
 `backtest_ev.py` scores configs in expected EUR against what our own transactions prove about t (it reproduces our real leaderboard net exactly on our live submissions). `backtest.py`'s proxy cannot credit price-level changes, so use `backtest_ev.py --sens backtest/deployed.json backtest/last.json` to compare.
 
+## Price-level calibration (`C2F_CALIB=1`, on by default)
+The LLM's price level drifts with prompt, model and case mix: we charged above t on 58% of priced lines in games 1-12 and on 11% in games 16-20, so every hand-tuned multiplier ended up a game late. `calib.py` closes the loop: after each game the daemon refits two factors from **our own transactions only**, and `play()` multiplies a by `k_a` and b by `k_b`.
+- Model: log(t / x1) ~ N(mu, 0.6) per priced line, where x1 is what the pipeline submits uncalibrated. Each finished game gives bounds on t (our bill paid 1.5a: t >= a; rejected at 0: t < a; a rival bill we paid 1.5x on: t >= x). mu is the MAP estimate over the last 12 games, with a prior (sd 0.15) centred on "k = 1"; then a sits at P(t < a) = 0.30 and b at the payoff-optimal P(t < b) = 1/3.
+- The reference x1 for past games is the replay of the current config (`backtest/deployed.json`, written by `switch.py`), used only when its `cfg` matches `c2f.run_cfg()` exactly, so a model or setting switch does not inherit the old config's bias. **After changing any setting, deploy with `switch.py`** (it refreshes the replay); otherwise calib falls back to live games of the same model and logs a warning. For games played after that replay, the reference is the live a / k_used of the same model (`k_a=`/`k_b=` in each GAME_LOG status line).
+- State: `calib.json` (gitignored), refreshed in a background thread outside every game window; missing, unreadable or for another model means k = 1. `C2F_CALIB=0` disables; knobs `C2F_CALIB_SIGMA`, `_WINDOW`, `_PRIOR_SD`, `_PA`, `_PB`, `_KMIN`, `_KMAX`.
+- `python calib.py backtest IN.json OUT.json` replays it without lookahead on a `backtest.py` output; score with `backtest_ev.py --sens`. Evidence: [docs/research/price-level-calibration.md](docs/research/price-level-calibration.md).
+
 ## Hosting
 The runner runs on a Google Cloud VM. Setup, runbook, secrets handling and gotchas: [deploy/README.md](deploy/README.md).

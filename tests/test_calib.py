@@ -1,0 +1,90 @@
+"""Calibration checks (no network). Run: python3 -m pytest tests -q"""
+import datetime as dt
+import importlib.util
+import math
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT))
+import calib  # noqa: E402
+
+spec = importlib.util.spec_from_file_location("c2f", ROOT / "c2f.py")
+c2f = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(c2f)
+
+
+def test_no_data_means_k_is_one():
+    k_a, k_b, *_ = calib.factors([], [])
+    assert abs(k_a - 1) < 1e-9 and abs(k_b - 1) < 1e-9
+
+
+def test_t_above_our_prices_raises_k():
+    obs = [(math.log(2.0), math.inf)] * 10  # t >= 2 x reference on 10 lines
+    k_a, k_b, *_ = calib.factors(obs, obs)
+    assert k_a > 1.05 and k_b > 1.05
+    assert k_a <= calib.K_MAX
+
+
+def test_t_below_our_prices_lowers_k():
+    obs = [(-math.inf, math.log(0.7))] * 10  # t < 0.7 x reference on 10 lines
+    k_a, k_b, *_ = calib.factors(obs, obs)
+    assert k_a < 0.95 and k_b < 0.95
+    assert k_a >= calib.K_MIN
+
+
+def test_apply_keeps_a_below_b_and_zero_lines_zero():
+    assert calib.apply(0.0, 0.0, 1.5, 1.2) == (0.0, 0.0)
+    a, b = calib.apply(100.0, 105.0, 1.3, 1.1)
+    assert a <= b == 115.5
+
+
+def test_bounds_from_own_transactions():
+    tx = [{"issuer": "alpha", "reviewer": "x", "line_item_index": 1, "accepted": False, "amount": 150.0},   # 1.5a: t >= a
+          {"issuer": "y", "reviewer": "alpha", "line_item_index": 1, "accepted": False, "amount": 300.0},   # t >= 200
+          {"issuer": "alpha", "reviewer": "z", "line_item_index": 2, "accepted": False, "amount": 0.0},     # t < a
+          {"issuer": "alpha", "reviewer": "z", "line_item_index": 3, "accepted": True, "amount": 40.0}]     # no info
+    b = calib.bounds(tx, {1: (100.0, 110.0), 2: (80.0, 90.0), 3: (40.0, 50.0)})
+    assert b == {1: (200.0, math.inf), 2: (0.0, 80.0)}
+
+
+def test_live_log_reads_k_used(tmp_path):
+    p = tmp_path / "GAME_LOG.md"
+    p.write_text("# Game log\n\n## Game 5 - 2026-11-21 13:00:00 UTC\n"
+                 "- status: **submitted 2 lines**, elapsed 9.0s, model `claude-opus-5-5`, A=q0.30, B_Q=0.40, "
+                 "calib k_a=1.200 k_b=1.100\n- lines: 2\n\n| idx | a | b | median | p_ok | item | reason |\n"
+                 "|---|---|---|---|---|---|---|\n| 1 | 120.00 | 132.00 | 150 | 0.9 | x | y |\n| 2 | 0.00 | 0.00 | 0 | 0.0 | x | y |\n")
+    e = calib.live_log(p)[5]
+    assert e["model"] == "claude-opus-5-5" and e["k_a"] == 1.2 and e["k_b"] == 1.1
+    assert e["lines"][1] == (120.0, 132.0)
+
+
+def test_price_items_applies_calib_factors():
+    it = {"index": 1, "covered": True, "related": True, "p_ok": 1.0, "p10": 90, "median": 150, "p90": 220}
+    base = c2f.price_items([dict(it)])[0]
+    c2f.CALIB_K = (1.2, 1.1)
+    try:
+        s = c2f.price_items([dict(it)])[0]
+    finally:
+        c2f.CALIB_K = (1.0, 1.0)
+    assert s["acceptance_limit"] == round(base["acceptance_limit"] * 1.1, 2)
+    assert s["charge_price"] == min(round(base["charge_price"] * 1.2, 2), s["acceptance_limit"])
+
+
+def test_refresh_never_inside_a_game_window():
+    now = dt.datetime(2026, 11, 21, 18, 0, tzinfo=dt.timezone.utc)
+    st = {"t": 0.0, "thread": None}
+    games = [{"id": 30, "start_time": (now - dt.timedelta(seconds=40)).isoformat()},
+             {"id": 29, "start_time": (now - dt.timedelta(seconds=840)).isoformat()}]
+    c2f.maybe_refresh_calib(games, {29, 30}, now, st)
+    assert st["thread"] is None
+
+
+def test_stale_reference_replay_is_ignored(tmp_path, monkeypatch):
+    ref = tmp_path / "deployed.json"
+    ref.write_text('{"cfg": {"model": "m", "a_q": 0.2}, "lines": {"5": {"1": [100.0, 110.0]}}}')
+    monkeypatch.setattr(calib, "REF", ref)
+    log = {5: {"model": "m", "k_a": 1.25, "k_b": 1.1, "lines": {1: (125.0, 121.0)}}}
+    assert calib.reference("m", log, {"model": "m", "a_q": 0.2})[5][1] == (100.0, 110.0)   # cfg matches: replay
+    got = calib.reference("m", log, {"model": "m", "a_q": 0.3})[5][1]                      # stale: live / k_used
+    assert abs(got[0] - 100.0) < 1e-9 and abs(got[1] - 110.0) < 1e-9
