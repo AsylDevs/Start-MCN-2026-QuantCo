@@ -211,18 +211,50 @@ def log_run(game_id, subs, extra=""):
         print(extra)
 
 
+GAME_LOG = Path(__file__).parent / "GAME_LOG.md"
+
+
+def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
+    """HARD RULE: every game attempt (success, dry run or failure) is appended to GAME_LOG.md."""
+    new = not GAME_LOG.exists()
+    with GAME_LOG.open("a") as f:
+        if new:
+            f.write("# Game log\n\nAppended automatically by `c2f.py` for every game attempt. "
+                    "Do not delete entries.\n")
+        ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - {ts}\n")
+        f.write(f"- status: **{status}**, elapsed {secs:.1f}s, model `{MODEL}`, "
+                f"A_Q={A_QUANTILE:.2f}, B_Q={B_QUANTILE:.2f}\n")
+        if error:
+            f.write(f"- error: `{error}`\n")
+        if subs:
+            f.write(f"- lines: {len(subs)}, sum a = {sum(s['charge_price'] for s in subs):.2f}, "
+                    f"sum b = {sum(s['acceptance_limit'] for s in subs):.2f}\n\n")
+            f.write("| idx | a | b | median | p_ok | item | reason |\n|---|---|---|---|---|---|---|\n")
+            for s in subs:
+                f.write(f"| {s['index']} | {s['charge_price']:.2f} | {s['acceptance_limit']:.2f} | "
+                        f"{s.get('_med') or 0} | {s.get('_p_ok')} | {s['_desc'][:60]} | {s['_note']} |\n")
+
+
 def play(game_id, dry=False):
     t0 = time.time()
-    key = get_key(game_id)
-    with tempfile.TemporaryDirectory() as tmp:
-        root = decrypt(find_case_zip(game_id), key, tmp)
-        subs = analyse(root)
-    log_run(game_id, subs)
-    if dry:
-        print(f"[dry] {time.time() - t0:.1f}s, not submitted")
-        return
-    res = submit(game_id, clean(subs))
-    print(f"submitted {len(res)} lines for game {game_id} in {time.time() - t0:.1f}s")
+    subs = None
+    try:
+        key = get_key(game_id)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = decrypt(find_case_zip(game_id), key, tmp)
+            subs = analyse(root)
+        log_run(game_id, subs)
+        if dry:
+            print(f"[dry] {time.time() - t0:.1f}s, not submitted")
+            append_game_log(game_id, "dry run, not submitted", time.time() - t0, subs, dry=True)
+            return
+        res = submit(game_id, clean(subs))
+        print(f"submitted {len(res)} lines for game {game_id} in {time.time() - t0:.1f}s")
+        append_game_log(game_id, f"submitted {len(res)} lines", time.time() - t0, subs)
+    except Exception as e:
+        append_game_log(game_id, "FAILED", time.time() - t0, subs, error=repr(e)[:300], dry=dry)
+        raise
 
 
 def run_daemon():
