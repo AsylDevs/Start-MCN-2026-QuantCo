@@ -124,3 +124,7 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, outcome: submitted 2 lines
 - line 1 (Internal frost-burst fitting repair including): priced a=778.27 b=852.96; model median 950.0, p_ok 0.9366666666666666
 - line 2 (Exterior facade frost damage repair (re-plast): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02666666666666667
+
+## PR #3 review (split pricing pipeline, Larsters) - 2026-11-21 14:26 UTC
+- Reviewed, not merged. Conflicts with navneet-pipeline in c2f.py and DECISIONS.md. Its 15 tests pass. Backtest on games 1-7 in an isolated worktree (same harness): PR split pipeline low +17.5k / mid +43.4k (1 overshoot, 9 unknown lines, penalties 224) vs deployed luna x3 0.30/0.40 low +38.2k / mid +50.8k (penalties 1,149); PR with C2F_SPLIT=0 low +36.7k / mid +50.2k. Not worth switching. Reliability pieces (junk-robust aggregate/clean, MAX_LINE_EUR, flock single daemon, restart-proof played-state) are worth cherry-picking separately.
+- Game 7 (-2,838): overshoot at a=778 plus b=853 accepting nine rival bills (5,172 paid). Backtest on 7 games still favours 0.30/0.40 slightly, but game 7 shows b-leniency risk; no change made yet.
