@@ -38,5 +38,8 @@ Unverified against real thresholds; calibrate on the leaderboard.
 ## Split pricing (policy-free pricing + limits in code)
 `c2f.py` runs one classification call (policy, covered/related, sub-limits, payout factor) and several policy-free pricing calls in parallel, then applies shared sub-limits and payout reductions in code. This stops the pricing model anchoring on a policy cap. `C2F_SPLIT=0` falls back to the single combined call; `C2F_CLASS_MODEL` / `C2F_PRICE_MODEL` pick the models separately. Lines shaped by policy mechanics get a lower charge price (`C2F_MECH_A_SHRINK`, 0.85). `C2F_B_Q` default is now 0.5. Offline tests: `python3 -m pytest tests -q`.
 
+## R&D pricing (`C2F_RND=1`, opt-in)
+`C2F_RND=1` adds an "itemise" block to the pricing prompt: the model writes a `calc` build-up (hours x rate + materials, then VAT) before its numbers, charges one call-out/haul per invoice, prices device repairs at authorised-service rates and replacements at standard-grade retail. It sets `C2F_K_OTHER` to 1.0 (the prompt removes the bias the 0.7 multiplier corrected) and guards b on small lines (`C2F_RND_SMALL_EUR`, `C2F_RND_SMALL_B_MULT`). Default off. Test next to the live daemon with `C2F_RND=1 .venv/bin/python c2f.py game N --dry`. Research and backtest numbers: `docs/research/` and DECISIONS.md.
+
 ## Hosting
 The runner runs on a Google Cloud VM. Setup, runbook, secrets handling and gotchas: [deploy/README.md](deploy/README.md).

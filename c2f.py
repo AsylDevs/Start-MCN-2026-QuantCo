@@ -81,6 +81,30 @@ Respond with JSON only:
 Include EVERY invoice line, in order.
 """
 
+# --- R&D pricing (C2F_RND=1): "itemise" prompt, see docs/research/pricing-error-forensics.md ---------------
+# Root cause of 9/17 overshoots (games 1-8): the model gave small lines a lump "typical invoice line" price
+# instead of building it from quantity, scope and an hourly rate. The block forces a build-up before the numbers.
+# Because it removes the bias at the source, RND turns the post-game-8 K_OTHER=0.7 multiplier off by default
+# (otherwise the same bias is corrected twice).
+RND = os.environ.get("C2F_RND", "0") != "0"
+ITEMISE_BLOCK = """PRICING METHOD (apply to every covered line before you give numbers):
+1. Scope: price only the operation and material the line names, for the quantity on the invoice ('pcs' = units of that line, 'flat rate' = one job). Do not add work the line does not name. A line naming two operations (e.g. a repair including leak detection) is one visit by one tradesperson: price the combined job, not two standalone jobs each with its own call-out.
+2. Build-up: write it in "calc" BEFORE the numbers: quantity x unit rate, or labour hours x hourly rate + materials, net, then x 1.19. German reference (net): skilled trade labour 55-75 EUR/h; small domestic repairs take 1-3 h; one attendance/vehicle/call-out charge is a flat 30-50 EUR. Disposal is charged by volume or weight at recycling-yard gate fees (tens of EUR per m3 of timber or green waste; a single glass pane costs a few euros to deposit).
+3. Shared costs (travel, haulage, call-out, set-up) are charged once per invoice; when several lines come from one visit or one haul, do not load each line with them.
+4. Device REPAIRS (laptops, phones): price manufacturer or authorised-service parts and labour (genuine display assemblies and housings for premium laptops cost several hundred EUR each); a repair can approach, but not exceed, the replacement value of an equivalent device. Device REPLACEMENTS (TV sets, speakers, appliances, electronics bought new): price a current standard-grade equivalent at mainstream German online-retail prices, not the original premium model, not list price.
+5. Labour/sundries lines that support covered work on the same invoice are real work: price them as hours x rate, not as a token.
+6. A sub-limit shared by several lines: if their fair totals together exceed it, scale all of them down by the same factor (rateably); do not cut one line and keep the others whole.
+"""
+if RND:
+    PROMPT = PROMPT.replace("Respond with JSON only:", ITEMISE_BLOCK + "Respond with JSON only:", 1).replace(
+        '"p_ok":0.0,"p10":0.0,', '"p_ok":0.0,"calc":"<build-up, <=25 words>","p10":0.0,', 1)
+    assert "PRICING METHOD" in PROMPT and '"calc"' in PROMPT, "RND prompt patch did not apply"
+# small-line b guard: an itemised median can come out too low on small lines (e.g. disposal of one pane at 18);
+# rivals pricing near t would then be wrongly rejected at 1.5x. For lines with median below RND_SMALL_EUR the
+# acceptance limit is at least RND_SMALL_B_MULT x a. Untested; 1.0 disables.
+RND_SMALL_EUR = float(os.environ.get("C2F_RND_SMALL_EUR", "100"))
+RND_SMALL_B_MULT = float(os.environ.get("C2F_RND_SMALL_B_MULT", "1.3" if RND else "1.0"))
+
 
 CLASSIFY_PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
 You get a policy, a damage description and an invoice whose lines have quantities and units but NO prices.
@@ -417,7 +441,8 @@ def aggregate(samples):
             "median": median(meds),
             "p10": median([pos(x, "p10") for x in its if pos(x, "median") > 0] or [0]),
             "p90": median([pos(x, "p90") for x in its]),
-            "reason": str(its[0].get("reason", "")) + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else ""),
+            "reason": str(its[0].get("reason", "")) + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else "")
+                      + (f" calc: {str(its[0]['calc'])[:120]}".replace("|", "/") if its[0].get("calc") else ""),
         })
     return out
 
@@ -510,7 +535,12 @@ def optimal_a(item):
 
 import re as _re
 K_DEVICE = float(os.environ.get("C2F_K_DEVICE", "1.0"))  # bias on devices/electronics lines (laptops came out t >= median)
-K_OTHER = float(os.environ.get("C2F_K_OTHER", "0.7"))    # bias on all other lines (disposal/labour/repair came out t < median)
+K_OTHER = float(os.environ.get("C2F_K_OTHER", "1.0" if RND else "0.7"))  # bias on all other lines (disposal/labour/repair came out t < median); RND fixes this in the prompt
+# a-rule "mult" (docs/research/decision-rules-vs-opponents.md): a and b as fixed multiples of the median,
+# ignoring the LLM's own sigma (it is too narrow: fitted error spread ~0.43 vs LLM 0.25-0.38).
+# Fitted on the OLD prompt's biased medians (+12%): re-fit before combining with RND.
+A_MULT = float(os.environ.get("C2F_A_MULT", "0.77"))
+B_MULT = float(os.environ.get("C2F_B_MULT", "0.90"))
 _DEVICE = _re.compile(os.environ.get("C2F_DEVICE_RE", r"laptop|notebook"), _re.I)
 
 
@@ -530,9 +560,16 @@ def price_items(items):
     for i, it in enumerate(items, 1):
         it = _bias(it)
         idx = int(it.get("index", i))
-        b = t_quantile(it, B_QUANTILE)
-        a_raw = optimal_a(it) if A_MODE == "optimal" else t_quantile(it, A_QUANTILE)
+        if A_MODE == "mult":
+            ok = it.get("covered", True) and it.get("related", True)  # same zeroing as t_quantile
+            med = max(_num(it.get("median"), 0.0) or 0.0, 0.0) if ok else 0.0
+            b, a_raw = B_MULT * med, A_MULT * med
+        else:
+            b = t_quantile(it, B_QUANTILE)
+            a_raw = optimal_a(it) if A_MODE == "optimal" else t_quantile(it, A_QUANTILE)
         a = min(a_raw, b)  # never charge above own limit
+        if b > 0 and RND_SMALL_B_MULT > 1 and _num(it.get("median"), 0) < RND_SMALL_EUR:
+            b = max(b, RND_SMALL_B_MULT * a)  # small-line guard (C2F_RND): don't wrongly reject fair rivals
         if it.get("_mech"):
             a *= MECH_A_SHRINK  # t depends on policy mechanics we only approximate: stay further below it
         a_gate = it.get("p_ok") is not None and not (it.get("covered", True) and it.get("related", True))
@@ -612,7 +649,8 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
         ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - {ts}\n")
         f.write(f"- status: **{status}**, elapsed {secs:.1f}s, model `{MODEL}`, "
-                f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE}, B_Q={B_QUANTILE:.2f}\n")
+                f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE}, B_Q={B_QUANTILE:.2f}"
+                f"{', RND itemise (K_OTHER %.2f, small-b x%.2f)' % (K_OTHER, RND_SMALL_B_MULT) if RND else ''}\n")
         if error:
             f.write(f"- error: `{error}`\n")
         if subs:
@@ -639,7 +677,8 @@ def append_decisions(game_id, status, subs, dry=False):
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - auto decisions {ts}\n")
         f.write(f"- settings: model `{MODEL}` (split={int(SPLIT)}, classify `{CLASS_MODEL}`, price `{PRICE_MODEL}`, "
                 f"mech_a_shrink {MECH_A_SHRINK}), effort `{REASONING_EFFORT}`, samples {N_SAMPLES}, "
-                f"temp {SAMPLE_TEMP}, a=q{A_QUANTILE:.2f}, b=q{B_QUANTILE:.2f}, outcome: {status}\n")
+                f"temp {SAMPLE_TEMP}, a=q{A_QUANTILE:.2f}, b=q{B_QUANTILE:.2f}, a_mode {A_MODE}, K_OTHER {K_OTHER}, "
+                f"rnd={int(RND)}, outcome: {status}\n")
         for s in subs or []:
             kind = ("zeroed (not covered/related or too uncertain)" if s["acceptance_limit"] == 0
                     else f"priced a={s['charge_price']:.2f} b={s['acceptance_limit']:.2f}")
