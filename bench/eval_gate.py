@@ -35,8 +35,12 @@ ok = True
 for med in (10, 100, 1000):
     for sp in (0.05, 0.25, 0.6):
         it = {"index": 1, "covered": True, "related": True, "p_ok": .95, "median": med, "p10": med * math.exp(-1.28 * sp), "p90": med * math.exp(1.28 * sp)}
-        s = c2f.price_items([it])[0]; ok &= 0 < s["charge_price"] <= s["acceptance_limit"] <= med * 1.0001
-check(ok, "pricing: 0 < a <= b <= median on sane inputs")
+        s = c2f.price_items([it])[0]; a, b = s["charge_price"], s["acceptance_limit"]
+        # b may exceed the median only through the RND small-line guard (b >= RND_SMALL_B_MULT * a below RND_SMALL_EUR)
+        guard = getattr(c2f, "RND_SMALL_B_MULT", 1.0) > 1 and med < getattr(c2f, "RND_SMALL_EUR", 0)
+        cap = max(med, c2f.RND_SMALL_B_MULT * a) if guard else med
+        ok &= 0 < a <= b <= cap * 1.0001 + 0.01  # + 1 cent: b is computed from the unrounded a
+check(ok, "pricing: 0 < a <= b <= median (or the small-line guard) on sane inputs")
 
 # (3) simulator regression: calibrated net/line must not drop >3%, bias-grid worst case not >10% vs baseline
 BASE = json.loads((here / "gate_baseline.json").read_text()) if (here / "gate_baseline.json").exists() else None
