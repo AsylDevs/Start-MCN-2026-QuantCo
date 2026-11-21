@@ -1,0 +1,26 @@
+# Decisions per game
+
+Every decision taken for a game (settings, per-line pricing choices, manual overrides, resubmits, code/model changes). Auto entries come from `c2f.py`; manual decisions are added under the game with the reason. Never delete entries.
+
+## Game 0 (test game)
+- Dry runs only (nothing stored). Used to validate decrypt, parsing, LLM output and pricing. Model `gpt-4o`, 1 sample. Line 4 (annual boiler service) zeroed as excluded maintenance.
+
+## Game 1 (electronics surge)
+- 13:00:03 auto: `gpt-4o`, 1 sample, a=q0.30, b=q0.33. Line 1 got p_ok=0.5 so pricing collapsed to a=b=0; line 2 (diagnostic + call-out) 0/0 (excluded).
+- Decision (manual, 13:00:22): fix by flooring p_ok at 0.9 when the model says covered AND related, because the zero was an artefact of an uncalibrated p_ok. Restarted daemon.
+- Side effect: the restarted daemon replayed game 1 at 13:00:21 (a=3792.79, b=3959.56). Decision: resubmit by hand at 13:00:32 (last write wins): line 1 a=2215.16, b=2257.28, line 2 0/0. Later added a startup check so the daemon skips games already in GAME_LOG.md.
+- Post-game analysis (manual policy read): 2.3.3 caps appliances at EUR 5,000 incl. VAT and halves the payout when no surge protection is established; likely t <= 2,500 for line 1; line 2 t = 0 (7.1.8(d)/(e)). Our final submission (2215/2257) is consistent with that.
+
+## Game 2 (laptop)
+- 13:13:19 auto: `gpt-5.5`, effort low, 3 samples (temp 0 / 0.5 / 0.5), median p10/p90 aggregation. Line 3 (pre-existing scuff) zeroed; others priced a=q0.30 b=q0.33. No manual intervention.
+
+## Process / system decisions (applied to all later games)
+- 12:46 HARD RULES set: log every game (GAME_LOG.md), record every case key (KEYS.md), log every decision (this file); all in CLAUDE.md and agent memory.
+- b = q0.33 of t (reject iff P(a<=t) < 2/3), a = q0.30 capped at b. Unverified against real t; revisit with leaderboard data.
+- 13:05 prompt now lists payout mechanics (shared sub-limits, percentage reductions, no-improvement, call-out rules); aggregation uses median p10/p90 (the widest range dragged game 1 line 1 to a=652).
+- Models: 4o (game 0-1) -> `gpt-5.5` at 13:12 (applies the halving rule, 14-22s) -> `gpt-5.6-luna` at 13:16 (7.9s, got game 1 line 2 right). Reason: policy-clause reasoning quality.
+
+## Game 1 (dry run) - auto decisions 13:18:14 UTC
+- settings: model `gpt-5.6-luna`, effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.33, outcome: dry run, not submitted
+- line 1 (Surge-damaged home electronics (speaker syste): priced a=586.86 b=604.85; model median 700.0, p_ok 0.9766666666666667
+- line 2 (Diagnostic surge-failure report and technicia): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0033333333333333335

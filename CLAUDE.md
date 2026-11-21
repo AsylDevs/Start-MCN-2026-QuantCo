@@ -12,3 +12,6 @@ API keys live only in the gitignored `.env`. Never commit or print them.
 
 ## HARD RULE: record every case key
 Every case decryption key we obtain (any game, including 0) MUST be stored in `KEYS.md` (one row per game). `c2f.py` does this inside `get_key` via `record_key`; if a key is ever fetched another way, add its row by hand. Commit `KEYS.md` so teammates can run `./extract_latest.py` (newest game) or `./extract_latest.py N` without an API key. KEYS.md holds case keys only, never the team API key or OpenAI key.
+
+## HARD RULE: log every decision
+Every decision taken for a game (settings, pricing choices per line, manual overrides, resubmits, model/parameter/code changes and why) MUST be recorded in `DECISIONS.md` under that game. `c2f.py` writes the automatic part (`append_decisions`); add manual decisions by hand right when you take them. Commit it with the code. Never delete entries.

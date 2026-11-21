@@ -316,6 +316,28 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
                         f"{s.get('_med') or 0} | {s.get('_p_ok')} | {s['_desc'][:60]} | {s['_note']} |\n")
 
 
+DECISIONS_MD = Path(__file__).parent / "DECISIONS.md"
+
+
+def append_decisions(game_id, status, subs, dry=False):
+    """HARD RULE: record the automatic decisions taken for every game in DECISIONS.md."""
+    new = not DECISIONS_MD.exists()
+    with DECISIONS_MD.open("a") as f:
+        if new:
+            f.write("# Decisions per game\n\nEvery decision taken for a game (settings, per-line pricing choices, "
+                    "manual overrides, resubmits, code/model changes). Auto entries come from `c2f.py`; "
+                    "add manual decisions under the game with who/why. Never delete entries.\n")
+        ts = dt.datetime.now(dt.timezone.utc).strftime("%H:%M:%S UTC")
+        f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - auto decisions {ts}\n")
+        f.write(f"- settings: model `{MODEL}`, effort `{REASONING_EFFORT}`, samples {N_SAMPLES}, "
+                f"temp {SAMPLE_TEMP}, a=q{A_QUANTILE:.2f}, b=q{B_QUANTILE:.2f}, outcome: {status}\n")
+        for s in subs or []:
+            kind = ("zeroed (not covered/related or too uncertain)" if s["acceptance_limit"] == 0
+                    else f"priced a={s['charge_price']:.2f} b={s['acceptance_limit']:.2f}")
+            f.write(f"- line {s['index']} ({s['_desc'][:45]}): {kind}; model median {s.get('_med')}, "
+                    f"p_ok {s.get('_p_ok')}\n")
+
+
 def play(game_id, dry=False):
     t0 = time.time()
     subs = None
@@ -328,12 +350,15 @@ def play(game_id, dry=False):
         if dry:
             print(f"[dry] {time.time() - t0:.1f}s, not submitted")
             append_game_log(game_id, "dry run, not submitted", time.time() - t0, subs, dry=True)
+            append_decisions(game_id, "dry run, not submitted", subs, dry=True)
             return
         res = submit(game_id, clean(subs))
         print(f"submitted {len(res)} lines for game {game_id} in {time.time() - t0:.1f}s")
         append_game_log(game_id, f"submitted {len(res)} lines", time.time() - t0, subs)
+        append_decisions(game_id, f"submitted {len(res)} lines", subs)
     except Exception as e:
         append_game_log(game_id, "FAILED", time.time() - t0, subs, error=repr(e)[:300], dry=dry)
+        append_decisions(game_id, f"FAILED: {repr(e)[:120]}", subs, dry=dry)
         raise
 
 

@@ -135,3 +135,13 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 2 | 0.00 | 0.00 | 0 | 0.0 | Diagnostic surge-failure report and technician call-out | Diagnostic, arrangement-related attendance, and call-out charges are non-indemnifiable; no covered repair work was performed. [n=3, medians=[0.0, 0.0, 0.0]] |
 
 - **Note (13:16 UTC): model changed gpt-5.5 -> gpt-5.6-luna.** Dry run on game 1 took 7.9s (5.5: 21.5s). Line 1 median 750 (samples 650/750/1000, a=603.96, b=626.92, applies the 50% rule), line 2 correctly 0/0 with all samples agreeing (5.5 was noisy there). Games 1 and 2 were played with 4o/5.5 respectively (see their entries).
+
+## Game 1 (dry run) - 2026-11-21 13:18:14 UTC
+- status: **dry run, not submitted**, elapsed 8.6s, model `gpt-5.6-luna`, A_Q=0.30, B_Q=0.33
+- lines: 2, sum a = 586.86, sum b = 604.85
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 586.86 | 604.85 | 700.0 | 0.9766666666666667 | Surge-damaged home electronics (speaker system and TV set) | Lightning overvoltage caused damage; standard replacements are covered, but missing surge protection halves indemnity. [n=3, medians=[600.0, 700.0, 900.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.0033333333333333335 | Diagnostic surge-failure report and technician call-out | Arrangement and order charges are excluded; attendance is non-indemnifiable because underlying billed work is excluded. [n=3, medians=[0.0, 0.0, 0.0]] |
+- **Note (13:18 UTC):** added DECISIONS.md and the matching hard rule; c2f.py now auto-writes settings and per-line decisions each game.
