@@ -210,3 +210,6 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 ## R&D session: fair-play stance on leaderboard data - 2026-11-21 14:54 UTC
 - Agreed with MAIN (14:43): stop deriving t bounds or rival charge prices from other teams' transactions (the game-7 note and the 14:30 PR #3 re-check above used them). Only alpha's own transactions are used (calibrate.py / backtest.py). Past entries are kept as written; treat their all-team numbers as not used for decisions. To ask the organisers (Discord) whether the public Transactions tab may be used across teams.
 - Game 9 own-data check: calibrate.py rerun, 22 priced lines, 11 overshoots (50%), t below median 11 vs above 4, mean log-error -0.10 (n=15). We accepted all 7 rival bills on line 1 (68-766) and line 4 (68-850).
+
+## Manual decision - device regex narrowed to laptop|notebook - 2026-11-21 14:52 UTC
+- User approved. `C2F_DEVICE_RE` default `laptop|notebook` (was a broad electronics list), K_DEVICE 1.0, K_OTHER 0.7, B_Q 0.40, A_Q 0.30, SPLIT 0. Why: TV/speaker lines overshot t in games 1 and 9 and skipped the 0.7 shrink; case 9 policy limits payout to a standard-grade equivalent (7.1.9). Backtest games 1-9: low +39.6k / mid +58.4k vs 38.1k / 49.9k, 0 overshoots, 0 known fraud accepted (in-sample). Deployed via switch.py.
