@@ -170,7 +170,39 @@ def load_case(root):
 
 
 # --- LLM ---------------------------------------------------------------------
-def ask_llm_once(case, temperature=0.0):
+def ask_claude_once(model, case):
+    """Anthropic Messages API over plain HTTP (no extra package)."""
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        raise RuntimeError("ANTHROPIC_API_KEY not set")
+    text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
+            f"## INVOICE (prices removed)\n{case['invoice']}")
+    content = [{"type": "text", "text": text}]
+    for img in case["images"]:
+        data, mime = img.read_bytes(), ("image/png" if img.suffix.lower() == ".png" else "image/jpeg")
+        if len(data) > 3_000_000:  # API limit 10 MB base64: downscale big photos
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(data)).convert("RGB")
+            im.thumbnail((1568, 1568))
+            buf = io.BytesIO(); im.save(buf, "JPEG", quality=85); data, mime = buf.getvalue(), "image/jpeg"
+        content.append({"type": "image", "source": {"type": "base64", "media_type": mime,
+                                                    "data": base64.b64encode(data).decode()}})
+    r = requests.post("https://api.anthropic.com/v1/messages", timeout=LLM_TIMEOUT,
+                      headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
+                      json={"model": model, "max_tokens": 4000, "system": PROMPT + "\nReply with the JSON object only.",
+                            "messages": [{"role": "user", "content": content}]})
+    if r.status_code != 200:
+        raise RuntimeError(f"anthropic {r.status_code}: {r.text[:200]}")
+    out = "".join(b.get("text", "") for b in r.json()["content"])
+    out = out[out.index("{"): out.rindex("}") + 1]
+    return json.loads(out)["items"]
+
+
+def ask_llm_once(case, temperature=0.0, model=None):
+    model = model or MODEL
+    if model.startswith("claude"):
+        return ask_claude_once(model, case)
     from openai import OpenAI
     client = OpenAI(api_key=os.environ.get("OPENAI_KEY") or os.environ.get("OPENAI_API_KEY"),
                     timeout=LLM_TIMEOUT, max_retries=0)
@@ -187,17 +219,18 @@ def ask_llm_once(case, temperature=0.0):
         mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
         content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}})
     kw = {}
-    if MODEL.startswith(("gpt-5", "o1", "o3", "o4")):  # reasoning models: no temperature
+    if model.startswith(("gpt-5", "o1", "o3", "o4")):  # reasoning models: no temperature
         kw["reasoning_effort"] = REASONING_EFFORT
     else:
         kw["temperature"] = temperature
     resp = client.chat.completions.create(
-        model=MODEL, response_format={"type": "json_object"}, **kw,
+        model=model, response_format={"type": "json_object"}, **kw,
         messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}])
     return json.loads(resp.choices[0].message.content)["items"]
 
 
-N_SAMPLES = int(os.environ.get("C2F_SAMPLES", "3"))
+MODELS = [m.strip() for m in os.environ.get("C2F_MODELS", "").split(",") if m.strip()]
+N_SAMPLES = len(MODELS) if MODELS else int(os.environ.get("C2F_SAMPLES", "3"))
 SAMPLE_TEMP = float(os.environ.get("C2F_TEMP", "0.5"))
 
 
@@ -233,7 +266,8 @@ def ask_llm(case, on_first=None, deadline=47):
     temps = [0.0] + [SAMPLE_TEMP] * (N_SAMPLES - 1)
     samples, last_err = [], None
     ex = ThreadPoolExecutor(N_SAMPLES)
-    futs = [ex.submit(ask_llm_once, case, t) for t in temps]
+    models = MODELS or [MODEL] * N_SAMPLES
+    futs = [ex.submit(ask_llm_once, case, t, m) for t, m in zip(temps, models)]
     try:
         for f in as_completed(futs, timeout=deadline):
             try:

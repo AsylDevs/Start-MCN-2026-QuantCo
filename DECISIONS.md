@@ -107,3 +107,6 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Manual decision - switch to A_Q 0.30 / B_Q 0.40 - 2026-11-21 14:11 UTC
 - User approved. `C2F_A_Q` 0.20 -> 0.30, `C2F_B_Q` 0.333 -> 0.40. Why: games 2, 5, 6 laptop lines had t >= about the median, a was at 0.61-0.76x t, and b wrongly rejected fair bills (penalties 2,764 over 6 games). Backtest (6 games, 12 lines): +2,076 mid / +480 low proxy EUR, 2 more overshoots on known-overshoot lines. Marginal and unproven; revisit at 20+ priced lines. Deployed via switch.py.
+
+## Sonnet 5.5 test - 2026-11-21 14:16 UTC
+- Added `C2F_MODELS` (per-sample model list, e.g. `gpt-5.6-luna,gpt-5.6-luna,claude-sonnet-5-5`) and a Claude provider in c2f.py (plain HTTP, ANTHROPIC_API_KEY in gitignored .env; photos > 3 MB are downscaled because the API caps images at 10 MB). Backtest on games 1-6 (mid proxy EUR vs deployed luna x3 at 0.30/0.40): Sonnet x3 -12,507 (low end 21.3k vs 38.2k; penalties 3,562 vs 1,149), luna x2 + Sonnet x1 -6,718 (penalties 4,102). Not deployed. An earlier "worth switching" mixed result was an artefact (Sonnet calls failed on a >10 MB image, so it was luna x2 with fresh samples).
