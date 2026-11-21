@@ -764,3 +764,15 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Manual decision - local daemon and watchdog stopped, VM is the runner - 2026-11-21 17:38 UTC
 - User confirmed the GCP VM service is running; stopped `watchdog.sh` and the local `c2f.py run` (and its caffeinate) at 17:38 UTC, before game 22 (17:40:00), so exactly one runner submits. The VM writes GAME_LOG.md/DECISIONS.md/KEYS.md in /opt/c2f, so those need to be pulled back to this repo to keep the hard-rule logs complete. To run locally again: `./watchdog.sh &` (nohup) after stopping the VM service.
+
+## Manual decision (proposed in PR, not deployed) - final charge multiplier C2F_A_FINAL_MULT 1.15 - 2026-11-21 17:51 UTC
+- Analysis of games 1-22, alpha's own transactions only. Games 16-21 paid **41.4k in 1.5x penalties** for rejecting fair bills (g16 3.6k, g17 5.9k, g18 8.1k, g19 2.3k, g20 9.8k, g21 11.7k), and calibrate.py now shows t above our median on average (mean log-error +0.18, rms 0.53, n=57), while our own a sat below the proven t on most priced lines.
+- `backtest_ev.py --sens --a-mult` (live a x m, capped at our own b; b unchanged), delta EV vs live on games 1-21 | games 16-21:
+  - x1.10: +3.3k / +7.3k / +9.0k (narrow / base / wide) | +5.2k / +5.3k / +5.4k
+  - **x1.15: +5.9k / +10.3k / +12.3k | +7.1k / +7.3k / +7.3k**
+  - x1.20: +7.6k / +12.0k / +14.0k | +8.4k / +8.6k / +8.7k
+  - Every game 16-21 is positive at x1.10 on every prior. Games 1-15 alone under the narrow prior are slightly negative (x1.15 -1.2k), so I picked 1.15 rather than the larger in-sample gains of 1.2-1.3.
+- **Not changed: b.** Raising b by 10-20% looks +5k to +7k with the default scorer, but that scorer puts bills we rejected at 0 at 1.25 x our b. With the new `--unk-worst` mode (those bills just above max(our b, t), which is all our data proves) the same change is **-17k to -19k**. Not robust, so b stays.
+- Change: `C2F_A_FINAL_MULT` (default 1.15) in `price_items` after the ensemble combine; a stays capped at b and zero lines stay zero. Revert with `C2F_A_FINAL_MULT=1.0`. Tests: 32 pass (4 new). Logged settings now show `a=q0.30 x1.15`.
+- Deploy only after a teammate merges and pulls on the VM (one runner, `switch.py` / deploy/README.md); restart outside a game window.
+- Skills checked: the claude.ai skill catalog has no game-theory / pricing skill; the routine's `deep-research` skill was not run in this pass.

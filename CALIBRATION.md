@@ -82,7 +82,68 @@ Bounds on t from alpha's transactions: `lo` = a fair bill seen (t >= lo), `hi` =
 | 16 | 14 | 0 | 0 | 0 | - | zero line | inconclusive |
 | 16 | 15 | 0 | 0 | 0 | - | zero line | inconclusive |
 | 16 | 16 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 1 | 300 | 260.11 | 518 | - | ok (a<=t) | t > median |
+| 17 | 2 | 200 | 173.59 | 253 | - | ok (a<=t) | t > median |
+| 17 | 3 | 225 | 182.07 | 467 | - | ok (a<=t) | t > median |
+| 17 | 4 | 12.5 | 7.78 | 28 | - | ok (a<=t) | t > median |
+| 17 | 5 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 6 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 7 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 8 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 9 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 10 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 11 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 12 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 13 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 14 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 17 | 15 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 18 | 1 | 115 | 96.55 | 221 | - | ok (a<=t) | t > median |
+| 18 | 2 | 1100 | 723.71 | 966 | - | ok (a<=t) | inconclusive |
+| 18 | 3 | 65 | 34.55 | 107 | - | ok (a<=t) | t > median |
+| 18 | 4 | 48 | 34.84 | 68 | - | ok (a<=t) | t > median |
+| 18 | 5 | 30 | 20.94 | 57 | - | ok (a<=t) | t > median |
+| 18 | 6 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 18 | 7 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 19 | 1 | 200 | 179.56 | 252 | - | ok (a<=t) | t > median |
+| 19 | 2 | 298 | 229.19 | 456 | - | ok (a<=t) | t > median |
+| 19 | 3 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 19 | 4 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 19 | 5 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 19 | 6 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 19 | 7 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 19 | 8 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 19 | 9 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 19 | 10 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 19 | 11 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 20 | 1 | 202.3 | 205.48 | 481 | - | ok (a<=t) | t > median |
+| 20 | 2 | 285.6 | 325.57 | 707 | - | ok (a<=t) | t > median |
+| 20 | 3 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 20 | 4 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 20 | 5 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 20 | 6 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 21 | 1 | 47.6 | 53.69 | 229 | - | ok (a<=t) | t > median |
+| 21 | 2 | 138 | 141.83 | 449 | - | ok (a<=t) | t > median |
+| 21 | 3 | 95.2 | 98 | 153 | - | ok (a<=t) | t > median |
+| 21 | 4 | 1082.3 | 679.74 | 0 | 680 | OVERSHOT | t < median |
+| 21 | 5 | 0 | 0 | 76 | - | ok (a<=t) | inconclusive |
+| 21 | 6 | 166.6 | 159.09 | 0 | 159 | OVERSHOT | t < median |
+| 21 | 7 | 42.8 | 38.16 | 136 | - | ok (a<=t) | t > median |
+| 21 | 8 | 261.8 | 257.11 | 0 | 257 | OVERSHOT | t < median |
+| 21 | 9 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 21 | 10 | 89.25 | 66.49 | 0 | 66 | OVERSHOT | t < median |
+| 21 | 11 | 464.1 | 337.37 | 0 | 337 | OVERSHOT | t < median |
+| 21 | 12 | 0 | 0 | 49 | - | ok (a<=t) | inconclusive |
+| 21 | 13 | 77.4 | 53.04 | 78 | - | ok (a<=t) | t > median |
+| 21 | 14 | 47.6 | 36.17 | 76 | - | ok (a<=t) | t > median |
+| 21 | 15 | 53.6 | 44.03 | 44 | - | ok (a<=t) | inconclusive |
+| 21 | 16 | 71.4 | 60.79 | 95 | - | ok (a<=t) | t > median |
+| 21 | 17 | 523.6 | 381.63 | 524 | - | ok (a<=t) | inconclusive |
+| 21 | 18 | 47.6 | 41.17 | 59 | - | ok (a<=t) | t > median |
+| 21 | 19 | 83.3 | 50.08 | 119 | - | ok (a<=t) | t > median |
+| 21 | 20 | 47.6 | 36.17 | 76 | - | ok (a<=t) | t > median |
+| 21 | 21 | 0 | 0 | 0 | - | zero line | inconclusive |
+| 21 | 22 | 0 | 0 | 0 | - | zero line | inconclusive |
 
-Priced lines: 40; overshot t: 20 (50%); t above median: 10, below: 20.
-Log-errors where a bound crosses the median (n=30): mean -0.05, rms 0.40
+Priced lines: 70; overshot t: 25 (36%); t above median: 32, below: 25.
+Log-errors where a bound crosses the median (n=57): mean +0.18, rms 0.53
 Use rms as the sigma floor candidate (C2F_SIGMA_FLOOR) and mean as a bias factor once n >= 10.

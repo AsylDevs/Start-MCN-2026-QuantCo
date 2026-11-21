@@ -17,7 +17,9 @@ Only alpha's own transactions are used (team rule). Never submits, never calls t
 
   python backtest_ev.py                    # live actual vs backtest/deployed.json vs backtest/last.json
   python backtest_ev.py A.json B.json ...  # compare any backtest.py outputs (their 'lines' field)
-  add --sens for prior sensitivity, --by-type for a per-line-type breakdown
+  add --sens for prior sensitivity, --by-type for a per-line-type breakdown,
+  --a-mult to score the live (a, b) with a x m (capped at b; c2f.py C2F_A_FINAL_MULT) and b x m,
+  --unk-worst to place every bill we rejected at 0 just above max(live b, t) (worst case for raising b)
 """
 import json, math, random, sys
 from pathlib import Path
@@ -27,6 +29,7 @@ N_OPP = 11
 FAIR_ACC = 4.4   # mean opponents accepting a fair bill of ours (games 1-9); the rest reject and pay 1.5a
 OVER_ACC = 2.4   # mean opponents accepting a bill of ours above t
 UNK_BILL = 1.25
+UNK_WORST = "--unk-worst" in sys.argv  # a bill rejected at 0 proves x > live b and x > t; worst case: just above both
 PRIORS = {"base": (1.5, 0.5), "narrow": (1.25, 0.7), "wide": (2.0, 0.35)}
 
 
@@ -85,7 +88,6 @@ def line_ev_parts(a, b, d, prior, n=400, seed=0):
     """(expected issuer income, expected reviewer cost) for one line."""
     rng = random.Random(seed)
     r_up, r_dn = PRIORS[prior]
-    unk_x = UNK_BILL * d["live_b"] if d["live_b"] > 0 else None
     tot_inc = tot_cost = 0.0
     for _ in range(n):
         t = draw_t(d, r_up, r_dn, rng)
@@ -95,7 +97,8 @@ def line_ev_parts(a, b, d, prior, n=400, seed=0):
         cost = 0.0
         for x in d["known"]:
             cost += x if x <= b else (1.5 * x if x <= t else 0.0)
-        if unk_x:  # rejected at 0 by us => proven above t: costs x only if a higher b would now accept it
+        if d["unk"] and d["live_b"] > 0:  # rejected at 0 by us => proven above t: costs x only if a higher b accepts it
+            unk_x = 1.02 * max(d["live_b"], t) if UNK_WORST else UNK_BILL * d["live_b"]
             cost += d["unk"] * (unk_x if unk_x <= b else 0.0)
         tot_inc += inc
         tot_cost += cost
@@ -189,6 +192,21 @@ def main():
             print(f"{name:>28}: {tot:+9.0f}  | " + " ".join(f"g{g}:{per[g]:+.0f}" for g in games))
         if p == "base":
             print(f"{'real leaderboard':>28}: {sum(m[g - 1] for g in games):+9.0f}  | " + " ".join(f"g{g}:{m[g - 1]:+.0f}" for g in games))
+    if "--a-mult" in sys.argv:
+        base = cands["live actual"]
+        recent = [g for g in games if g >= max(games) - 5]
+        print(f"-- multipliers on live actual (delta EV vs live; all games | last 6 games {recent}); "
+              f"unknown bills {'worst case' if UNK_WORST else f'at {UNK_BILL} x live b'}")
+        for p in priors:
+            for kind in ("a", "b"):
+                row = []
+                for mult in (1.05, 1.1, 1.15, 1.2, 1.3):
+                    lines = {g: {L: ((min(a * mult, b) if b > 0 else a * mult), b) if kind == "a" else (a, b * mult)
+                                 for L, (a, b) in base[g].items()} for g in games}
+                    d_all = evaluate(lines, data, p)[0] - evaluate(base, data, p)[0]
+                    d_rec = sum(evaluate(lines, data, p)[1][g] - evaluate(base, data, p)[1][g] for g in recent)
+                    row.append(f"x{mult}: {d_all:+7.0f} | {d_rec:+7.0f}")
+                print(f"  {p:6} {kind}  " + "   ".join(row))
     if "--by-type" in sys.argv:
         desc = descriptions()
         print("-- by line type (base prior): n lines | EV | issuer income | reviewer cost | a >= proven max | a < proven min/1.15")

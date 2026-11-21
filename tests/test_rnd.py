@@ -7,7 +7,10 @@ SRC = Path(__file__).parent.parent / "c2f.py"
 
 
 def load(**env):
-    """Fresh c2f module with the given env vars set at import time (settings are read on import)."""
+    """Fresh c2f module with the given env vars set at import time (settings are read on import).
+    The final charge multiplier is pinned to 1.0 unless a test sets it: these tests check the pricing rules
+    before it (see tests/test_a_final_mult.py for the multiplier itself)."""
+    env.setdefault("C2F_A_FINAL_MULT", "1.0")
     old = {k: os.environ.get(k) for k in env}
     os.environ.update(env)
     try:

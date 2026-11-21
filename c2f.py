@@ -66,6 +66,10 @@ MECH_A_SHRINK = float(os.environ.get("C2F_MECH_A_SHRINK", "0.85"))
 MAX_LINE_EUR = float(os.environ.get("C2F_MAX_LINE_EUR", "250000"))
 A_GATE = float(os.environ.get("C2F_A_GATE", "0.15"))
 A_GATE_SHRINK = float(os.environ.get("C2F_A_GATE_SHRINK", "0.6"))
+# Final charge multiplier, applied to every priced line after the ensemble combine and capped at our own b.
+# backtest_ev.py --a-mult on games 1-21 (alpha-only): x1.15 is positive on all three t priors (+5.9k / +10.6k /
+# +12.4k narrow / base / wide) and in every game 16-21; our a sat below the proven t on most lines. 1.0 disables.
+A_FINAL_MULT = float(os.environ.get("C2F_A_FINAL_MULT", "1.15"))
 N = NormalDist()
 
 PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
@@ -668,6 +672,9 @@ def price_items(items):
                 # small-line guard again on the COMBINED pair (the geometric mean can pull b below it)
                 s["acceptance_limit"] = round(max(s["acceptance_limit"], RND_SMALL_B_MULT * s["charge_price"]), 2)
             s["_note"] = f"{s['_note']} [ens base med {s2['_med']}, a/b {s2['charge_price']}/{s2['acceptance_limit']}]"
+        if A_FINAL_MULT != 1.0 and s["charge_price"] > 0:
+            b = s["acceptance_limit"]
+            s["charge_price"] = round(min(s["charge_price"] * A_FINAL_MULT, b) if b > 0 else s["charge_price"] * A_FINAL_MULT, 2)
         subs.append(s)
     return subs
 
@@ -765,7 +772,7 @@ def append_game_log(game_id, status, secs, subs=None, error=None, dry=False):
         ts = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - {ts}\n")
         f.write(f"- status: **{status}**, elapsed {secs:.1f}s, model `{MODEL}`, "
-                f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE}, B_Q={B_QUANTILE:.2f}"
+                f"A={A_MODE if A_MODE != 'quantile' else 'q%.2f' % A_QUANTILE} x{A_FINAL_MULT:.2f}, B_Q={B_QUANTILE:.2f}"
                 f"{', RND %s (K_OTHER %.2f, base K %.2f, small-b x%.2f)' % (RND_MODE, K_OTHER, K_OTHER_BASE, RND_SMALL_B_MULT) if RND else ''}\n")
         if error:
             f.write(f"- error: `{error}`\n")
@@ -793,7 +800,7 @@ def append_decisions(game_id, status, subs, dry=False):
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - auto decisions {ts}\n")
         f.write(f"- settings: model `{MODEL}` (split={int(SPLIT)}, classify `{CLASS_MODEL}`, price `{PRICE_MODEL}`, "
                 f"mech_a_shrink {MECH_A_SHRINK}), effort `{REASONING_EFFORT}`, samples {N_SAMPLES}, "
-                f"temp {SAMPLE_TEMP}, a=q{A_QUANTILE:.2f}, b=q{B_QUANTILE:.2f}, a_mode {A_MODE}, K_OTHER {K_OTHER}, "
+                f"temp {SAMPLE_TEMP}, a=q{A_QUANTILE:.2f} x{A_FINAL_MULT:.2f}, b=q{B_QUANTILE:.2f}, a_mode {A_MODE}, K_OTHER {K_OTHER}, "
                 f"rnd={int(RND)}, outcome: {status}\n")
         for s in subs or []:
             kind = ("zeroed (not covered/related or too uncertain)" if s["acceptance_limit"] == 0
