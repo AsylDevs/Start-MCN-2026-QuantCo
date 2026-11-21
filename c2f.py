@@ -641,7 +641,7 @@ _DEVICE = _re.compile(os.environ.get("C2F_DEVICE_RE", r"laptop|notebook"), _re.I
 
 K_DISPOSAL = float(os.environ.get("C2F_K_DISPOSAL", "1.0"))  # extra multiplier on disposal/clearance/haulage lines
 _DISPOSAL = _re.compile(os.environ.get("C2F_DISPOSAL_RE", r"dispos|clearance|clear[- ]?away|haul|waste|debris|rubble|removal of"), _re.I)
-K_OTHER_BASE = float(os.environ.get("C2F_K_OTHER_BASE", "1.0" if MODEL.startswith("claude") else "0.7"))  # ensemble: K on base-prompt lines (as deployed)
+K_OTHER_BASE = float(os.environ.get("C2F_K_OTHER_BASE", "1.0" if MODEL.startswith("claude") else "0.85"))  # ensemble: K on base-prompt lines (as deployed)
 
 
 def _bias(it):
