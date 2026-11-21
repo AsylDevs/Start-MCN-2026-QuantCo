@@ -1,0 +1,17 @@
+name: offline gate
+# No secrets, no network calls to the game or to any LLM. Blocks merges that break the pricing math or robustness.
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r bench/requirements.txt
+      - run: python -m pytest -q tests
+      - run: python bench/eval_gate.py

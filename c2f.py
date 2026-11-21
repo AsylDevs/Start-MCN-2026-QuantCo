@@ -45,13 +45,25 @@ LOG_DIR = Path(__file__).parent / "runs"
 LLM_TIMEOUT = float(os.environ.get("C2F_LLM_TIMEOUT", "40"))  # seconds, whole call
 
 # --- tunable risk parameters -------------------------------------------------
-B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.40"))  # acceptance limit quantile
+B_QUANTILE = float(os.environ.get("C2F_B_Q", "0.5"))  # acceptance limit quantile (was 1/3: 11 wrongful rejections in games 1-5)
 A_QUANTILE = float(os.environ.get("C2F_A_Q", "0.30"))      # charge price quantile
 COVERED_FLOOR = float(os.environ.get("C2F_COVERED_FLOOR", "0.5"))  # below -> t=0
 # a-rule: "optimal" maximises a * P(t >= a) (see optimal_a); "quantile" uses the fixed A_QUANTILE.
 A_MODE = os.environ.get("C2F_A_MODE", "quantile")
 
 SIGMA_FLOOR = float(os.environ.get("C2F_SIGMA_FLOOR", "0.25"))
+# Split pipeline: classification (with the policy) and pricing (policy-free) run as separate parallel calls;
+# sub-limits / payout reductions are then applied in code. C2F_SPLIT=0 restores the old single combined call.
+SPLIT = os.environ.get("C2F_SPLIT", "1") != "0"
+CLASS_MODEL = os.environ.get("C2F_CLASS_MODEL", "") or MODEL
+PRICE_MODEL = os.environ.get("C2F_PRICE_MODEL", "") or MODEL
+# a is pulled down on lines whose t depends on policy mechanics (sub-limit scaling / payout reduction): those
+# were the lines where we overshot t (game 1 line 1). 1.0 disables.
+MECH_A_SHRINK = float(os.environ.get("C2F_MECH_A_SHRINK", "0.85"))
+# a-gate: lines the LLM flags not covered but with P(covered) >= A_GATE still get a > 0 (b stays 0).
+MAX_LINE_EUR = float(os.environ.get("C2F_MAX_LINE_EUR", "250000"))
+A_GATE = float(os.environ.get("C2F_A_GATE", "0.15"))
+A_GATE_SHRINK = float(os.environ.get("C2F_A_GATE_SHRINK", "0.6"))
 N = NormalDist()
 
 PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
@@ -62,10 +74,43 @@ Judge each invoice line for the claim below. For every line decide:
    WHOLE line (quantity x unit price), INCLUDING 19% German VAT unless the policy says otherwise.
 Give a belief over that fair value: p10, median, p90 (EUR, gross, whole line).
 p_ok = your probability (0-1) that the line is BOTH covered and related (if not, fair value is 0).
-Apply the policy's payout mechanics to the fair value: sub-limits (shared across ALL lines of the same class of property, incl. VAT), percentage reductions (e.g. halved when a required protective device is missing and the case says so), no-improvement clauses (standard-grade equivalent only), and rules making attendance/call-out charges non-indemnifiable when the underlying work is not. Read the clauses the case actually triggers; do not assume.\nUse German market prices (Handwerker rates, materials, parts, labour hours).\nFIRST extract every numeric anchor from the damage description (purchase price, bonus, 'nearly what he paid', ages, areas, hours) and make your line totals consistent with them; do not under-price below such anchors.\nAncillary lines (labour, sundries, consumables, call-out, vehicle/travel, diagnostics) must be priced relative to the covered repair lines on the same invoice: typically 15-40% of the covered main-work total, never a token amount; only the policy rules (e.g. one attendance when covered work was done) can zero or cap them.
+Apply the policy's payout mechanics to the fair value: sub-limits (shared across ALL lines of the same class of property, incl. VAT), percentage reductions (e.g. halved when a required protective device is missing and the case says so), no-improvement clauses (standard-grade equivalent only), and rules making attendance/call-out charges non-indemnifiable when the underlying work is not. Read the clauses the case actually triggers; do not assume.\nUse German market prices (Handwerker rates, materials, parts, labour hours).\nFIRST extract every numeric anchor from the damage description (purchase price, bonus, 'nearly what he paid', ages, areas, hours) and make your line totals consistent with them; do not under-price below such anchors.
 Respond with JSON only:
 {"items":[{"index":<int as numbered on invoice, 1-based>,"description":"...","covered":bool,"related":bool,
  "p_ok":0.0,"p10":0.0,"median":0.0,"p90":0.0,"reason":"<=20 words"}]}
+Include EVERY invoice line, in order.
+"""
+
+
+CLASSIFY_PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
+You get a policy, a damage description and an invoice whose lines have quantities and units but NO prices.
+Do NOT estimate prices. For EVERY invoice line decide:
+ - covered: is it covered under the policy (check exclusions carefully)?
+ - related: is it plausibly caused by the reported damage (check the description and images)?
+ - p_ok: your probability (0-1) that the line is BOTH covered and related.
+ - limit_eur: the EUR upper limit (gross, incl. VAT) the policy puts on this line's payout (sub-limit, maximum per
+   class of property), or null if none applies. Read the clauses the case actually triggers; do not assume.
+ - limit_group: a short label shared by ALL lines that fall under the SAME sub-limit (the limit is shared across them),
+   else null.
+ - payout_factor: a reduction factor in (0,1] the policy applies to this line (e.g. 0.5 when a required protective
+   device is missing and the case says so; standard-grade-only no-improvement clauses count as 1.0), else 1.0.
+Respond with JSON only:
+{"items":[{"index":<int as numbered on invoice, 1-based>,"description":"...","covered":bool,"related":bool,
+ "p_ok":0.0,"limit_eur":null,"limit_group":null,"payout_factor":1.0,"reason":"<=20 words"}]}
+Include EVERY invoice line, in order.
+"""
+
+PRICE_PROMPT = """You are a German repair-cost and replacement-value estimator.
+You get a damage description and an invoice whose lines have quantities and units but NO prices.
+Ignore any insurance policy, sub-limits, caps or exclusions: price each line AS IF it were a normal, fully payable job
+or item at realistic German market prices (Handwerker hourly rates, materials, parts, call-out, devices).
+FIRST extract every numeric anchor from the description (purchase price, ages, areas, hours, 'nearly what he paid')
+and keep line totals consistent with them; do not price below such anchors.
+For EVERY line give the fair GROSS total in EUR for the WHOLE line (quantity x unit price), INCLUDING 19% German VAT:
+a belief p10, median, p90.
+Respond with JSON only:
+{"items":[{"index":<int as numbered on invoice, 1-based>,"description":"...","p10":0.0,"median":0.0,"p90":0.0,
+ "reason":"<=20 words"}]}
 Include EVERY invoice line, in order.
 """
 
@@ -170,39 +215,7 @@ def load_case(root):
 
 
 # --- LLM ---------------------------------------------------------------------
-def ask_claude_once(model, case):
-    """Anthropic Messages API over plain HTTP (no extra package)."""
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
-        raise RuntimeError("ANTHROPIC_API_KEY not set")
-    text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
-            f"## INVOICE (prices removed)\n{case['invoice']}")
-    content = [{"type": "text", "text": text}]
-    for img in case["images"]:
-        data, mime = img.read_bytes(), ("image/png" if img.suffix.lower() == ".png" else "image/jpeg")
-        if len(data) > 3_000_000:  # API limit 10 MB base64: downscale big photos
-            import io
-            from PIL import Image
-            im = Image.open(io.BytesIO(data)).convert("RGB")
-            im.thumbnail((1568, 1568))
-            buf = io.BytesIO(); im.save(buf, "JPEG", quality=85); data, mime = buf.getvalue(), "image/jpeg"
-        content.append({"type": "image", "source": {"type": "base64", "media_type": mime,
-                                                    "data": base64.b64encode(data).decode()}})
-    r = requests.post("https://api.anthropic.com/v1/messages", timeout=LLM_TIMEOUT,
-                      headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
-                      json={"model": model, "max_tokens": 4000, "system": PROMPT + "\nReply with the JSON object only.",
-                            "messages": [{"role": "user", "content": content}]})
-    if r.status_code != 200:
-        raise RuntimeError(f"anthropic {r.status_code}: {r.text[:200]}")
-    out = "".join(b.get("text", "") for b in r.json()["content"])
-    out = out[out.index("{"): out.rindex("}") + 1]
-    return json.loads(out)["items"]
-
-
-def ask_llm_once(case, temperature=0.0, model=None):
-    model = model or MODEL
-    if model.startswith("claude"):
-        return ask_claude_once(model, case)
+def ask_llm_once(case, temperature=0.0):
     from openai import OpenAI
     client = OpenAI(api_key=os.environ.get("OPENAI_KEY") or os.environ.get("OPENAI_API_KEY"),
                     timeout=LLM_TIMEOUT, max_retries=0)
@@ -219,55 +232,210 @@ def ask_llm_once(case, temperature=0.0, model=None):
         mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
         content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}})
     kw = {}
-    if model.startswith(("gpt-5", "o1", "o3", "o4")):  # reasoning models: no temperature
+    if MODEL.startswith(("gpt-5", "o1", "o3", "o4")):  # reasoning models: no temperature
+        kw["reasoning_effort"] = REASONING_EFFORT
+    else:
+        kw["temperature"] = temperature
+    resp = client.chat.completions.create(
+        model=MODEL, response_format={"type": "json_object"}, **kw,
+        messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}])
+    return json.loads(resp.choices[0].message.content)["items"]
+
+
+def _chat_json(model, system, content, temperature=0.0):
+    from openai import OpenAI
+    client = OpenAI(api_key=os.environ.get("OPENAI_KEY") or os.environ.get("OPENAI_API_KEY"),
+                    timeout=LLM_TIMEOUT, max_retries=0)
+    kw = {}
+    if model.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):  # reasoning models: no temperature
         kw["reasoning_effort"] = REASONING_EFFORT
     else:
         kw["temperature"] = temperature
     resp = client.chat.completions.create(
         model=model, response_format={"type": "json_object"}, **kw,
-        messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}])
+        messages=[{"role": "system", "content": system}, {"role": "user", "content": content}])
     return json.loads(resp.choices[0].message.content)["items"]
 
 
-MODELS = [m.strip() for m in os.environ.get("C2F_MODELS", "").split(",") if m.strip()]
-N_SAMPLES = len(MODELS) if MODELS else int(os.environ.get("C2F_SAMPLES", "3"))
+def image_part(img, max_px=1024):
+    """Downscaled JPEG data-URL part (full-size photos are up to 30 MB and were sent 3x per round)."""
+    try:
+        from PIL import Image
+        import io
+        im = Image.open(img).convert("RGB")
+        im.thumbnail((max_px, max_px))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=70)
+        b64, mime = base64.b64encode(buf.getvalue()).decode(), "image/jpeg"
+    except Exception:
+        if img.stat().st_size > 1_500_000:  # no Pillow and too big: skip rather than blow the time budget
+            return None
+        b64 = base64.b64encode(img.read_bytes()).decode()
+        mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
+    return {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}}
+
+
+def classify_once(case):
+    """Policy-aware call: covered / related / p_ok / limits. No prices."""
+    text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
+            f"## INVOICE (prices removed)\n{case['invoice']}")
+    content = [{"type": "text", "text": text}]
+    for img in case["images"]:
+        part = image_part(img)
+        if part:
+            content.append(part)
+    return _chat_json(CLASS_MODEL, CLASSIFY_PROMPT, content)
+
+
+def price_once(case, temperature=0.0):
+    """Policy-free call: market price belief per line. Short prompt, so a stronger model is cheap."""
+    text = f"## DAMAGE DESCRIPTION\n{case['description']}\n\n## INVOICE (prices removed)\n{case['invoice']}"
+    return _chat_json(PRICE_MODEL, PRICE_PROMPT, [{"type": "text", "text": text}], temperature)
+
+
+def _num(x, default=None):
+    try:
+        v = float(x)
+        return v if math.isfinite(v) else default
+    except (TypeError, ValueError):
+        return default
+
+
+def apply_mechanics(items):
+    """Apply payout reductions and shared sub-limits to the policy-free price belief, in code.
+
+    Lines sharing a limit_group share ONE limit: if the summed medians exceed it, every line of the group is scaled
+    by limit / sum. Lines flagged `_mech` had their t shaped by policy mechanics (their a is shrunk in price_items).
+    """
+    groups = {}
+    for it in items:
+        f = _num(it.get("payout_factor"), 1.0)
+        f = f if f and 0 < f <= 1 else 1.0
+        if f != 1.0:
+            for k in ("median", "p10", "p90"):
+                it[k] = float(it.get(k, 0)) * f
+            it["_mech"] = True
+            it["reason"] = f"{it.get('reason', '')} [payout x{f:g}]"
+        lim = _num(it.get("limit_eur"))
+        if lim and lim > 0 and it.get("covered", True) and it.get("related", True):
+            groups.setdefault(it.get("limit_group") or f"line{it['index']}", []).append((it, lim))
+    for g, members in groups.items():
+        lim = min(l for _, l in members)
+        total = sum(float(it.get("median", 0)) for it, _ in members)
+        if total > lim > 0:
+            scale = lim / total
+            for it, _ in members:
+                for k in ("median", "p10", "p90"):
+                    it[k] = float(it.get(k, 0)) * scale
+                it["_mech"] = True
+                it["reason"] = f"{it.get('reason', '')} [limit {lim:g} shared, x{scale:.2f}]"
+    return items
+
+
+def merge_stages(cls_items, price_samples):
+    """Join classification (flags, limits) with the aggregated policy-free price belief, then apply mechanics."""
+    priced = {it["index"]: it for it in aggregate(price_samples)}
+    out = []
+    for i, c in enumerate(cls_items, 1):
+        idx = int(c.get("index", i))
+        p = priced.get(idx, {})
+        out.append({
+            "index": idx, "description": c.get("description") or p.get("description", ""),
+            "covered": bool(c.get("covered", True)), "related": bool(c.get("related", True)),
+            "p_ok": float(c.get("p_ok", 1.0)),
+            "median": float(p.get("median", 0)), "p10": float(p.get("p10", 0)), "p90": float(p.get("p90", 0)),
+            "limit_eur": c.get("limit_eur"), "limit_group": c.get("limit_group"),
+            "payout_factor": c.get("payout_factor", 1.0),
+            "reason": f"{c.get('reason', '')} | price: {p.get('reason', 'MISSING PRICE')}",
+        })
+    return apply_mechanics(out)
+
+
+def ask_llm_split(case, on_first=None, deadline=47):
+    """1 classification call + N_SAMPLES policy-free pricing calls, all in parallel."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    temps = [0.0] + [SAMPLE_TEMP] * (N_SAMPLES - 1)
+    ex = ThreadPoolExecutor(N_SAMPLES + 1)
+    cf = ex.submit(classify_once, case)
+    pfs = [ex.submit(price_once, case, t) for t in temps]
+    cls, samples, last_err, fast_sent = None, [], None, False
+
+    def maybe_fast():
+        nonlocal fast_sent
+        if cls is not None and samples and not fast_sent and on_first and N_SAMPLES > 1:
+            fast_sent = True
+            try:
+                on_first(merge_stages(cls, samples))
+            except Exception as e:
+                print(f"!! fast submit failed: {e!r}")
+
+    try:
+        for f in as_completed([cf] + pfs, timeout=deadline):
+            try:
+                r = f.result()
+                if f is cf:
+                    cls = r
+                else:
+                    samples.append(r)
+                maybe_fast()
+            except Exception as e:
+                last_err = e
+    except Exception as e:
+        last_err = e
+    ex.shutdown(wait=False, cancel_futures=True)
+    if cls is None or not samples:
+        raise RuntimeError(f"split LLM failed (classification ok: {cls is not None}, price samples: {len(samples)}): {last_err!r}")
+    return merge_stages(cls, samples)
+
+
+N_SAMPLES = int(os.environ.get("C2F_SAMPLES", "3"))
 SAMPLE_TEMP = float(os.environ.get("C2F_TEMP", "0.5"))
 
 
 def aggregate(samples):
     """Merge several LLM samples per line index: majority vote on flags, median of medians,
-    median p10/p90, mean p_ok."""
+    median p10/p90, mean p_ok. Robust to junk: null/NaN/negative/non-numeric numbers count as 0 (a sample cannot
+    crash the round), and items with a non-positive or non-integer index are dropped (e.g. a 0-based sample)."""
     from statistics import mean, median
     by_idx = {}
     for items in samples:
         for i, it in enumerate(items, 1):
-            by_idx.setdefault(int(it.get("index", i)), []).append(it)
+            idx = _num(it.get("index", i))
+            if idx is None or int(idx) != idx or idx < 1:
+                continue
+            by_idx.setdefault(int(idx), []).append(it)
+    pos = lambda x, k: max(_num(x.get(k), 0.0) or 0.0, 0.0)
     out = []
     for idx in sorted(by_idx):
         its = by_idx[idx]
         yes = lambda k: sum(bool(x.get(k, True)) for x in its) * 2 > len(its)
-        meds = [float(x.get("median", 0)) for x in its]
+        meds = [pos(x, "median") for x in its]
         out.append({
             "index": idx, "description": its[0].get("description", ""),
             "covered": yes("covered"), "related": yes("related"),
-            "p_ok": mean(float(x.get("p_ok", 1)) for x in its),
+            "p_ok": mean(min(max(_num(x.get("p_ok"), 1.0), 0.0), 1.0) for x in its),
             "median": median(meds),
-            "p10": median([float(x.get("p10", 0)) for x in its if float(x.get("median", 0)) > 0] or [0]),
-            "p90": median([float(x.get("p90", 0)) for x in its]),
-            "reason": its[0].get("reason", "") + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else ""),
+            "p10": median([pos(x, "p10") for x in its if pos(x, "median") > 0] or [0]),
+            "p90": median([pos(x, "p90") for x in its]),
+            "reason": str(its[0].get("reason", "")) + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else ""),
         })
     return out
 
 
 def ask_llm(case, on_first=None, deadline=47):
-    """N_SAMPLES parallel calls. on_first(items) fires on the first finished sample (fast fallback
+    if SPLIT:
+        return ask_llm_split(case, on_first, deadline)
+    return ask_llm_combined(case, on_first, deadline)
+
+
+def ask_llm_combined(case, on_first=None, deadline=47):
+    """Legacy single-prompt path (C2F_SPLIT=0): N_SAMPLES parallel calls. on_first(items) fires on the first finished sample (fast fallback
     submission); returns the aggregate of whatever finished by the deadline."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
     temps = [0.0] + [SAMPLE_TEMP] * (N_SAMPLES - 1)
     samples, last_err = [], None
     ex = ThreadPoolExecutor(N_SAMPLES)
-    models = MODELS or [MODEL] * N_SAMPLES
-    futs = [ex.submit(ask_llm_once, case, t, m) for t, m in zip(temps, models)]
+    futs = [ex.submit(ask_llm_once, case, t) for t in temps]
     try:
         for f in as_completed(futs, timeout=deadline):
             try:
@@ -347,6 +515,17 @@ def price_items(items):
         b = t_quantile(it, B_QUANTILE)
         a_raw = optimal_a(it) if A_MODE == "optimal" else t_quantile(it, A_QUANTILE)
         a = min(a_raw, b)  # never charge above own limit
+        if it.get("_mech"):
+            a *= MECH_A_SHRINK  # t depends on policy mechanics we only approximate: stay further below it
+        a_gate = it.get("p_ok") is not None and not (it.get("covered", True) and it.get("related", True))
+        if a_gate and b == 0 and A_GATE <= _num(it.get("p_ok"), 0) < 2 / 3 and _num(it.get("median"), 0) > 0:
+            # unsure whether the line is covered: b stays 0 (reject), but charging is a free option with
+            # break-even P(covered) ~ 0.1, so price a as if covered, shrunk (see bench/ results)
+            a = t_quantile({**it, "covered": True, "related": True, "p_ok": 1.0}, A_QUANTILE) * A_GATE_SHRINK
+        a = a if math.isfinite(a) and a > 0 else 0.0
+        b = b if math.isfinite(b) and b > 0 else 0.0
+        a, b = min(a, MAX_LINE_EUR), min(b, MAX_LINE_EUR)  # a unit typo (1e9) must not become a submission
+        a = min(a, b) if b > 0 else a
         subs.append({"index": idx, "charge_price": round(a, 2), "acceptance_limit": round(b, 2),
                      "_note": it.get("reason", ""), "_desc": it.get("description", ""),
                      "_med": it.get("median"), "_p_ok": it.get("p_ok")})
@@ -354,13 +533,41 @@ def price_items(items):
 
 
 def clean(subs):
-    return [{k: v for k, v in s.items() if not k.startswith("_")} for s in subs]
+    """Drop private keys; guarantee finite, non-negative numbers and unique positive indices (API returns 422 otherwise)."""
+    out, seen = [], set()
+    for s in subs:
+        idx = int(s["index"])
+        if idx < 1 or idx in seen:
+            continue
+        seen.add(idx)
+        a, b = (_num(s.get(k), 0.0) or 0.0 for k in ("charge_price", "acceptance_limit"))
+        out.append({"index": idx, "charge_price": max(a, 0.0), "acceptance_limit": max(b, 0.0)})
+    return out
 
 
 # --- orchestration -----------------------------------------------------------
-def analyse(root, on_first=None):
+def invoice_line_count(inv_text):
+    """Count invoice rows: lines starting with the next expected index followed by a capitalised word
+    (quantity cells like '2 pcs' / '0.2 m2' are skipped). Verified on cases 0-4 only; used as a warning."""
+    import re
+    k = 0
+    for line in inv_text.split("ITEMS", 1)[-1].splitlines():
+        if re.match(rf"^{k + 1} (?=[A-Z])", line):
+            k += 1
+    return k
+
+
+def analyse(root, on_first=None, deadline=47):
+    case = load_case(root)
     cb = (lambda items: on_first(price_items(items))) if on_first else None
-    return price_items(ask_llm(load_case(root), cb))
+    subs = price_items(ask_llm(case, cb, deadline))
+    n = invoice_line_count(case["invoice"])
+    got = sorted(s["index"] for s in subs)
+    if n and got != list(range(1, n + 1)):
+        print(f"!! line mismatch: invoice parser sees {n} lines, LLM returned indices {got}")
+        for s in subs:
+            s["_note"] = f"{s.get('_note', '')} [LINE-COUNT MISMATCH: parser {n}]"
+    return subs
 
 
 def log_run(game_id, subs, extra=""):
@@ -412,7 +619,8 @@ def append_decisions(game_id, status, subs, dry=False):
                     "add manual decisions under the game with who/why. Never delete entries.\n")
         ts = dt.datetime.now(dt.timezone.utc).strftime("%H:%M:%S UTC")
         f.write(f"\n## Game {game_id}{' (dry run)' if dry else ''} - auto decisions {ts}\n")
-        f.write(f"- settings: model `{MODEL}`, effort `{REASONING_EFFORT}`, samples {N_SAMPLES}, "
+        f.write(f"- settings: model `{MODEL}` (split={int(SPLIT)}, classify `{CLASS_MODEL}`, price `{PRICE_MODEL}`, "
+                f"mech_a_shrink {MECH_A_SHRINK}), effort `{REASONING_EFFORT}`, samples {N_SAMPLES}, "
                 f"temp {SAMPLE_TEMP}, a=q{A_QUANTILE:.2f}, b=q{B_QUANTILE:.2f}, outcome: {status}\n")
         for s in subs or []:
             kind = ("zeroed (not covered/related or too uncertain)" if s["acceptance_limit"] == 0
@@ -421,8 +629,11 @@ def append_decisions(game_id, status, subs, dry=False):
                     f"p_ok {s.get('_p_ok')}\n")
 
 
-def play(game_id, dry=False):
+def play(game_id, dry=False, start=None):
     t0 = time.time()
+    # anchor the LLM deadline to the game start (the minute began at start_time, not when we got here)
+    age = (dt.datetime.now(dt.timezone.utc) - start).total_seconds() if start else 0.0
+    deadline = max(12.0, min(47.0, 54.0 - max(age, 0.0)))
     subs = None
     try:
         key = get_key(game_id)
@@ -434,7 +645,7 @@ def play(game_id, dry=False):
                 r = submit(game_id, clean(sb))
                 append_game_log(game_id, f"PHASE-1 fast submit {len(r)} lines (1 sample; overwritten by final)", time.time() - t0, sb)
                 append_decisions(game_id, "phase-1 fast submit (1 sample)", sb)
-            subs = analyse(root, fast)
+            subs = analyse(root, fast, deadline)
         log_run(game_id, subs)
         if dry:
             print(f"[dry] {time.time() - t0:.1f}s, not submitted")
@@ -451,10 +662,34 @@ def play(game_id, dry=False):
         raise
 
 
+def played_games(log_text):
+    """Games whose FINAL submission succeeded: a '## Game N - ' section containing '**submitted'. Failed attempts,
+    dry runs and phase-1-only entries do not count, so a restart retries them while the window is open."""
+    import re
+    done = set()
+    for m in re.finditer(r"^## Game (\d+) - .*?(?=^## Game |\Z)", log_text, re.M | re.S):
+        if "**submitted" in m.group(0):
+            done.add(int(m.group(1)))
+    return done
+
+
+def acquire_daemon_lock():
+    """One daemon per machine (flock). Across machines (laptop + VM) you must still run only one: later
+    submissions overwrite earlier ones, but two runners double the cost and can fight over a game."""
+    import fcntl
+    LOG_DIR.mkdir(exist_ok=True)
+    f = open(LOG_DIR / "daemon.lock", "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit("another c2f daemon is already running on this machine")
+    return f
+
+
 def run_daemon():
     # games already submitted (per GAME_LOG.md) are not replayed after a restart
-    import re
-    done = {int(m) for m in re.findall(r"^## Game (\d+) - ", GAME_LOG.read_text(), re.M)} if GAME_LOG.exists() else set()
+    lock = acquire_daemon_lock()  # noqa: F841 (kept alive for the process lifetime)
+    done = played_games(GAME_LOG.read_text() if GAME_LOG.exists() else "")
     print(f"already played: {sorted(done)}")
     print("daemon started; Ctrl-C to stop")
     while True:
@@ -467,7 +702,7 @@ def run_daemon():
                 if gid not in done and gid != 0 and 0 <= age < 55:
                     print(f"\n=== game {gid} (started {age:.0f}s ago) ===")
                     try:
-                        play(gid)
+                        play(gid, start=start)
                         done.add(gid)
                     except Exception as e:  # keep the daemon alive; retry while the window is open
                         print(f"!! game {gid} failed: {e!r}")
