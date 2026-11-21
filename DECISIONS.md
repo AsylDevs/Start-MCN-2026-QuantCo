@@ -392,3 +392,6 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - line 2 (Combined storm-clearance load: felled-tree gr): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
 - line 3 (Disposal of displaced paving grit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
 - line 4 (Disposal of sieved topsoil from the churned-u): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.01
+
+## Manual decision - B_Q 0.40 -> 0.50 - 2026-11-21 15:46 UTC
+- `C2F_B_Q` default raised to 0.50 (user's call). Why: game 13 line 1 b=62.39 rejected 10 of 11 bills that were at or below t (bills 67-165 vs t 68-90) and cost 390 in 1.5x wrongful-reject payouts; PR #4 research also says keep b high. `C2F_B_Q=0.40` restores the old value. Watch games 14-15: if the insurer side improves without paying more on accepted bills above t, keep it.
