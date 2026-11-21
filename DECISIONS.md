@@ -1188,3 +1188,25 @@ The specialist base-prompt insurer limit has priority for prospective testing. O
 - settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: submitted 2 lines
 - line 1 (Clothing and jewellery stolen from the car): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
 - line 2 (Vehicle costs): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+
+## Game 38 - auto decisions 21:13:29 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: phase-1 fast submit (1 sample)
+- line 1 (Air conditioning unit - living room (surge da): priced a=1367.06 b=1439.39; model median 1488.0, p_ok 0.98
+- line 2 (Air conditioning unit - kitchen (wall-mounted): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 3 (Installation - living-room unit): priced a=316.27 b=336.96; model median 351.0, p_ok 0.94
+- line 4 (Installation - kitchen unit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.0
+- line 5 (Floor console (equivalent stand for the livin): priced a=261.92 b=283.02; model median 297.5, p_ok 0.9
+- line 6 (Freight shipping): priced a=52.38 b=65.48; model median 59.5, p_ok 0.9
+
+## Game 38 - auto decisions 21:13:35 UTC
+- settings: model `gpt-5.6-luna` (split=0, classify `gpt-5.6-luna`, price `gpt-5.6-luna`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, calib k_a 1.000 k_b 1.000, super=gemini-4-carbon a=q0.35 b=q0.35/0.44 (C2F_CALIB=0), outcome: submitted 6 lines
+- line 1 (Air conditioning unit - living room (surge da): priced a=1188.82 b=1265.92; model median 1318.22, p_ok 0.961
+- line 2 (Air conditioning unit - kitchen (wall-mounted): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.013
+- line 3 (Installation - living-room unit): priced a=361.58 b=394.02; model median 416.44, p_ok 0.95
+- line 4 (Installation - kitchen unit): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.013
+- line 5 (Floor console (equivalent stand for the livin): priced a=182.19 b=200.81; model median 213.81, p_ok 0.924
+- line 6 (Freight shipping): priced a=64.92 b=81.15; model median 76.04, p_ok 0.9
+
+## Game 38 - scored result
+- Public leaderboard result: **+6,158.23 EUR net** for alpha; cumulative net **15,211.80 EUR**, rank **6** after 38 completed games.
+- Decision: keep the current Gemini/Luna super-ensemble configuration unchanged for the next game. The new path produced a strong positive round and needs more prospective observations before retuning quantiles.

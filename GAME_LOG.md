@@ -1575,3 +1575,34 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 |---|---|---|---|---|---|---|
 | 1 | 0.00 | 0.00 | 0 | 0.0 | Clothing and jewellery stolen from the car | Buildings policy excludes theft (2.1, 3.1.4), personal belongings (4.3d), and off-site items in vehicles (4.3f, 4.5). calc: Not covered: 0 EUR. [super p_cov=0.00 -> 0] |
 | 2 | 0.00 | 0.00 | 0 | 0.0 | Vehicle costs | Conveyances, vehicle repairs, and vehicle-related costs are excluded under 1.3, 3.1.4, 4.3e, and 5.2.5. calc: Not covered: 0 EUR. [super p_cov=0.00 -> 0] |
+
+## Game 38 - 2026-11-21 21:13:29 UTC
+- status: **PHASE-1 fast submit 6 lines (1 sample; overwritten by final)**, elapsed 9.6s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- lines: 6, sum a = 1997.63, sum b = 2124.85
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 1367.06 | 1439.39 | 1488.0 | 0.98 | Air conditioning unit - living room (surge damaged, replaced | Fixed building climate installation; lightning overvoltage covered and unit was physically damaged. calc: 1 unit x EUR 1,250 net = EUR 1,250 net x 1.19 [super arms=['lu_i'] med=1488.0 sig=0.22 p_cov=0.98] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Air conditioning unit - kitchen (wall-mounted a couple of me | Climate-control equipment within five metres of cooking appliance is conclusively excluded for overvoltage damage. calc: 1 unit x EUR 1,250 net = EUR 1,250 net x 1.19; excluded under five-metre cooking-appliance rule [super p_cov=0.00 -> 0] |
+| 3 | 316.27 | 336.96 | 351.0 | 0.94 | Installation - living-room unit | Necessary removal, fitting, connection and commissioning of covered replacement unit. calc: 3 labour hours x EUR 65 + EUR 100 materials = EUR 295 net x 1.19 [super arms=['lu_i'] med=351.0 sig=0.27 p_cov=0.94] |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Installation - kitchen unit | Installation is ancillary to the excluded kitchen climate-control replacement. calc: 3 labour hours x EUR 65 + EUR 100 materials = EUR 295 net x 1.19; follows excluded unit [super p_cov=0.00 -> 0] |
+| 5 | 261.92 | 283.02 | 297.5 | 0.9 | Floor console (equivalent stand for the living-room unit) | Existing console was scorched and unusable; equivalent support is part of covered replacement. calc: 1 console x EUR 250 net = EUR 250 net x 1.19 [super arms=['lu_i'] med=297.5 sig=0.33 p_cov=0.90] |
+| 6 | 52.38 | 65.48 | 59.5 | 0.9 | Freight shipping | Ordinary freight follows covered living unit; half allocated because shipment also served excluded kitchen unit. calc: EUR 100 net shared freight x 50% covered allocation = EUR 50 net x 1.19 [super arms=['lu_i'] med=59.5 sig=0.33 p_cov=0.90] |
+
+## Game 38 - 2026-11-21 21:13:35 UTC
+- status: **submitted 6 lines**, elapsed 15.3s, model `gpt-5.6-luna`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 0.85, small-b x1.30), SUPER_ENS 1 (gemini-4-carbon), calib k_a=1.000 k_b=1.000
+- shadow limits: service-v1 {}
+- shadow limits: service-base-v1 {}
+- role shadow: role-v1 2ba8133e1199143446fab2b81592bec4e17cd55da943e896b8ad8367caaab13d {"1": [1089.69, 1089.69], "2": [0.0, 0.0], "3": [360.07, 360.07], "4": [0.0, 0.0], "5": [119.95, 119.95], "6": [67.64, 67.64]}
+- lines: 6, sum a = 1797.51, sum b = 1941.90
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 1188.82 | 1265.92 | 1318.22 | 0.961 | Air conditioning unit - living room (surge damaged, replaced | Fixed climate unit >5m from hob damaged by lightning surge; covered under 2.3.3 and 7.1.9(a). calc: 1 floor-console indoor AC unit ~965 EUR net x 1.19 VAT [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=1318.2 sig=0.27 p_cov=0.96] |
+| 2 | 0.00 | 0.00 | 0 | 0.013 | Air conditioning unit - kitchen (wall-mounted a couple of me | Excluded under 2.3.10(c): climate-control unit within 5m of cooking appliance without kitchen climate endorsement. calc: Excluded under clause 2.3.10(c) -> 0 EUR [super p_cov=0.01 -> 0] |
+| 3 | 361.58 | 394.02 | 416.44 | 0.95 | Installation - living-room unit | Covered installation, connection, commissioning and attendance for covered living-room unit under 7.1.9(c) and 7.1.13. calc: 3.5h HVAC technician x 75 EUR + 45 EUR call-out + 12 EUR sundries = 320 EUR net x 1.19 [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=416.4 sig=0.37 p_cov=0.95] |
+| 4 | 0.00 | 0.00 | 0 | 0.013 | Installation - kitchen unit | Ancillary installation charge for excluded kitchen unit is not covered under 7.1.11. calc: Ancillary to excluded item 2 under 7.1.11 -> 0 EUR [super p_cov=0.01 -> 0] |
+| 5 | 182.19 | 200.81 | 213.81 | 0.924 | Floor console (equivalent stand for the living-room unit) | Equivalent replacement stand for scorched original living-room console covered under 7.1.9(b). calc: 1 floor-mounting console/stand ~130 EUR net x 1.19 VAT [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=213.8 sig=0.42 p_cov=0.92] |
+| 6 | 64.92 | 81.15 | 76.04 | 0.9 | Freight shipping | Shared freight apportioned under 7.1.11 to covered items only (~55-60% share of two-unit pallet shipment). calc: Two-unit freight ~110 EUR net x ~57% covered share = 63 EUR net x 1.19 VAT [super arms=['g4_i', 'g4_b', 'lu_i', 'lu_b'] med=76.0 sig=0.41 p_cov=0.90] |
+
+- **Result (game 38, public leaderboard):** alpha net **+6,158.23 EUR**. Cumulative alpha net **15,211.80 EUR**, rank **6** after 38 completed games. The super-ensemble submission was positive; no configuration change recommended before the next game.
