@@ -260,7 +260,10 @@ def play(game_id, dry=False):
 
 
 def run_daemon():
-    done = set()
+    # games already submitted (per GAME_LOG.md) are not replayed after a restart
+    import re
+    done = {int(m) for m in re.findall(r"^## Game (\d+) - ", GAME_LOG.read_text(), re.M)} if GAME_LOG.exists() else set()
+    print(f"already played: {sorted(done)}")
     print("daemon started; Ctrl-C to stop")
     while True:
         try:
