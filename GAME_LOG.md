@@ -1610,3 +1610,8 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 - The six game 38 lines contain no eligible assessment or leak-detection package. The specialist candidate has zero effect on this round. [Scoring method](research/scoped-pricing/README.md)
 
 - **Result (game 38, public leaderboard):** alpha net **+6,158.23 EUR**. Cumulative alpha net **15,211.80 EUR**, rank **6** after 38 completed games. The super-ensemble submission was positive; no configuration change recommended before the next game.
+
+## Game 39 settlement audit
+
+- Alpha received €13,453.94 and paid €20,530.67 for a net loss of €7,076.73. Lines 8 and 15 each billed nine technician hours. Together they lost €6,019.89 and incurred €3,994.23 in wrongful-rejection surcharges.
+- The released 15-line invoice contained painting and building services. The specialist median proposal would have changed zero quotes. [Research and next test](research/scoped-pricing/README.md#first-game-after-the-rule-was-frozen) · [Alpha’s receipts](https://c2f.public.quantco.cloud/leaderboard/api/transactions?game_id=39&team=alpha)

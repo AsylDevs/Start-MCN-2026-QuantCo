@@ -1214,3 +1214,7 @@ Use the primary base prompt’s current-invoice median as a candidate for both r
 ## Game 38 - scored result
 - Public leaderboard result: **+6,158.23 EUR net** for alpha; cumulative net **15,211.80 EUR**, rank **6** after 38 completed games.
 - Decision: keep the current Gemini/Luna super-ensemble configuration unchanged for the next game. The new path produced a strong positive round and needs more prospective observations before retuning quantiles.
+
+## Game 39 research decision on hourly services
+
+Keep the specialist rule fixed. Game 39 supplied a separate hypothesis about service-technician hours. Record the model’s implied gross rate per hour and test an invoice-quantity-based insurer limit on a new block before considering a pricing change. [Settlement audit](research/scoped-pricing/README.md#first-game-after-the-rule-was-frozen)
