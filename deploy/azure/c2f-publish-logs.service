@@ -1,0 +1,6 @@
+[Unit]
+Description=Publish the c2f VM game logs to the private logs repo
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/c2f-publish-logs

@@ -29,6 +29,17 @@ gcloud compute ssh c2f-vm $G --command 'sudo -u c2f git -C /opt/c2f pull --ff-on
 - `main` should only receive code that passed `python bench/eval_gate.py` and `python -m pytest tests` (the `gate` workflow). Anyone who can push to `main` can change what runs with our API keys, so keep `main` protected and reviewed.
 - Possible automation (not set up): a timer on the VM that fetches `main` every minute and pulls + restarts only between games.
 
+## Jobs on the VM (systemd)
+| Unit | What it does | Log |
+|---|---|---|
+| `c2f` | the runner (`c2f.py run`); env pinned in `/etc/systemd/system/c2f.service` (since 2026-11-21 19:03 UTC: `OPENAI_MODEL=gpt-5.6-luna`, `C2F_CALIB=0`) | `/var/log/c2f/daemon.log` |
+| `c2f-update.timer` (1 min) | `deploy/azure/c2f-update.sh`: fetch `main`, merge it (union merge for the game logs), `pip install`, restart `c2f`, never from 3 s before to 70 s after a game start | `/var/log/c2f/update.log` |
+| `c2f-publish-logs.timer` (2 min) | `deploy/azure/c2f-publish-logs.sh`: push the VM's `GAME_LOG.md`, `DECISIONS.md`, `KEYS.md` to the private repo `Larsters/Start-MCN-2026-QuantCo-vm-logs` | `/var/log/c2f/publish-logs.log` |
+
+Access: the VM reads the code repo with a read-only deploy key and writes only the logs repo (its own write key, SSH host alias `github-logs`). `main` cannot be branch-protected on this plan, so the VM never gets write access to the code repo.
+
+`backtest.py` and `backtest_ev.py` fetch the logs repo on every run (into `refs/c2f/vm-logs`) and merge its game entries with `GAME_LOG.md`, so evaluations include games the VM played after the last merge to main. Without access to the logs repo they warn and use what they have. Override with `C2F_VM_LOGS="<url> <branch>"`, or `C2F_NO_VM_LOGS=1` to turn it off.
+
 ## Operating it
 ```bash
 G="--project=c2f-alpha-71008 --zone=europe-west3-b --account=<owner account>"

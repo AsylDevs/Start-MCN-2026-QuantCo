@@ -29,5 +29,13 @@ if [ ! -f /etc/c2f/c2f.env ]; then
   echo "  TEAM_API_KEY=...   OPENAI_KEY=..."
 fi
 sudo cp "$HERE/c2f.service" /etc/systemd/system/c2f.service
+for u in c2f-update c2f-publish-logs; do  # auto-pull main between games; publish game logs to the logs repo
+  sudo install -m 755 "$HERE/$u.sh" /usr/local/sbin/$u
+  sudo cp "$HERE/$u.service" "$HERE/$u.timer" /etc/systemd/system/
+done
+printf "GAME_LOG.md merge=union\nDECISIONS.md merge=union\nKEYS.md merge=union\n" | sudo -u c2f tee /opt/c2f/.git/info/attributes >/dev/null
 sudo systemctl daemon-reload
+sudo systemctl enable --now c2f-update.timer
+echo "Log publishing needs a WRITE deploy key for the logs repo only: ssh-keygen -f ~c2f/.ssh/id_logs, Host alias"
+echo "github-logs in ~c2f/.ssh/config, key added to Start-MCN-2026-QuantCo-vm-logs; then: sudo systemctl enable --now c2f-publish-logs.timer"
 echo "Next: copy case zips to /opt/c2f/cases, fill /etc/c2f/c2f.env, then: sudo systemctl enable --now c2f"
