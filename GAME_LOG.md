@@ -914,3 +914,16 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 - **Result (game 20, alpha-only; luna + RND, A_Q 0.30, B_Q 0.40, B_Q_LARGE 0.50):** net -3,890 (leaderboard), our worst game. 5th overall, 17,444. Income 6,801, paid as insurer 10,691. Final submit 27.1s (phase 1 at 20.1s).
   - Two priced lines: assessment 205.48/253.84 and leak detection 325.57/381.13. The single-sample phase 1 had medians 350 and 560 (a 274/469, b 338/545); the 3-sample ensemble pulled them to 202 and 286, so a and b ended up ~40% lower.
   - Incoming bills we received were mostly 200-500 on both lines, so b=254/381 rejected 8 of 11 on each (paid 4,526 + 6,165 as insurer, 1.5x on fair bills). Same leak as games 16-19: b too low, driven by an ensemble that averages down.
+
+## Game 20 (dry run) - 2026-11-21 17:20:37 UTC
+- status: **dry run, not submitted**, elapsed 10.0s, model `claude-opus-5-5`, A=q0.30, B_Q=0.40, RND ensemble (K_OTHER 1.00, base K 1.00, small-b x1.30)
+- lines: 6, sum a = 998.82, sum b = 1237.35
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 442.03 | 567.42 | 600.0 | 0.85 | Damage assessment and inspection | Assessment costs covered under 5.2.6(b) even for gradual leakage, cap 3,000. [n=3, medians=[500.0, 600.0, 600.0]] calc: 5.2.6(b) assessment: ~4 h x 90 + report 150 = ~510 net x1.19 [ens base med 600.0, a/b 438.66/566.63] |
+| 2 | 556.79 | 669.93 | 650.0 | 0.9 | Indoor leak detection incl. measurement technician and vehic | 5.2.6(a) leak location covered, cap 1,000 gross; vehicle charge admitted. [n=3, medians=[620.0, 650.0, 700.0]] calc: Detection 4 h x 95 + equipment 150 = 530 + vehicle 60 = 590 net x1.19 [ens base med 750.0, a/b 596.05/719.17] |
+| 3 | 0.00 | 0.00 | 0 | 0.05 | Floor covering removal incl. linoleum and skirting, surface  | Material ageing; moisture damage to building not indemnified (7.1.10). [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded: gradual leakage, 7.1.10 bars 7.1.7 and 5.2.1 measures [ens base med 0.0, a/b 0.0/0.0] |
+| 4 | 0.00 | 0.00 | 0 | 0.02 | Catering for work crew | Own business outlay, not a repair cost. [n=3, medians=[0.0, 0.0, 0.0]] calc: Contractor personnel provisioning excluded 7.1.8(b) [ens base med 0.0, a/b 0.0/0.0] |
+| 5 | 0.00 | 0.00 | 0 | 0.05 | Technical drying incl. labour, dust protection and kitchen d | Porous copper ageing; drying/disinfection not indemnified. [n=3, medians=[0.0, 0.0, 0.0]] calc: Excluded: 7.1.10 removes drying and disinfection for gradual leakage [ens base med 0.0, a/b 0.0/0.0] |
+| 6 | 0.00 | 0.00 | 0 | 0.02 | Electricity for drying equipment (separately metered) | Double exclusion: gradual leak and metered electricity rule. [n=3, medians=[0.0, 0.0, 0.0]] calc: Separate utility charge not indemnified 7.1.7; drying itself excluded [ens base med 0.0, a/b 0.0/0.0] |

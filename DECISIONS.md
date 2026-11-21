@@ -685,3 +685,17 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 - After game 20 (-3,890). `backtest_ev.py --sens` on games 1-20 (alpha-only; luna RND B_L 0.50 = +38.3k / +42.9k / +34.9k; luna RND off = +30.3k / +39.1k / +26.6k; **opus RND, K_OTHER_BASE 1.0, B_L 0.50 = +50.6k / +57.2k / +44.4k** (base / narrow / wide prior)). Opus wins on all three priors by about +12k over luna RND (+20k over luna without the ensemble). Runtime 8-20s vs luna 24-27s.
 - Default model now claude-opus-5-5, B_Q_LARGE 0.50, A_Q 0.30, B_Q 0.40, RND on. Revert with `OPENAI_MODEL=gpt-5.6-luna` (K_OTHER_BASE returns to 0.7 automatically).
 - Not done (ideas): per-policy clause digest cache (policies repeat), alpha-only past-lines memory for repeat cases, larger prompt anchors for labour / electronics. Untested, so not deployed.
+
+## Game 20 (dry run) - auto decisions 17:20:37 UTC
+- settings: model `claude-opus-5-5` (split=0, classify `claude-opus-5-5`, price `claude-opus-5-5`, mech_a_shrink 0.85), effort `low`, samples 3, temp 0.5, a=q0.30, b=q0.40, a_mode quantile, K_OTHER 1.0, rnd=1, outcome: dry run, not submitted
+- line 1 (Damage assessment and inspection): priced a=442.03 b=567.42; model median 600.0, p_ok 0.85
+- line 2 (Indoor leak detection incl. measurement techn): priced a=556.79 b=669.93; model median 650.0, p_ok 0.9
+- line 3 (Floor covering removal incl. linoleum and ski): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.05
+- line 4 (Catering for work crew): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+- line 5 (Technical drying incl. labour, dust protectio): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.05
+- line 6 (Electricity for drying equipment (separately ): zeroed (not covered/related or too uncertain); model median 0.0, p_ok 0.02
+
+## Manual decision - OpenAI image downsample + Anthropic prompt cache marker - 2026-11-21 17:21 UTC
+- OpenAI path in `ask_llm_once` now sends `image_part(img)` (1024px JPEG q70) instead of raw base64 photos (was multi-MB x 6 calls/game); the Claude path already did. Only matters if we run luna/gpt again.
+- `_claude_json` marks the first text block (policy + damage description + invoice, the shared prefix of every sample) with `cache_control: ephemeral` so repeated samples can reuse it. Expected effect is small: the 6 samples start in parallel, so cache hits depend on timing, and the invoice differs each game. No per-policy digest cache built (untested, riskier for coverage calls).
+- Check: 27 tests pass; Opus dry run of game 20 took 10.0s (line 2 a/b 556.79/669.93 vs live luna 325.57/381.13). Revert by git.

@@ -259,6 +259,8 @@ def _claude_json(model, system, content):
     for p in content:
         if p["type"] == "text":
             blocks.append({"type": "text", "text": p["text"]})
+            if not blocks[:-1]:  # policy + case text is the shared prefix of every sample in a game: prompt-cache it
+                blocks[-1]["cache_control"] = {"type": "ephemeral"}
         elif p["type"] == "image_url":
             head, b64 = p["image_url"]["url"].split(",", 1)
             blocks.append({"type": "image", "source": {"type": "base64", "data": b64,
@@ -300,10 +302,7 @@ def ask_llm_once(case, temperature=0.0, prompt=None):
         b64 = base64.b64encode(case["invoice_pdf"].read_bytes()).decode()
         content.append({"type": "file", "file": {"filename": "invoices.pdf",
                                                   "file_data": f"data:application/pdf;base64,{b64}"}})
-    for img in case["images"]:
-        b64 = base64.b64encode(img.read_bytes()).decode()
-        mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
-        content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}})
+    content += [p for p in (image_part(img) for img in case["images"]) if p]  # downscaled, same as the Claude path
     kw = {}
     if MODEL.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):  # reasoning models: no temperature
         kw["reasoning_effort"] = REASONING_EFFORT
