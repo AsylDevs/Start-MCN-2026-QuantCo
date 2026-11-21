@@ -13,7 +13,26 @@ Snapshot 2026-11-21 19:35 UTC, updated after game 31 (about 20:00 UTC). Data: al
   - b was about 2,570-2,690: roughly 1.15x a and at most 0.93x t.
   - Avoidable excess (one third of the 1.5x payouts): **5,614**.
 - **Era E (games 29-31) so far:** +12.7k (+4.2k/game). Our bills accepted 42%, rejected at 1.5a 42%, rejected at 0 15%. Rival bills rejected 33%: below the 45% alarm, but the large-line b is where the remaining leak sits.
-- **New candidate:** B_Q_LARGE 0.50 -> 0.60, its value before commit 82c9185. Test it with the PR #13 holdout evaluator together with the K_OTHER_BASE and K_INSPECT re-check. Deploy only on a WINS verdict and Navneet's yes. The alternative, a large-line b floor of about 1.25x a, is more ad hoc.
+- **Candidate tested:** B_Q_LARGE 0.50 -> 0.60, its value before commit 82c9185. It failed the holdout check (see the next section), so the large-line b floor of about 1.25x a is the candidate now.
+
+## Holdout check (PR #13 evaluator, after game 31)
+
+`backtest_ev.py --sens` on games 2-31. The base is the current VM config: gpt-5.6-luna, K_OTHER_BASE 0.85, K_INSPECT 1.5, B_Q_LARGE 0.50, calibration off. Holdout = games 28-31, with opponent acceptance rates from the previous 10 games. Run by the GIT CHECKS session; logged in DECISIONS on navneet-pipeline.
+
+Base: +71.3k (in-sample +60.3k, holdout +11.1k). Deltas vs base:
+
+| change | in-sample (26 games), base / narrow / wide | holdout (4 games), base / narrow / wide | verdict |
+|---|---|---|---|
+| K_OTHER_BASE back to 0.7 | -5.6k / -2.7k / +2.1k | -5.0k / -4.7k / -5.1k | loses: **keep 0.85** |
+| K_INSPECT back to 1.0 | -12.0k / -8.9k / -10.0k | 0 / 0 / 0 (no matching line in 28-31) | loses: **keep 1.5** |
+| B_Q_LARGE 0.60 | -2.7k / -8.9k / -0.8k | +4.9k / +1.8k / +4.9k | holdout-only win, driven by game 31 line 3: **not for deploy** |
+
+- The two changes merged without a holdout check (K 0.85, K_INSPECT 1.5) survive it.
+- The game 31 large-line fix as a quantile change does not: it raises b on every large line, and in-sample that costs more fraud acceptance than it saves.
+- **Next:**
+  - test a large-line b floor (b >= 1.15 / 1.25 / 1.35 x a on lines with median >= 150) in the same evaluator, and check that it isn't a knife-edge win;
+  - re-check B_Q_LARGE 0.60 after games 32-35;
+  - deploy rule: WINS in-sample and on holdout, plus Navneet's yes.
 
 ## TL;DR (written after game 30)
 
@@ -92,7 +111,7 @@ Both are measured on our priced lines only.
    - Re-enable only with `switch.py <runner model>` and a reference whose cfg equals the VM's run_cfg.
 3. **Add the two health signals above to the post-game log**, as a GAME_LOG bullet written by `c2f.py` or the post-game routine. A drift like games 16-21 would then be visible after two games, not after six.
 4. **Labour lines:** test A_Q 0.40 (a holdout-only candidate in PR #13) and a b-floor tied to our own past bounds for labour lines, on the holdout. Don't build a per-case lookup (fair-play decision, 2026-11-21).
-5. **Large-line b (added after game 31):** test B_Q_LARGE 0.60 on the holdout. Game 31 lost 5.6k avoidably on one large line, where b sat just under t.
+5. **Large-line b (added after game 31):** B_Q_LARGE 0.60 failed the holdout check (loses in-sample). Test a large-line b floor of about 1.25x a instead; re-check 0.60 after games 32-35.
 6. **Path to the podium (updated after game 31):** 4th (FDN) is now 16.2k ahead, 2nd (TRINNERS) 34.4k, with 69 games left. Era E's pace (+4.2k/game over 3 games) would cover 16.2k in about 4 games if rivals stood still, which they do not (FDN made +26.6k in game 31 alone); 3 games is far too few to plan on.
 7. **Path to the podium (as of game 30):** 4th needs +8.5k over 70 games (about +120/game above Humble's pace); 2nd needs +19.4k. Era A's +1.4k/game would get there if the price level stays balanced, so protecting that balance matters more than any new feature.
 
