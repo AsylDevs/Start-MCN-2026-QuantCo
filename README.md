@@ -26,7 +26,7 @@ The 101 encrypted case zips are too big for git (~371 MB). See [cases/README.md]
 Each run logs to `runs/`.
 
 ## Strategy
-One LLM call per case (policy + description + invoice text + images) returns per line: covered/related, `p_ok`, and p10/median/p90 of the fair gross total. We fit a lognormal (mixed with a point mass at 0 for uncovered/unrelated lines).
+Three parallel LLM samples per case (`C2F_SAMPLES`, merged: majority vote on flags, median of medians, widest p10/p90) from one prompt (policy + description + invoice text + images) returns per line: covered/related, `p_ok`, and p10/median/p90 of the fair gross total. We fit a lognormal (mixed with a point mass at 0 for uncovered/unrelated lines).
 - **b = 1/3-quantile of t.** Accepting costs a; rejecting costs 1.5a if fair, 0 if inflated, so reject iff P(a ≤ t) < 2/3.
 - **a = 0.30-quantile of t** (capped at b): a fair price is never penalised, an inflated one earns 0 if rejected. Tune with `C2F_A_Q`, `C2F_B_Q`.
 - Uncovered/unrelated → a = b = 0.

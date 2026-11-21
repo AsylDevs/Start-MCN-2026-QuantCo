@@ -58,7 +58,7 @@ Judge each invoice line for the claim below. For every line decide:
    WHOLE line (quantity x unit price), INCLUDING 19% German VAT unless the policy says otherwise.
 Give a belief over that fair value: p10, median, p90 (EUR, gross, whole line).
 p_ok = your probability (0-1) that the line is BOTH covered and related (if not, fair value is 0).
-Use German market prices (Handwerker rates, materials, parts, labour hours).
+If the policy has a sub-limit or maximum for the item, the fair value must not exceed it.\nUse German market prices (Handwerker rates, materials, parts, labour hours).
 Respond with JSON only:
 {"items":[{"index":<int as numbered on invoice, 1-based>,"description":"...","covered":bool,"related":bool,
  "p_ok":0.0,"p10":0.0,"median":0.0,"p90":0.0,"reason":"<=20 words"}]}
@@ -140,7 +140,7 @@ def load_case(root):
 
 
 # --- LLM ---------------------------------------------------------------------
-def ask_llm(case):
+def ask_llm_once(case, temperature=0.0):
     from openai import OpenAI
     client = OpenAI(api_key=os.environ.get("OPENAI_KEY") or os.environ.get("OPENAI_API_KEY"),
                     timeout=LLM_TIMEOUT, max_retries=0)
@@ -157,9 +157,55 @@ def ask_llm(case):
         mime = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
         content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}", "detail": "low"}})
     resp = client.chat.completions.create(
-        model=MODEL, temperature=0, response_format={"type": "json_object"},
+        model=MODEL, temperature=temperature, response_format={"type": "json_object"},
         messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": content}])
     return json.loads(resp.choices[0].message.content)["items"]
+
+
+N_SAMPLES = int(os.environ.get("C2F_SAMPLES", "3"))
+SAMPLE_TEMP = float(os.environ.get("C2F_TEMP", "0.5"))
+
+
+def aggregate(samples):
+    """Merge several LLM samples per line index: majority vote on flags, median of medians,
+    widest p10/p90 (between-sample disagreement = extra uncertainty), mean p_ok."""
+    from statistics import mean, median
+    by_idx = {}
+    for items in samples:
+        for i, it in enumerate(items, 1):
+            by_idx.setdefault(int(it.get("index", i)), []).append(it)
+    out = []
+    for idx in sorted(by_idx):
+        its = by_idx[idx]
+        yes = lambda k: sum(bool(x.get(k, True)) for x in its) * 2 > len(its)
+        meds = [float(x.get("median", 0)) for x in its]
+        out.append({
+            "index": idx, "description": its[0].get("description", ""),
+            "covered": yes("covered"), "related": yes("related"),
+            "p_ok": mean(float(x.get("p_ok", 1)) for x in its),
+            "median": median(meds),
+            "p10": min(float(x.get("p10", 0)) for x in its if float(x.get("median", 0)) > 0) if any(meds) else 0,
+            "p90": max(float(x.get("p90", 0)) for x in its),
+            "reason": its[0].get("reason", "") + (f" [n={len(its)}, medians={sorted(meds)}]" if len(its) > 1 else ""),
+        })
+    return out
+
+
+def ask_llm(case):
+    """N_SAMPLES parallel calls; use whichever succeed within the timeout."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    temps = [0.0] + [SAMPLE_TEMP] * (N_SAMPLES - 1)
+    samples, last_err = [], None
+    with ThreadPoolExecutor(N_SAMPLES) as ex:
+        futs = [ex.submit(ask_llm_once, case, t) for t in temps]
+        for f in as_completed(futs):
+            try:
+                samples.append(f.result())
+            except Exception as e:
+                last_err = e
+    if not samples:
+        raise RuntimeError(f"all LLM samples failed: {last_err!r}")
+    return aggregate(samples)
 
 
 # --- pricing -----------------------------------------------------------------

@@ -42,3 +42,24 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 2 | 0.00 | 0.00 | 0 | 0.0 | Diagnostic surge-failure report and technician call-out | Not covered; service arrangement exclusion. |
 - **Note (game 1 resubmit, 13:00:32 UTC):** resubmitted by hand inside the minute with the p_ok fix (last write wins), line 1 now a=2215.16, b=2257.28. The LLM median for line 1 swung between 5000 and 2500 across two runs at temperature 0, so its price estimates for sub-limited items are unstable. To consider: average a few samples, or cap by the policy sub-limit.
 - **Note (game 1 duplicate):** the 13:00:21 entry is the restarted daemon replaying game 1 (it had no memory of earlier plays, and it ran the fixed code, but the LLM again returned median 5000, so line 1 was = 3792.79/3959.56). The manual resubmit at 13:00:32 came later, so it is the final submission (2215.16/2257.28). Fixed: the daemon now reads GAME_LOG.md on startup and skips games already played. Line 1 price still varies run to run (2215 vs 3793), confirming the LLM estimate instability.
+
+## Game 1 (dry run) - 2026-11-21 13:02:21 UTC
+- status: **dry run, not submitted**, elapsed 2.8s, model `gpt-4o`, A_Q=0.30, B_Q=0.33
+- lines: 2, sum a = 1736.51, sum b = 1890.82
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 1736.51 | 1890.82 | 3000.0 | 0.9 | Surge-damaged home electronics (speaker system and TV set) | Covered under 2.3.3, subject to EUR 5,000 sub-limit. [n=3, medians=[1000.0, 3000.0, 3000.0]] |
+| 2 | 0.00 | 0.00 | 0 | 0.0 | Diagnostic surge-failure report and technician call-out | Excluded under 3.1.5 and 7.1.8(d). [n=3, medians=[0.0, 0.0, 0.0]] |
+
+## Game 0 (dry run) - 2026-11-21 13:02:25 UTC
+- status: **dry run, not submitted**, elapsed 4.2s, model `gpt-4o`, A_Q=0.30, B_Q=0.33
+- lines: 4, sum a = 314.06, sum b = 324.12
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 130.17 | 133.51 | 150.0 | 1.0 | Leak detection and opening of the bathroom wall next to the  | Covered under locating the leak. [n=3, medians=[150.0, 150.0, 150.0]] |
+| 2 | 65.08 | 66.75 | 75.0 | 1.0 | Replacement of split copper supply pipe section, 15 mm, incl | Covered under repairing the fractured pipe. [n=3, medians=[75.0, 75.0, 75.0]] |
+| 3 | 118.81 | 123.86 | 150.0 | 1.0 | Closing the wall opening, re-plastering and re-tiling approx | Covered under restoring plaster and tiles. [n=3, medians=[120.0, 150.0, 200.0]] |
+| 4 | 0.00 | 0.00 | 0 | 0.0 | Annual service and descaling of the gas boiler in the hallwa | Excluded as maintenance/descaling. [n=3, medians=[0.0, 0.0, 0.0]] |
+- **Note (change, 13:0x UTC):** added sample averaging before game 2: 3 parallel LLM calls (temps 0, 0.5, 0.5), majority vote on covered/related, median of medians, widest p10/p90 across samples, mean p_ok; prompt now says fair value must not exceed a policy sub-limit. Dry runs on games 1 and 0 took 2.8s and 4.2s. Game 1 line 1 sample medians were 1000/3000/3000 (still very uncertain); game 0 line 3 was 120/150/200.
