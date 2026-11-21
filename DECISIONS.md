@@ -213,3 +213,7 @@ Every decision taken for a game (settings, per-line pricing choices, manual over
 
 ## Manual decision - device regex narrowed to laptop|notebook - 2026-11-21 14:52 UTC
 - User approved. `C2F_DEVICE_RE` default `laptop|notebook` (was a broad electronics list), K_DEVICE 1.0, K_OTHER 0.7, B_Q 0.40, A_Q 0.30, SPLIT 0. Why: TV/speaker lines overshot t in games 1 and 9 and skipped the 0.7 shrink; case 9 policy limits payout to a standard-grade equivalent (7.1.9). Backtest games 1-9: low +39.6k / mid +58.4k vs 38.1k / 49.9k, 0 overshoots, 0 known fraud accepted (in-sample). Deployed via switch.py.
+
+## Manual decision - merge origin/main into navneet-pipeline - 2026-11-21
+- Merged origin/main (GCP VM hosting, deploy/) into navneet-pipeline; only conflict was README.md (kept both the split-pricing and Hosting sections).
+- `tests/test_split.py::test_b_default_not_below_median_minus_sigma` still asserted the old B_Q=0.5 default; updated to the current defaults (B_Q 0.40, K_OTHER 0.7). No pricing code changed.

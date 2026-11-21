@@ -77,7 +77,8 @@ def test_missing_price_line_is_flagged_not_crashing():
 def test_b_default_not_below_median_minus_sigma():
     s = c2f.price_items(c2f.merge_stages([cls(1)], [[price(1, 90, 100, 130)]]))[0]
     assert s["acceptance_limit"] >= s["charge_price"]
-    assert s["acceptance_limit"] >= 0.95 * 100  # b near the median (B_Q=0.5), not the old 1/3 quantile
+    # b near the (K_OTHER-biased) median at the current B_Q default (0.40), not the old 1/3 quantile
+    assert s["acceptance_limit"] >= 0.9 * 100 * c2f.K_OTHER
 
 
 def test_split_pipeline_runs_with_mocked_llm(monkeypatch=None):
