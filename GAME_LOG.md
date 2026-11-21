@@ -112,3 +112,15 @@ Appended automatically by `c2f.py` for every game attempt. Do not delete entries
 | 4 | 0.00 | 0.00 | 0 | 0.0 | Annual service and descaling of the gas boiler in the hallwa | Boiler service/descaling is excluded maintenance and unrelated to bathroom pipe leak. [n=3, medians=[0.0, 0.0, 0.0]] |
 
 - **Note (13:12 UTC): model changed gpt-4o -> gpt-5.5** (`OPENAI_MODEL`, reasoning effort `C2F_EFFORT`=low; temperature is omitted for reasoning models). Dry runs: game 1 took 21.5s, game 0 took 13.9s (4o took 3-4s), inside the 40s LLM timeout. gpt-5.5 applies the 50% missing-surge-protection rule (game 1 line 1 median 750, a=586.88, b=610.07) but prices very differently from 4o: game 0 pipe repair median 240 (4o: 75), re-plaster 330 (4o: 150), leak detection 220 (4o: 150). Game 1 line 2 is now noisy (medians 0/79/140, p_ok 0.4, a=17.70, b=22.34) where 4o said 0. Which model is closer to the true t is unknown; compare against leaderboard results.
+
+## Game 2 - 2026-11-21 13:13:38 UTC
+- status: **submitted 4 lines**, elapsed 16.9s, model `gpt-5.5`, A_Q=0.30, B_Q=0.33
+- lines: 4, sum a = 941.40, sum b = 964.02
+
+| idx | a | b | median | p_ok | item | reason |
+|---|---|---|---|---|---|---|
+| 1 | 622.43 | 634.21 | 700.0 | 0.9266666666666666 | Laptop screen crack repair | Cracked display from sudden impact; complete display assembly is plausible and below replacement cost. [n=3, medians=[700.0, 700.0, 800.0]] |
+| 2 | 259.17 | 267.85 | 320.0 | 0.9033333333333333 | Lower-right corner and housing repair | Dented impact corner/housing is same insured event; replacement shell and labour are reasonable. [n=3, medians=[320.0, 320.0, 350.0]] |
+| 3 | 0.00 | 0.00 | 0 | 0.0 | Polish of pre-existing lid scuff (surface only, does not aff | Pre-existing cosmetic scuff; not caused by the accident and expressly not repair cost. [n=3, medians=[0.0, 0.0, 0.0]] |
+| 4 | 59.80 | 61.96 | 75.0 | 0.91 | Diagnostic inspection | Diagnostic to establish portable equipment damage is covered, well within EUR 250 event cap. [n=3, medians=[69.0, 75.0, 90.0]] |
+- **Notes (game 2):** played automatically at 13:13:19-38 UTC, gpt-5.5, 16.9s total, no errors, key auto-recorded in KEYS.md. Laptop case; samples agree closely (medians 700/700/800, 320/320/350, 0/0/0, 69/75/90). Line 3 (pre-existing scuff) correctly 0/0. Real t unknown until leaderboard feedback.
