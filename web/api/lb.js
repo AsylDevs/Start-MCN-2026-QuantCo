@@ -7,7 +7,6 @@ const ALLOWED = {
   games: ["page", "page_size", "completed_only"],
   performance: ["team"],
   matchup: ["team"],
-  transactions: ["game_id", "team", "line_item"],
 };
 
 export default async function handler(req, res) {

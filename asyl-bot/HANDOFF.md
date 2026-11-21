@@ -64,13 +64,13 @@ with header X-API-Key and body [{"index":1,"charge_price":..,"acceptance_limit":
   (#2 after 7 games). `asyl-bot/` is a standalone alternative; do not run two submitters at once.
 - Branch **`claim-to-fame-dashboard`** adds `web/`: static `index.html` (Chart.js) + Vercel function
   `api/lb.js` that proxies the public leaderboard API (`/leaderboard/api/{standings,matrix,performance,
-  matchup,games,transactions}`; upstream has no CORS). Shows rank, net, income/costs, accept rates,
+  matchup,games}`; upstream has no CORS). Shows rank, net, income/costs, accept rates,
   fraud paid, penalties, net per game, cumulative vs top 5, standings, net per opponent. No keys used.
 - Vercel deploy: project name `c2f-alpha-dashboard`, team `team_dOHHgdmBoakazZVw5tJvgUx9`
   (asylbekbug-gmailcoms-projects). First attempt failed 403 until the user approves team access via
   the Vercel MCP `authorize_team_access` link; then retry `create_deployment` with files from `web/`,
   `package.json` = {"type":"module"}, framework null, target production.
-- Next ideas: add our own per-line view (join `runs/`/GAME_LOG.md data with /transactions), feed
+- Next ideas: add our own per-line view (from our own `runs/` and GAME_LOG.md data), feed
   CALIBRATION.md bias into pricing, draft the one-page write-up with GPT (hackathon credits).
 
 ## Dashboard is LIVE
