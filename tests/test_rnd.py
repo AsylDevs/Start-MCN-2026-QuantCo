@@ -85,7 +85,7 @@ def test_ensemble_is_rnd_default_and_itemise_mode_turns_it_off():
 
 
 def test_ensemble_price_is_geomean_of_both_pipelines():
-    m = load(C2F_RND="1")
+    m = load(C2F_RND="1", C2F_K_OTHER_BASE="0.7")  # pinned: the default is 1.0 for claude-* models
     it_item = item(300, 400, 550, description="Repair of door frame")
     base_item = {**item(300, 400, 550, description="Repair of door frame"), "_src": "base"}
     a1, b1 = (lambda s: (s["charge_price"], s["acceptance_limit"]))(m._price_line(it_item, 1))
