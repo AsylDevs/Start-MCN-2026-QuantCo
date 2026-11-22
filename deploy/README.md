@@ -75,3 +75,39 @@ gcloud compute ssh c2f-vm --project=<new-id> --zone=europe-west3-b --command 'ba
 
 ## Cost and teardown
 `e2-small` is about a few cents per hour. When the hackathon ends: `gcloud projects delete c2f-alpha-71008` removes the VM, disk and project in one step (30-day recovery window).
+
+## Temporary GPT-6 Luna profile
+
+The VM trial starting with game 96 uses one combined prompt and two parallel
+GPT-6 Luna samples. The first response can produce an early submission. The
+final submission aggregates the available samples. Charges use the 0.30
+quantile and review limits use the 0.40 quantile. The early non-device price
+scale is 0.70. The profile disables split pricing, itemisation, the
+mixed-model ensemble, specialist pricing, calibration and late resubmit pulses.
+
+The checked-in profile and systemd drop-in are opt-in. To reproduce the trial
+on the VM, run the following from the repository root between rounds, at
+least 70 seconds after the last start and with time before the next start.
+
+```sh
+sudo install -m 600 deploy/simple-luna-trial.env /etc/c2f/simple-luna-trial.env
+sudo install -D -m 644 deploy/simple-luna-trial.conf /etc/systemd/system/c2f.service.d/90-simple-luna-trial.conf
+sudo systemctl daemon-reload
+sudo systemctl restart c2f
+systemctl is-active c2f
+```
+
+Verify the configured model and sample count in the next final game log.
+The game 0 dry run on the VM returned four lines in 7.6 seconds. It verified
+the execution path and made no submission. The live verdict comes from
+settled rounds.
+
+To restore the underlying VM profile, remove only the trial drop-in between
+rounds, reload systemd and restart the runner.
+
+```sh
+sudo rm /etc/systemd/system/c2f.service.d/90-simple-luna-trial.conf
+sudo systemctl daemon-reload
+sudo systemctl restart c2f
+systemctl is-active c2f
+```
