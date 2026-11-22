@@ -138,10 +138,10 @@ _QTY_RULE = ("CRITICAL QUANTITY RULE: price the FULL invoiced quantity/hours; ne
 _COND_NEW = ("p_ok = your probability (0-1) that the line is BOTH covered and related. Give p10, median and p90 "
              "as the conditional fair gross total if covered and related (positive except pure admin/processing fees). " + _QTY_RULE)
 _SUPER_RULES = """SIBLING-LINE, PHOTO SCALE & POLICY CALIBRATION (check the whole invoice & photo before pricing):
-- SUMMARY / PACKAGE LINES (NO separate trade 'hrs' or equipment 'days' line on that contractor's invoice): a '1 flat rate' or '1 pcs' summary line carries the FULL multi-visit/multi-day scope:
-  * Unitemised construction/wall dryer flat-rate (no separate 'days' rental line, commercial unit): 420-650 EUR net (NOT a 1-day drop-off).
-  * Turnkey wall-closing + plastering + priming + painting summary line (sole line on painter invoice): 450-680 EUR net (2 visits, 5-8 h + materials, NOT 1-3 h).
-- SIBLING-SUPPORTED '1 pcs' LINES (when 'hrs' labour or 'days' rental IS billed on another line of the SAME contractor invoice): do NOT double-count trade hours or call-out! Price only incremental materials/setup (setup next to 'days' dryer: 40-70 EUR net; '1 pcs' prep/cleaning/plaster-removal/skirting removal next to 'hrs' or minor local patch: 45-95 EUR net; small repair rubble disposal <0.3 m3: 25-48 EUR net).
+- SUMMARY / PACKAGE LINES (NO separate trade 'hrs' or equipment 'days' line on that contractor's invoice, OR report states laying/work is priced into lump lines): a '1 flat rate' or '1 pcs' summary line carries the FULL scope:
+  * Unitemised construction/wall dryer flat-rate (no separate 'days' rental line, commercial unit): 300-420 EUR net (7-day drying + setup, NOT a 1-day 45 EUR drop-off and NOT >500 EUR net unless >10 days stated).
+  * Multi-step wall preparation + rough repair + service opening lump line: 240-380 EUR net; turnkey wall-closing + plastering + priming + painting summary line (sole line on painter invoice): 450-650 EUR net.
+- SIBLING-SUPPORTED '1 pcs' LINES (when 'hrs' labour or 'days' rental IS billed on another line of the SAME contractor invoice AND report does NOT say laying/work was priced in the lump lines): do NOT double-count trade hours or call-out! Price only incremental materials/setup (setup next to 'days' dryer: 40-70 EUR net; minor 1 pcs cleaning/inspection/moisture check next to 'hrs': 50-95 EUR net; small repair rubble disposal <0.3 m3: 30-48 EUR net).
 - PHOTO VISUAL SCALE & DECOYS: Match equipment & repair size to what is physically shown in the photo (e.g. a small portable domestic plug-in dehumidifier is 45-60 EUR gross total, not an industrial dryer; 1-2 m skirting board strip is 80-160 EUR gross, not a whole room). Ignore pasted clipboard/checklist text referencing unrelated rooms or other claims.
 - DUPLICATES, CLIFFS & CAPS: Duplicate disposal/work (same or second trade invoice) -> ONLY lowest index is covered; later duplicates = covered=false, p_ok=0. 1 vehicle/call-out per covered invoice (35-55 EUR net). Unitemised surcharge or cliff threshold ('no partial payment' if exceeded) = 0. Always include 19% VAT (x 1.19). Sub-limits are ceilings: scale rateably ONLY when the sum of covered lines sharing that cap actually exceeds the cap; if below the cap, do NOT reduce or write 'rateably'.
 """
@@ -161,7 +161,7 @@ SUPER_PROMPT, SUPER_PROMPT_BASE = _make_super_prompts(SUPER_COND_A)
 
 
 def enable_live_v2():
-    """Force V2.7 super-ensemble defaults on live CLI startup (overrides stale C2F_SUPER_ENS=0 in VM .env)."""
+    """Force V2.8 super-ensemble defaults on live CLI startup (overrides stale C2F_SUPER_ENS=0 in VM .env)."""
     global CALIB, SUPER_ENS, SUPER_COND_A, SPECIALIST_MEDIAN, SUPER_A_Q, SUPER_B_Q, SUPER_B_Q_LARGE, SUPER_COV_B, SUPER_PROMPT, SUPER_PROMPT_BASE
     if os.environ.get("C2F_LIVE_V2", "1") == "0":
         return
@@ -169,10 +169,10 @@ def enable_live_v2():
     SUPER_ENS = True
     SUPER_COND_A = os.environ.get("C2F_LIVE_COND_A", "1") != "0"
     SPECIALIST_MEDIAN = os.environ.get("C2F_LIVE_SPECIALIST", "1") != "0"
-    SUPER_A_Q = float(os.environ.get("C2F_LIVE_A_Q", "0.32"))
-    SUPER_B_Q = float(os.environ.get("C2F_LIVE_B_Q", "0.60"))
-    SUPER_B_Q_LARGE = float(os.environ.get("C2F_LIVE_B_Q_LARGE", "0.64"))
-    SUPER_COV_B = float(os.environ.get("C2F_LIVE_COV_B", "0.62"))
+    SUPER_A_Q = float(os.environ.get("C2F_LIVE_A_Q", "0.35"))
+    SUPER_B_Q = float(os.environ.get("C2F_LIVE_B_Q", "0.65"))
+    SUPER_B_Q_LARGE = float(os.environ.get("C2F_LIVE_B_Q_LARGE", "0.70"))
+    SUPER_COV_B = float(os.environ.get("C2F_LIVE_COV_B", "0.68"))
     SUPER_PROMPT, SUPER_PROMPT_BASE = _make_super_prompts(SUPER_COND_A)
 
 
@@ -210,12 +210,15 @@ Include EVERY invoice line, in order.
 
 
 # --- API ---------------------------------------------------------------------
+_API_SESSION = requests.Session()
+
+
 def api(method, path, **kw):
     key = os.environ.get("TEAM_API_KEY")
     if not key:
         sys.exit("TEAM_API_KEY not set")
     timeout = kw.pop("timeout", 15)
-    return requests.request(method, f"{BASE_URL}{path}", headers={"X-API-Key": key}, timeout=timeout, **kw)
+    return _API_SESSION.request(method, f"{BASE_URL}{path}", headers={"X-API-Key": key}, timeout=timeout, **kw)
 
 
 def list_games():
@@ -844,10 +847,10 @@ _SUPER_DEVICE = _re.compile(
 )
 _SUPER_INSP = _re.compile(r"inspect|leak detect|leak trac|locating the (?:leak|defect)|assessment|\bmeasurement|diagnos|pinpoint|thermograph", _re.I)
 _SUPER_INSP_NOT = _re.compile(r"repair|replac|supply|install|camera|equipment|hire|dryer|call-out|callout|vehicle|travel|attendance", _re.I)
-_SUPER_HOURS = _re.compile(r"\b(hours?|hrs?|std|labou?r)\b", _re.I)
+_SUPER_HOURS = _re.compile(r"\b(hours?|hrs?|std|labou?r|days?|drying|dryer|painting|restoration|preparation|rough repair)\b", _re.I)
 _SUPER_ADMIN = _re.compile(r"admin|processing|handling fee", _re.I)
-_SUPER_SUBLIMIT = _re.compile(r"exceeds (?:the )?(?:shared )?(?:sub[- ]?limit|limit|cap)|scaled down|reduced rateably", _re.I)
-_SUPER_PACKAGE = _re.compile(r"dryer flat[- ]?rate|closing the wall|and closing|labour hours.*flat rate|leak detection|damage assessment", _re.I)
+_SUPER_SUBLIMIT = _re.compile(r"exceeds (?:the )?(?:shared )?(?:sub[- ]?limit|limit|cap)|scaled down|reduced rateably|(?<!no )(?<!without )sub[- ]?limit.*applies", _re.I)
+_SUPER_PACKAGE = _re.compile(r"dryer flat[- ]?rate|closing the wall|and closing|labour hours.*flat rate|leak detection|damage assessment|rough repair", _re.I)
 
 
 def _price_super_line(it, idx):
@@ -908,14 +911,16 @@ def _price_super_line(it, idx):
     a = med * math.exp(sigma * N.inv_cdf(aq)) * caution_a
     if p_cov >= SUPER_COV_B:
         bq = SUPER_B_Q_LARGE if med >= LARGE_EUR else SUPER_B_Q
-        caution_b = 1.0 if p_cov >= 0.70 else 0.90
-        b = med * math.exp(sigma * N.inv_cdf(bq)) * caution_b
-        if p_cov >= 0.70 and not has_sublimit:
-            b = max(b, 1.30 * min(a, b))
-        if med >= RND_SMALL_EUR:
-            b = min(b, 1.42 * med)
-        elif not has_sublimit:
-            b = max(b, 1.25 * min(a, b))
+        b = med * math.exp(sigma * N.inv_cdf(bq))
+        if p_cov >= 0.85 and not has_sublimit:
+            max_ok_med = math.exp(max(r[1] for r in ok_rows)) if ok_rows else med
+            b = max(b, 1.35 * min(a, b), min(1.12 * max_ok_med, 1.48 * med))
+            if med >= RND_SMALL_EUR:
+                b = min(b, 1.48 * med)
+            else:
+                b = max(b, 1.25 * min(a, b))
+        else:
+            b = min(max(b, 1.18 * min(a, b)), 1.25 * med)
     else:
         b = 0.0
     a = min(max(a, 0.0), MAX_LINE_EUR)
@@ -1262,15 +1267,26 @@ def play(game_id, dry=False, start=None):
         append_game_log(game_id, f"submitted {len(res)} lines", time.time() - t0, subs)
         append_decisions(game_id, f"submitted {len(res)} lines", subs)
         if SUPER_ENS and start is not None and not dry and os.environ.get("C2F_LATE_RESUBMIT", "1") != "0":
-            for target in (48.0, 55.5):
+            clean_payload = clean(subs)
+            last_ok = None
+            for target in (48.0, 54.0, 57.0, 58.3, 59.1, 59.55, 59.82):
                 rem = target - (dt.datetime.now(dt.timezone.utc) - start).total_seconds()
-                if 0.4 < rem < 50.0:
-                    try:
-                        time.sleep(rem)
-                        submit(game_id, clean(subs), timeout=3.5)
-                        print(f"late-guard re-submitted {len(res)} lines for game {game_id} at ~{target}s")
-                    except Exception as e:
-                        print(f"late-guard re-submit skipped: {e!r}")
+                if 0.05 < rem < 50.0:
+                    time.sleep(rem)
+                age_now = (dt.datetime.now(dt.timezone.utc) - start).total_seconds()
+                if age_now >= 59.95:
+                    break
+                try:
+                    r_late = api("PUT", f"/api/games/{game_id}/submissions", json=clean_payload, timeout=1.8)
+                    if r_late.status_code == 200:
+                        last_ok = round(age_now, 2)
+                    elif r_late.status_code == 403:
+                        break
+                except Exception as e:
+                    print(f"late-guard pulse skipped at +{age_now:.2f}s: {e!r}")
+            if last_ok is not None:
+                with DECISIONS_MD.open("a") as f:
+                    f.write(f"- late-guard final pulse accepted at +{last_ok:.2f}s\n")
     except Exception as e:
         append_game_log(game_id, "FAILED", time.time() - t0, subs, error=repr(e)[:300], dry=dry)
         append_decisions(game_id, f"FAILED: {repr(e)[:120]}", subs, dry=dry)
