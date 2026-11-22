@@ -1389,3 +1389,7 @@ Separate the invoice facts from the decision to raise an insurer limit. Record l
 ## Game 48 - V2.2 live auto-activation without VM .env changes
 - Enable `SUPER_ENS=1`, `SUPER_COND_A=1`, `SPECIALIST_MEDIAN=1`, and `SUPER_A_Q/B_Q/B_Q_LARGE = 0.38/0.40/0.50` automatically inside `main()` (`enable_live_v2()`) so the GCP VM activates V2.2 via `c2f-update.timer` without requiring `/etc/c2f/c2f.env` edits or altering import-time CI/backtest hashes.
 - When `GEMINI_API_KEY` is absent on the VM, `ask_gemini_once` falls back to `SECONDARY_MODEL` (`gpt-6.2-sol`, 38s cap) alongside `gpt-5.6-luna` with symmetric hour-slash outlier filtering (`< 0.60 * max_hours_med`) and tightened `_SUPER_SUBLIMIT`.
+
+## After game 97 — issuer markup replay
+
+Replayed a 5% increase on submitted issuer charges in games 93–97 using alpha's own settlements and fixed insurer limits. Compatible total receipt change was −€256,033 to +€84,027. Only game 96 had a positive lower bound. Keep the experiment offline. Reproduce with `python3 backtest_markup.py 93 94 95 96 97`.
