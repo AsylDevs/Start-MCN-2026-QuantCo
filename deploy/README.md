@@ -111,3 +111,11 @@ sudo systemctl daemon-reload
 sudo systemctl restart c2f
 systemctl is-active c2f
 ```
+
+### Insurer limit audit
+
+`OPENAI_MODEL=gpt-6-luna python3 review_limit_shadow.py 98 /path/to/case_098 --save-audit /tmp/audit-98.json`
+runs the standalone evidence audit and compares its results with the live
+quotes and settled cash bounds. The audit never changes the live service.
+The initial three draws on games 96–98 changed no limits. A matching excerpt
+verifies the text exists. The model still has to interpret it correctly.

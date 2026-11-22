@@ -1389,3 +1389,7 @@ Separate the invoice facts from the decision to raise an insurer limit. Record l
 ## Game 48 - V2.2 live auto-activation without VM .env changes
 - Enable `SUPER_ENS=1`, `SUPER_COND_A=1`, `SPECIALIST_MEDIAN=1`, and `SUPER_A_Q/B_Q/B_Q_LARGE = 0.38/0.40/0.50` automatically inside `main()` (`enable_live_v2()`) so the GCP VM activates V2.2 via `c2f-update.timer` without requiring `/etc/c2f/c2f.env` edits or altering import-time CI/backtest hashes.
 - When `GEMINI_API_KEY` is absent on the VM, `ask_gemini_once` falls back to `SECONDARY_MODEL` (`gpt-6.2-sol`, 38s cap) alongside `gpt-5.6-luna` with symmetric hour-slash outlier filtering (`< 0.60 * max_hours_med`) and tightened `_SUPER_SUBLIMIT`.
+
+## Insurer-only evidence audit after game 98
+
+Replay a standalone GPT-6 Luna review of policy coverage, scope, documented quantities and applicable schedules. Keep submitted charges fixed and raise a limit only when the audit offers a positive gross amount with a matching source excerpt. Matching the excerpt verifies its presence, not that the proposed amount follows. The first draw changed no prices on games 96–98. Keep it in shadow while examining why the audit abstains.

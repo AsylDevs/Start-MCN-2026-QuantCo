@@ -1845,3 +1845,7 @@ The paired Sol replay on the released case moved technician charge/limit from �
 ## Game 44 shadow review
 
 Live net −€6,419.49 on 22 lines. The first technician's limit rejected seven fair bills. The second technician's identical €474.04 charge exceeded the fair threshold. The unchanged Sol repair shadow's insurer delta spanned −€1,314.52 to +€2,120.73. A retrospective GPT-5.6 Luna classifier retained the control limit on the repeated technician row, with a €1,880.58 insurer saving against its matched Luna control. Game 44 informed this rule. [Frozen replays and per-line evidence](research/standard-repair/README.md#game-44-and-structured-classification)
+
+## Games 96–98 insurer audit replay
+
+One GPT-6 Luna evidence-audit draw per case produced no limit changes on the first pass. Game 98 line 3 combined a scheduled watch and cash. The submitted limit was €5,891.64 and a rejected €18,350 bill was fair. No new game submissions were made.
