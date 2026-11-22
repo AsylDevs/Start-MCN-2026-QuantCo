@@ -137,24 +137,43 @@ _QTY_RULE = ("CRITICAL QUANTITY RULE: price the FULL invoiced quantity/hours; ne
              "numeric policy sub-limits, percentage deductions, or covered-vs-excluded apportionment.")
 _COND_NEW = ("p_ok = your probability (0-1) that the line is BOTH covered and related. Give p10, median and p90 "
              "as the conditional fair gross total if covered and related (positive except pure admin/processing fees). " + _QTY_RULE)
-SUPER_PROMPT = PROMPT.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
-SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
+_SUPER_RULES = """SIBLING-LINE, PHOTO SCALE & POLICY CALIBRATION (check the whole invoice & photo before pricing):
+- SUMMARY / PACKAGE LINES (NO separate trade 'hrs' or equipment 'days' line on that contractor's invoice): a '1 flat rate' or '1 pcs' summary line carries the FULL multi-visit/multi-day scope:
+  * Unitemised construction/wall dryer flat-rate (no separate 'days' rental line, commercial unit): 420-650 EUR net (NOT a 1-day drop-off).
+  * Turnkey wall-closing + plastering + priming + painting summary line (sole line on painter invoice): 450-680 EUR net (2 visits, 5-8 h + materials, NOT 1-3 h).
+- SIBLING-SUPPORTED '1 pcs' LINES (when 'hrs' labour or 'days' rental IS billed on another line of the SAME contractor invoice): do NOT double-count trade hours or call-out! Price only incremental materials/setup (setup next to 'days' dryer: 40-70 EUR net; '1 pcs' prep/cleaning/plaster-removal/skirting removal next to 'hrs' or minor local patch: 45-95 EUR net; small repair rubble disposal <0.3 m3: 25-48 EUR net).
+- PHOTO VISUAL SCALE & DECOYS: Match equipment & repair size to what is physically shown in the photo (e.g. a small portable domestic plug-in dehumidifier is 45-60 EUR gross total, not an industrial dryer; 1-2 m skirting board strip is 80-160 EUR gross, not a whole room). Ignore pasted clipboard/checklist text referencing unrelated rooms or other claims.
+- DUPLICATES, CLIFFS & CAPS: Duplicate disposal/work (same or second trade invoice) -> ONLY lowest index is covered; later duplicates = covered=false, p_ok=0. 1 vehicle/call-out per covered invoice (35-55 EUR net). Unitemised surcharge or cliff threshold ('no partial payment' if exceeded) = 0. Always include 19% VAT (x 1.19). Sub-limits are ceilings: scale rateably ONLY when the sum of covered lines sharing that cap actually exceeds the cap; if below the cap, do NOT reduce or write 'rateably'.
+"""
+
+
+def _make_super_prompts(cond_a):
+    cond = _COND_NEW if cond_a else _COND_OLD + "\n" + _QTY_RULE
+    sp = PROMPT.replace(_COND_OLD, cond).replace(
+        "small domestic repairs take 1-3 h;",
+        "single minor component fixes take 1-2.5 h, multi-visit summary packages take 5-8 h, and '1 pcs' lines alongside a separate 'hrs' line get no duplicate hours;",
+    ).replace("Respond with JSON only:", _SUPER_RULES + "Respond with JSON only:", 1)
+    sb = PROMPT_BASE.replace(_COND_OLD, cond).replace("Respond with JSON only:", _SUPER_RULES + "Respond with JSON only:", 1)
+    return sp, sb
+
+
+SUPER_PROMPT, SUPER_PROMPT_BASE = _make_super_prompts(SUPER_COND_A)
 
 
 def enable_live_v2():
-    """Force V2.6 super-ensemble defaults on live CLI startup (overrides stale C2F_SUPER_ENS=0 in VM .env)."""
-    global SUPER_ENS, SUPER_COND_A, SPECIALIST_MEDIAN, SUPER_A_Q, SUPER_B_Q, SUPER_B_Q_LARGE, SUPER_COV_B, SUPER_PROMPT, SUPER_PROMPT_BASE
+    """Force V2.7 super-ensemble defaults on live CLI startup (overrides stale C2F_SUPER_ENS=0 in VM .env)."""
+    global CALIB, SUPER_ENS, SUPER_COND_A, SPECIALIST_MEDIAN, SUPER_A_Q, SUPER_B_Q, SUPER_B_Q_LARGE, SUPER_COV_B, SUPER_PROMPT, SUPER_PROMPT_BASE
     if os.environ.get("C2F_LIVE_V2", "1") == "0":
         return
+    CALIB = os.environ.get("C2F_LIVE_CALIB", "0") != "0"
     SUPER_ENS = True
     SUPER_COND_A = os.environ.get("C2F_LIVE_COND_A", "1") != "0"
     SPECIALIST_MEDIAN = os.environ.get("C2F_LIVE_SPECIALIST", "1") != "0"
-    SUPER_A_Q = float(os.environ.get("C2F_LIVE_A_Q", "0.34"))
-    SUPER_B_Q = float(os.environ.get("C2F_LIVE_B_Q", "0.56"))
-    SUPER_B_Q_LARGE = float(os.environ.get("C2F_LIVE_B_Q_LARGE", "0.60"))
+    SUPER_A_Q = float(os.environ.get("C2F_LIVE_A_Q", "0.32"))
+    SUPER_B_Q = float(os.environ.get("C2F_LIVE_B_Q", "0.60"))
+    SUPER_B_Q_LARGE = float(os.environ.get("C2F_LIVE_B_Q_LARGE", "0.64"))
     SUPER_COV_B = float(os.environ.get("C2F_LIVE_COV_B", "0.62"))
-    SUPER_PROMPT = PROMPT.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
-    SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
+    SUPER_PROMPT, SUPER_PROMPT_BASE = _make_super_prompts(SUPER_COND_A)
 
 
 CLASSIFY_PROMPT = """You are a senior insurance claims expert (German property / motor insurance).
@@ -195,7 +214,8 @@ def api(method, path, **kw):
     key = os.environ.get("TEAM_API_KEY")
     if not key:
         sys.exit("TEAM_API_KEY not set")
-    return requests.request(method, f"{BASE_URL}{path}", headers={"X-API-Key": key}, timeout=15, **kw)
+    timeout = kw.pop("timeout", 15)
+    return requests.request(method, f"{BASE_URL}{path}", headers={"X-API-Key": key}, timeout=timeout, **kw)
 
 
 def list_games():
@@ -241,8 +261,8 @@ def get_key(game_id, retries=20):
     raise RuntimeError("key not available")
 
 
-def submit(game_id, subs):
-    r = api("PUT", f"/api/games/{game_id}/submissions", json=subs)
+def submit(game_id, subs, timeout=15):
+    r = api("PUT", f"/api/games/{game_id}/submissions", json=subs, timeout=timeout)
     if r.status_code != 200:
         raise RuntimeError(f"submit failed {r.status_code}: {r.text}")
     return r.json()
@@ -631,7 +651,7 @@ def ask_gemini_once(case, temperature=0.0, prompt=None):
     """Route directly to SECONDARY_MODEL (gpt-6.2-sol) on OpenAI unless C2F_ALLOW_GEMINI=1 is explicitly enabled."""
     key = os.environ.get("GEMINI_API_KEY", "").strip() if os.environ.get("C2F_ALLOW_GEMINI") == "1" else ""
     if not key:
-        return ask_llm_once(case, temperature, prompt or SUPER_PROMPT, model=SECONDARY_MODEL, timeout=min(LLM_TIMEOUT, 44))
+        return ask_llm_once(case, temperature, prompt or SUPER_PROMPT, model=SECONDARY_MODEL, timeout=max(LLM_TIMEOUT, 44.0))
     text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
             f"## INVOICE (prices removed)\n{case['invoice']}")
     parts = [{"text": text}]
@@ -818,27 +838,34 @@ def price_items(items):
     return subs
 
 
-_SUPER_INSP_NOT = _re.compile(r"repair|replac|supply|install|camera|equipment|hire|dryer", _re.I)
-_SUPER_HOURS = _re.compile(r"\b(hours?|hrs?|std)\b", _re.I)
+_SUPER_DEVICE = _re.compile(
+    r"laptop|notebook|\btv\b|television|speaker|receiver|amplifier|router|phone|tablet|console|monitor|printer|camera|electronics|appliance|\bdevices?\b",
+    _re.I,
+)
+_SUPER_INSP = _re.compile(r"inspect|leak detect|leak trac|locating the (?:leak|defect)|assessment|\bmeasurement|diagnos|pinpoint|thermograph", _re.I)
+_SUPER_INSP_NOT = _re.compile(r"repair|replac|supply|install|camera|equipment|hire|dryer|call-out|callout|vehicle|travel|attendance", _re.I)
+_SUPER_HOURS = _re.compile(r"\b(hours?|hrs?|std|labou?r)\b", _re.I)
 _SUPER_ADMIN = _re.compile(r"admin|processing|handling fee", _re.I)
-_SUPER_SUBLIMIT = _re.compile(r"sub[- ]?limit|rateably|maximum (?:of )?(?:EUR|€)\s*\d|capped at.*(?:kW|equivalent|pre-loss|EUR|€|\d)", _re.I)
+_SUPER_SUBLIMIT = _re.compile(r"exceeds (?:the )?(?:shared )?(?:sub[- ]?limit|limit|cap)|scaled down|reduced rateably", _re.I)
+_SUPER_PACKAGE = _re.compile(r"dryer flat[- ]?rate|closing the wall|and closing|labour hours.*flat rate|leak detection|damage assessment", _re.I)
 
 
 def _price_super_line(it, idx):
     """Price a cross-provider line with coverage, symmetric hour-slash and sub-limit guards."""
     sp = it.get("_super", {})
     desc = str(it.get("description", ""))
-    is_device = bool(_DEVICE.search(desc))
-    is_insp = bool(_INSPECT.search(desc) and not _SUPER_INSP_NOT.search(desc) and not is_device)
+    is_device = bool(_SUPER_DEVICE.search(desc))
+    is_pkg = is_device or bool(_SUPER_PACKAGE.search(desc))
+    is_insp = bool(_SUPER_INSP.search(desc) and not _SUPER_INSP_NOT.search(desc) and not is_device)
     is_hours = bool(_SUPER_HOURS.search(desc))
     inspect_k = 1.25 if is_insp else 1.0
     has_gemini = os.environ.get("C2F_ALLOW_GEMINI") == "1" and bool(os.environ.get("GEMINI_API_KEY", "").strip())
     if has_gemini:
         spec = [("g4_i", 0.40, 1.06 * inspect_k), ("g4_b", 0.30, 1.00 * inspect_k),
-                ("lu_i", 0.15, 1.05 * inspect_k), ("lu_b", 0.15, (1.0 if is_device else 0.95) * inspect_k)]
+                ("lu_i", 0.15, 1.05 * inspect_k), ("lu_b", 0.15, (1.0 if is_pkg else 0.95) * inspect_k)]
     else:
-        spec = [("g4_i", 0.25, 1.00 * inspect_k), ("g4_b", 0.25, (1.0 if is_device else 0.95) * inspect_k),
-                ("lu_i", 0.25, 1.00 * inspect_k), ("lu_b", 0.25, (1.0 if is_device else 0.95) * inspect_k)]
+        spec = [("g4_i", 0.30, 1.00 * inspect_k), ("g4_b", 0.30, (1.0 if is_pkg else 0.94) * inspect_k),
+                ("lu_i", 0.20, 1.00 * inspect_k), ("lu_b", 0.20, (1.0 if is_pkg else 0.92) * inspect_k)]
     arms = [(sp[k], w, km) for k, w, km in spec if k in sp]
     total_w = sum(w for _, w, _ in arms)
     max_hours_med = max(((_num(x.get("median"), 0.0) or 0.0) * km for x, _, km in arms
@@ -884,9 +911,9 @@ def _price_super_line(it, idx):
         caution_b = 1.0 if p_cov >= 0.70 else 0.90
         b = med * math.exp(sigma * N.inv_cdf(bq)) * caution_b
         if p_cov >= 0.70 and not has_sublimit:
-            b = max(b, 1.26 * min(a, b))
+            b = max(b, 1.30 * min(a, b))
         if med >= RND_SMALL_EUR:
-            b = min(b, 1.38 * med)
+            b = min(b, 1.42 * med)
         elif not has_sublimit:
             b = max(b, 1.25 * min(a, b))
     else:
@@ -1235,14 +1262,15 @@ def play(game_id, dry=False, start=None):
         append_game_log(game_id, f"submitted {len(res)} lines", time.time() - t0, subs)
         append_decisions(game_id, f"submitted {len(res)} lines", subs)
         if SUPER_ENS and start is not None and not dry and os.environ.get("C2F_LATE_RESUBMIT", "1") != "0":
-            rem = 52.5 - (dt.datetime.now(dt.timezone.utc) - start).total_seconds()
-            if 0.5 < rem < 48.0:
-                try:
-                    time.sleep(rem)
-                    submit(game_id, clean(subs))
-                    print(f"late-guard re-submitted {len(res)} lines for game {game_id}")
-                except Exception as e:
-                    print(f"late-guard re-submit skipped: {e!r}")
+            for target in (48.0, 55.5):
+                rem = target - (dt.datetime.now(dt.timezone.utc) - start).total_seconds()
+                if 0.4 < rem < 50.0:
+                    try:
+                        time.sleep(rem)
+                        submit(game_id, clean(subs), timeout=3.5)
+                        print(f"late-guard re-submitted {len(res)} lines for game {game_id} at ~{target}s")
+                    except Exception as e:
+                        print(f"late-guard re-submit skipped: {e!r}")
     except Exception as e:
         append_game_log(game_id, "FAILED", time.time() - t0, subs, error=repr(e)[:300], dry=dry)
         append_decisions(game_id, f"FAILED: {repr(e)[:120]}", subs, dry=dry)

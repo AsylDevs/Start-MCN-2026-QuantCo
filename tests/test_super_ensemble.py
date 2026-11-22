@@ -57,13 +57,13 @@ def test_enable_live_v2_and_sol_fallback_without_gemini_key(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "dead-key-should-be-ignored")
     monkeypatch.setenv("C2F_SUPER_ENS", "0")  # verify live_v2 overrides stale VM .env C2F_SUPER_ENS=0!
     m.enable_live_v2()
-    assert m.SUPER_ENS and m.SUPER_COND_A and m.SPECIALIST_MEDIAN
-    assert m.SUPER_A_Q == 0.34 and m.SUPER_B_Q == 0.56 and m.SUPER_B_Q_LARGE == 0.60 and m.SUPER_COV_B == 0.62
-    assert "conditional fair gross total" in m.SUPER_PROMPT
+    assert m.SUPER_ENS and m.SUPER_COND_A and m.SPECIALIST_MEDIAN and not m.CALIB
+    assert m.SUPER_A_Q == 0.32 and m.SUPER_B_Q == 0.60 and m.SUPER_B_Q_LARGE == 0.64 and m.SUPER_COV_B == 0.62
+    assert "conditional fair gross total" in m.SUPER_PROMPT and "SIBLING-LINE" in m.SUPER_PROMPT
     called = []
-    monkeypatch.setattr(m, "ask_llm_once", lambda case, t, pr, model=None, timeout=None: called.append(model) or [arm(100)])
+    monkeypatch.setattr(m, "ask_llm_once", lambda case, t, pr, model=None, timeout=None: called.append((model, timeout)) or [arm(100)])
     m.ask_gemini_once({"policy": "", "description": "", "invoice": "", "images": []})
-    assert called == ["gpt-6.2-sol"]
+    assert called == [("gpt-6.2-sol", 44.0)]
     # Conditional a > 0 while b == 0 on non-admin excluded line AND 50/50 split coverage (p_cov ~ 0.50 < 0.62):
     split_cov = {"index": 1, "description": "Upgrade to natural stone floor", "_super": {
         "g4_i": arm(1000, True, 0.95, "Upgrade to natural stone floor"),
@@ -73,12 +73,12 @@ def test_enable_live_v2_and_sol_fallback_without_gemini_key(monkeypatch):
     }}
     sp_out = m.price_items([split_cov])[0]
     assert sp_out["charge_price"] > 0 and sp_out["acceptance_limit"] == 0
-    # Covered line ignores an ok=False arm's bogus median when ok_rows exist, and enforces b >= 1.26 * a:
+    # Covered line ignores an ok=False arm's bogus median AND non-binding 'tested rateably' note, enforcing b >= 1.30 * a:
     cov_line = {"index": 2, "description": "Wall tiling reinstatement", "_super": {
-        "g4_i": arm(500, True, 0.98, "Wall tiling reinstatement"),
+        "g4_i": {**arm(500, True, 0.98, "Wall tiling reinstatement"), "calc": "shared 2000 cap tested rateably"},
         "g4_b": arm(500, True, 0.98, "Wall tiling reinstatement"),
         "lu_i": arm(500, True, 0.98, "Wall tiling reinstatement"),
         "lu_b": arm(5, False, 0.01, "Wall tiling reinstatement"),
     }}
     cp = m.price_items([cov_line])[0]
-    assert cp["charge_price"] > 400 and cp["acceptance_limit"] >= round(1.26 * cp["charge_price"], 2) - 0.02
+    assert cp["charge_price"] > 400 and cp["acceptance_limit"] >= round(1.30 * cp["charge_price"], 2) - 0.02
