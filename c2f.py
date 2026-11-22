@@ -134,7 +134,9 @@ SUPER_COV_B = float(os.environ.get("C2F_SUPER_COV_B", "0.45"))
 SUPER_COND_A = os.environ.get("C2F_SUPER_COND_A", "0") != "0"
 _COND_OLD = "p_ok = your probability (0-1) that the line is BOTH covered and related (if not, fair value is 0)."
 _QTY_RULE = ("CRITICAL QUANTITY RULE: price the FULL invoiced quantity/hours; never reduce them except for explicit "
-             "numeric policy sub-limits, percentage deductions, or covered-vs-excluded apportionment.")
+             "numeric policy sub-limits, percentage deductions, or covered-vs-excluded apportionment. "
+             "On summary/unitemised lines or multi-day drying where hours/days are omitted on the invoice, "
+             "price the full multi-day/multi-visit job scope from the report (not a 1-day or 1-hour minimum).")
 _COND_NEW = ("p_ok = your probability (0-1) that the line is BOTH covered and related. Give p10, median and p90 "
              "as the conditional fair gross total if covered and related (positive except pure admin/processing fees). " + _QTY_RULE)
 SUPER_PROMPT = PROMPT.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
@@ -142,16 +144,16 @@ SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A els
 
 
 def enable_live_v2():
-    """Force V2.3 super-ensemble defaults on live CLI startup (overrides stale C2F_SUPER_ENS=0 in VM .env)."""
+    """Force V2.5 super-ensemble defaults on live CLI startup (overrides stale C2F_SUPER_ENS=0 in VM .env)."""
     global SUPER_ENS, SUPER_COND_A, SPECIALIST_MEDIAN, SUPER_A_Q, SUPER_B_Q, SUPER_B_Q_LARGE, SUPER_PROMPT, SUPER_PROMPT_BASE
     if os.environ.get("C2F_LIVE_V2", "1") == "0":
         return
     SUPER_ENS = True
     SUPER_COND_A = os.environ.get("C2F_LIVE_COND_A", "1") != "0"
     SPECIALIST_MEDIAN = os.environ.get("C2F_LIVE_SPECIALIST", "1") != "0"
-    SUPER_A_Q = float(os.environ.get("C2F_LIVE_A_Q", "0.42"))
-    SUPER_B_Q = float(os.environ.get("C2F_LIVE_B_Q", "0.50"))
-    SUPER_B_Q_LARGE = float(os.environ.get("C2F_LIVE_B_Q_LARGE", "0.58"))
+    SUPER_A_Q = float(os.environ.get("C2F_LIVE_A_Q", "0.39"))
+    SUPER_B_Q = float(os.environ.get("C2F_LIVE_B_Q", "0.68"))
+    SUPER_B_Q_LARGE = float(os.environ.get("C2F_LIVE_B_Q_LARGE", "0.72"))
     SUPER_PROMPT = PROMPT.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
     SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
 
@@ -627,8 +629,8 @@ _GEMINI_SCHEMA = {
 
 
 def ask_gemini_once(case, temperature=0.0, prompt=None):
-    """Call Gemini if GEMINI_API_KEY is present; otherwise fall back to SECONDARY_MODEL (gpt-6.2-sol) on OpenAI."""
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    """Route directly to SECONDARY_MODEL (gpt-6.2-sol) on OpenAI unless C2F_ALLOW_GEMINI=1 is explicitly enabled."""
+    key = os.environ.get("GEMINI_API_KEY", "").strip() if os.environ.get("C2F_ALLOW_GEMINI") == "1" else ""
     if not key:
         return ask_llm_once(case, temperature, prompt or SUPER_PROMPT, model=SECONDARY_MODEL, timeout=min(LLM_TIMEOUT, 44))
     text = (f"## POLICY\n{case['policy']}\n\n## DAMAGE DESCRIPTION\n{case['description']}\n\n"
@@ -831,13 +833,13 @@ def _price_super_line(it, idx):
     is_insp = bool(_INSPECT.search(desc) and not _SUPER_INSP_NOT.search(desc) and not is_device)
     is_hours = bool(_SUPER_HOURS.search(desc))
     inspect_k = 1.25 if is_insp else 1.0
-    has_gemini = bool(os.environ.get("GEMINI_API_KEY", "").strip())
+    has_gemini = os.environ.get("C2F_ALLOW_GEMINI") == "1" and bool(os.environ.get("GEMINI_API_KEY", "").strip())
     if has_gemini:
         spec = [("g4_i", 0.40, 1.06 * inspect_k), ("g4_b", 0.30, 1.00 * inspect_k),
                 ("lu_i", 0.15, 1.05 * inspect_k), ("lu_b", 0.15, (1.0 if is_device else 0.95) * inspect_k)]
     else:
-        spec = [("g4_i", 0.25, 1.05 * inspect_k), ("g4_b", 0.25, (1.0 if is_device else 0.96) * inspect_k),
-                ("lu_i", 0.25, 1.05 * inspect_k), ("lu_b", 0.25, (1.0 if is_device else 0.95) * inspect_k)]
+        spec = [("g4_i", 0.25, 1.00 * inspect_k), ("g4_b", 0.25, 1.00 * inspect_k),
+                ("lu_i", 0.25, 1.00 * inspect_k), ("lu_b", 0.25, 1.00 * inspect_k)]
     arms = [(sp[k], w, km) for k, w, km in spec if k in sp]
     total_w = sum(w for _, w, _ in arms)
     max_hours_med = max(((_num(x.get("median"), 0.0) or 0.0) * km for x, _, km in arms
@@ -883,7 +885,7 @@ def _price_super_line(it, idx):
         caution_b = 1.0 if p_cov >= 0.70 else 0.90
         b = med * math.exp(sigma * N.inv_cdf(bq)) * caution_b
         if p_cov >= 0.70 and not has_sublimit:
-            b = max(b, 1.18 * min(a, b))
+            b = max(b, 1.45 * min(a, b))
         if med < RND_SMALL_EUR and not has_sublimit:
             b = max(b, 1.25 * min(a, b))
     else:
@@ -1231,6 +1233,15 @@ def play(game_id, dry=False, start=None):
         print(f"submitted {len(res)} lines for game {game_id} in {time.time() - t0:.1f}s")
         append_game_log(game_id, f"submitted {len(res)} lines", time.time() - t0, subs)
         append_decisions(game_id, f"submitted {len(res)} lines", subs)
+        if SUPER_ENS and start is not None and not dry and os.environ.get("C2F_LATE_RESUBMIT", "1") != "0":
+            rem = 52.5 - (dt.datetime.now(dt.timezone.utc) - start).total_seconds()
+            if 0.5 < rem < 48.0:
+                try:
+                    time.sleep(rem)
+                    submit(game_id, clean(subs))
+                    print(f"late-guard re-submitted {len(res)} lines for game {game_id}")
+                except Exception as e:
+                    print(f"late-guard re-submit skipped: {e!r}")
     except Exception as e:
         append_game_log(game_id, "FAILED", time.time() - t0, subs, error=repr(e)[:300], dry=dry)
         append_decisions(game_id, f"FAILED: {repr(e)[:120]}", subs, dry=dry)

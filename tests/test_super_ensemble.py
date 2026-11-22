@@ -54,11 +54,11 @@ def test_super_excludes_camera_from_inspection_uplift():
 
 def test_enable_live_v2_and_sol_fallback_without_gemini_key(monkeypatch):
     m = load(C2F_SUPER_ENS="0")
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "dead-key-should-be-ignored")
     monkeypatch.setenv("C2F_SUPER_ENS", "0")  # verify live_v2 overrides stale VM .env C2F_SUPER_ENS=0!
     m.enable_live_v2()
     assert m.SUPER_ENS and m.SUPER_COND_A and m.SPECIALIST_MEDIAN
-    assert m.SUPER_A_Q == 0.42 and m.SUPER_B_Q_LARGE == 0.58
+    assert m.SUPER_A_Q == 0.39 and m.SUPER_B_Q == 0.68 and m.SUPER_B_Q_LARGE == 0.72
     assert "conditional fair gross total" in m.SUPER_PROMPT
     called = []
     monkeypatch.setattr(m, "ask_llm_once", lambda case, t, pr, model=None, timeout=None: called.append(model) or [arm(100)])
@@ -71,7 +71,7 @@ def test_enable_live_v2_and_sol_fallback_without_gemini_key(monkeypatch):
     }}
     priced = m.price_items([excl])[0]
     assert priced["charge_price"] > 0 and priced["acceptance_limit"] == 0
-    # Covered line ignores an ok=False arm's bogus median when ok_rows exist, and enforces b >= 1.18 * a:
+    # Covered line ignores an ok=False arm's bogus median when ok_rows exist, and enforces b >= 1.45 * a:
     cov_line = {"index": 2, "description": "Wall tiling reinstatement", "_super": {
         "g4_i": arm(500, True, 0.98, "Wall tiling reinstatement"),
         "g4_b": arm(500, True, 0.98, "Wall tiling reinstatement"),
@@ -79,4 +79,4 @@ def test_enable_live_v2_and_sol_fallback_without_gemini_key(monkeypatch):
         "lu_b": arm(5, False, 0.01, "Wall tiling reinstatement"),
     }}
     cp = m.price_items([cov_line])[0]
-    assert cp["charge_price"] > 400 and cp["acceptance_limit"] >= round(1.18 * cp["charge_price"], 2) - 0.02
+    assert cp["charge_price"] > 400 and cp["acceptance_limit"] >= round(1.45 * cp["charge_price"], 2) - 0.02
