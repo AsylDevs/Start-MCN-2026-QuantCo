@@ -134,9 +134,7 @@ SUPER_COV_B = float(os.environ.get("C2F_SUPER_COV_B", "0.45"))
 SUPER_COND_A = os.environ.get("C2F_SUPER_COND_A", "0") != "0"
 _COND_OLD = "p_ok = your probability (0-1) that the line is BOTH covered and related (if not, fair value is 0)."
 _QTY_RULE = ("CRITICAL QUANTITY RULE: price the FULL invoiced quantity/hours; never reduce them except for explicit "
-             "numeric policy sub-limits, percentage deductions, or covered-vs-excluded apportionment. "
-             "On summary/unitemised lines or multi-day drying where hours/days are omitted on the invoice, "
-             "price the full multi-day/multi-visit job scope from the report (not a 1-day or 1-hour minimum).")
+             "numeric policy sub-limits, percentage deductions, or covered-vs-excluded apportionment.")
 _COND_NEW = ("p_ok = your probability (0-1) that the line is BOTH covered and related. Give p10, median and p90 "
              "as the conditional fair gross total if covered and related (positive except pure admin/processing fees). " + _QTY_RULE)
 SUPER_PROMPT = PROMPT.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
@@ -144,16 +142,17 @@ SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A els
 
 
 def enable_live_v2():
-    """Force V2.5 super-ensemble defaults on live CLI startup (overrides stale C2F_SUPER_ENS=0 in VM .env)."""
-    global SUPER_ENS, SUPER_COND_A, SPECIALIST_MEDIAN, SUPER_A_Q, SUPER_B_Q, SUPER_B_Q_LARGE, SUPER_PROMPT, SUPER_PROMPT_BASE
+    """Force V2.6 super-ensemble defaults on live CLI startup (overrides stale C2F_SUPER_ENS=0 in VM .env)."""
+    global SUPER_ENS, SUPER_COND_A, SPECIALIST_MEDIAN, SUPER_A_Q, SUPER_B_Q, SUPER_B_Q_LARGE, SUPER_COV_B, SUPER_PROMPT, SUPER_PROMPT_BASE
     if os.environ.get("C2F_LIVE_V2", "1") == "0":
         return
     SUPER_ENS = True
     SUPER_COND_A = os.environ.get("C2F_LIVE_COND_A", "1") != "0"
     SPECIALIST_MEDIAN = os.environ.get("C2F_LIVE_SPECIALIST", "1") != "0"
-    SUPER_A_Q = float(os.environ.get("C2F_LIVE_A_Q", "0.39"))
-    SUPER_B_Q = float(os.environ.get("C2F_LIVE_B_Q", "0.68"))
-    SUPER_B_Q_LARGE = float(os.environ.get("C2F_LIVE_B_Q_LARGE", "0.72"))
+    SUPER_A_Q = float(os.environ.get("C2F_LIVE_A_Q", "0.34"))
+    SUPER_B_Q = float(os.environ.get("C2F_LIVE_B_Q", "0.56"))
+    SUPER_B_Q_LARGE = float(os.environ.get("C2F_LIVE_B_Q_LARGE", "0.60"))
+    SUPER_COV_B = float(os.environ.get("C2F_LIVE_COV_B", "0.62"))
     SUPER_PROMPT = PROMPT.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
     SUPER_PROMPT_BASE = PROMPT_BASE.replace(_COND_OLD, _COND_NEW if SUPER_COND_A else _COND_OLD + "\n" + _QTY_RULE)
 
@@ -838,8 +837,8 @@ def _price_super_line(it, idx):
         spec = [("g4_i", 0.40, 1.06 * inspect_k), ("g4_b", 0.30, 1.00 * inspect_k),
                 ("lu_i", 0.15, 1.05 * inspect_k), ("lu_b", 0.15, (1.0 if is_device else 0.95) * inspect_k)]
     else:
-        spec = [("g4_i", 0.25, 1.00 * inspect_k), ("g4_b", 0.25, 1.00 * inspect_k),
-                ("lu_i", 0.25, 1.00 * inspect_k), ("lu_b", 0.25, 1.00 * inspect_k)]
+        spec = [("g4_i", 0.25, 1.00 * inspect_k), ("g4_b", 0.25, (1.0 if is_device else 0.95) * inspect_k),
+                ("lu_i", 0.25, 1.00 * inspect_k), ("lu_b", 0.25, (1.0 if is_device else 0.95) * inspect_k)]
     arms = [(sp[k], w, km) for k, w, km in spec if k in sp]
     total_w = sum(w for _, w, _ in arms)
     max_hours_med = max(((_num(x.get("median"), 0.0) or 0.0) * km for x, _, km in arms
@@ -885,8 +884,10 @@ def _price_super_line(it, idx):
         caution_b = 1.0 if p_cov >= 0.70 else 0.90
         b = med * math.exp(sigma * N.inv_cdf(bq)) * caution_b
         if p_cov >= 0.70 and not has_sublimit:
-            b = max(b, 1.45 * min(a, b))
-        if med < RND_SMALL_EUR and not has_sublimit:
+            b = max(b, 1.26 * min(a, b))
+        if med >= RND_SMALL_EUR:
+            b = min(b, 1.38 * med)
+        elif not has_sublimit:
             b = max(b, 1.25 * min(a, b))
     else:
         b = 0.0
